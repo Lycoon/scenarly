@@ -285,11 +285,20 @@ export const ViewProvider = ({ children }: { children: ReactNode }) => {
     // what turned an empty document into a stall on every following scroll (see
     // dropChromeSelection). The chrome is user-select: none now, so this is the
     // safety net for any control that is not.
+    //
+    // Opening a drawer also leaves edit mode: the tap that opened it took focus
+    // off the editor and the keyboard went down with it, so staying in edit mode
+    // would leave the bar showing the ✓/undo/mic cluster over a reader with no
+    // keyboard. Dropping mobileEditMode lets the editor panel turn editing off
+    // and the navbar stop any dictation, the same way the ✓ does.
     const setLeftSidebarOpen = useCallback((value: boolean | ((prev: boolean) => boolean)) => {
         const next = typeof value === "function" ? value(leftOpenRef.current) : value;
         setLeftSidebarOpenState(next);
         if (isPhoneViewport()) {
-            if (next) setRightSidebarOpenState(false);
+            if (next) {
+                setRightSidebarOpenState(false);
+                setMobileEditMode(false);
+            }
             dropChromeSelection();
         }
     }, []);
@@ -297,7 +306,10 @@ export const ViewProvider = ({ children }: { children: ReactNode }) => {
         const next = typeof value === "function" ? value(rightOpenRef.current) : value;
         setRightSidebarOpenState(next);
         if (isPhoneViewport()) {
-            if (next) setLeftSidebarOpenState(false);
+            if (next) {
+                setLeftSidebarOpenState(false);
+                setMobileEditMode(false);
+            }
             dropChromeSelection();
         }
     }, []);
