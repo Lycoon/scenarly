@@ -16,7 +16,11 @@
  * coverage, three times what it actually draws.
  *
  * pointer-events: none so the gaps *between* islands stay transparent to the
- * script underneath — each island turns them back on for itself. */
+ * script underneath — each island turns them back on for itself.
+ *
+ * It never visibly travels with the keyboard: while the keyboard is moving the
+ * row is hidden (.bar_row_hidden) and it shows once the keyboard has stopped,
+ * see EditorBottomBar.tsx. */
 .bar_row {
     position: fixed;
     left: 0;
@@ -34,6 +38,13 @@
     padding-inline: 8px;
     margin-bottom: 8px;
     pointer-events: none;
+}
+
+/* Opacity rather than visibility: an open footer menu sets `visibility: visible`
+ * on itself, which would show it through a hidden parent. The component makes
+ * the row inert at the same time, so nothing in it can be tapped. */
+.bar_row_hidden {
+    opacity: 0;
 }
 
 /* Phone: the editor footer *does* still float at the bottom here, centred at

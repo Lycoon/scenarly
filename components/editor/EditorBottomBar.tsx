@@ -15,6 +15,11 @@ import { join } from "@src/lib/utils/misc";
 
 import styles from "./EditorBottomBar.module.css";
 
+// How long the keyboard's inset must hold still before the row is shown on it.
+// Covers the gaps between WebKit's readings during a slide, so the row doesn't
+// show partway up and then jump.
+const KEYBOARD_STILL_MS = 250;
+
 /**
  * View-mode toggles behind a burger — endless scroll, spellcheck, dictation, the
  * writing timer. On desktop and phone these sit in an always-open bubble
@@ -118,6 +123,22 @@ const EditorBottomBar = () => {
     const bottomInset = useViewportBottomInset(isTouch);
     const keyboardCover = bottomInset >= KEYBOARD_MIN_HEIGHT ? bottomInset : 0;
 
+    // Hidden while the keyboard moves, shown once it has stopped. WebKit reports
+    // the keyboard in a few steps across its slide, so a row that follows it
+    // lurches in those steps. One that waits for it just appears in place.
+    // `settledInset` is the inset last held still for KEYBOARD_STILL_MS; while the
+    // live one differs, the keyboard is on the move. Cleared on blur, so the next
+    // focus waits for its own keyboard instead of flashing at rest just before it
+    // arrives.
+    const [settledInset, setSettledInset] = useState<number | null>(null);
+    if (!isWriting && settledInset !== null) setSettledInset(null);
+    useEffect(() => {
+        if (!isTouch || !isWriting) return;
+        const timer = setTimeout(() => setSettledInset(bottomInset), KEYBOARD_STILL_MS);
+        return () => clearTimeout(timer);
+    }, [isTouch, isWriting, bottomInset]);
+    const keyboardMoving = settledInset !== bottomInset;
+
     const hasIslands = isTouch && !isPhone;
 
     // A drag across the row must never pan the page: this bar is fixed chrome, so
@@ -130,7 +151,11 @@ const EditorBottomBar = () => {
     return (
         <div
             ref={panLockRef}
-            className={styles.bar_row}
+            // Hidden rather than unmounted: unmounting would end a dictation
+            // session and close any open menu every time the keyboard changed
+            // height.
+            className={join(styles.bar_row, keyboardMoving ? styles.bar_row_hidden : "")}
+            inert={keyboardMoving}
             // Handed to CSS as a length rather than set as `bottom` outright, so
             // the rule can floor it against the resting height — see .bar_row.
             style={{ "--vv-inset": `${keyboardCover}px` } as React.CSSProperties}
