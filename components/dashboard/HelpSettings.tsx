@@ -1,6 +1,17 @@
 "use client";
 
-import { FormEvent, MouseEvent, useContext, useMemo, useRef, useState } from "react";
+import {
+    FormEvent,
+    Fragment,
+    KeyboardEvent,
+    MouseEvent,
+    useContext,
+    useEffect,
+    useId,
+    useMemo,
+    useRef,
+    useState,
+} from "react";
 import useSWR from "swr";
 import { useLocale, useTranslations } from "next-intl";
 import {
@@ -13,8 +24,10 @@ import {
     LogIn,
     MessageCircle,
     RotateCw,
+    Search,
     Send,
     WifiOff,
+    X,
 } from "lucide-react";
 import { isTauri } from "@tauri-apps/api/core";
 
@@ -33,11 +46,20 @@ import {
     forgetArticle,
     HelpArticleMissingError,
     HelpArticleSummary,
+    HelpIndex,
     helpPageUrl,
     prepareArticleHtml,
     readCachedArticle,
     readCachedIndex,
 } from "@src/lib/help/help-content";
+import {
+    cacheSearchIndex,
+    fetchHelpSearchIndex,
+    highlightRuns,
+    readCachedSearchIndex,
+    searchHelp,
+    searchIndexFromList,
+} from "@src/lib/help/help-search";
 import Dropdown from "@components/utils/Dropdown";
 import ExternalAnchor from "@components/utils/ExternalAnchor";
 import FormInfo from "@components/utils/FormInfo";
@@ -59,8 +81,223 @@ const groupByCategory = (articles: HelpArticleSummary[]) => {
     return [...groups];
 };
 
-const ArticleList = ({ onOpen }: { onOpen: (slug: string) => void }) => {
+type OpenArticle = (slug: string, anchor?: string) => void;
+
+/** `text` with the words of `query` it contains wrapped in <mark>. */
+const Highlight = ({ text, query }: { text: string; query: string }) => (
+    <>
+        {highlightRuns(text, query).map((run, i) =>
+            run.marked ? <mark key={i}>{run.text}</mark> : <Fragment key={i}>{run.text}</Fragment>,
+        )}
+    </>
+);
+
+/**
+ * The search box over the article list, the same search as on scenarly.com/help
+ * (see help-search.ts). Its index is fetched the first time the box is used and
+ * saved for offline; without it, the search falls back to titles and summaries
+ * from the article list. While a query is typed, the results replace the list.
+ */
+const HelpSearch = ({
+    list,
+    query,
+    onQueryChange,
+    onOpen,
+}: {
+    list: HelpIndex | undefined;
+    query: string;
+    onQueryChange: (query: string) => void;
+    onOpen: OpenArticle;
+}) => {
     const t = useTranslations("help");
+    const listId = useId();
+    const inputRef = useRef<HTMLInputElement>(null);
+    const [active, setActive] = useState(0);
+    // Nothing is fetched until the box is focused or typed in.
+    const [wanted, setWanted] = useState(false);
+    const [cached] = useState(readCachedSearchIndex);
+    const {
+        data: fullIndex,
+        error,
+        isValidating,
+        mutate,
+    } = useSWR(wanted ? "help:search-index" : null, fetchHelpSearchIndex, {
+        fallbackData: cached,
+        revalidateOnFocus: false,
+        onSuccess: cacheSearchIndex,
+    });
+
+    const fallbackIndex = useMemo(() => (list ? searchIndexFromList(list) : undefined), [list]);
+    const index = fullIndex ?? (error ? fallbackIndex : undefined);
+
+    const { results, correctedTo } = useMemo(
+        () => (index ? searchHelp(index, query) : { results: [], correctedTo: undefined }),
+        [index, query],
+    );
+    // What the results actually matched, for highlighting.
+    const matched = correctedTo ?? query;
+    const searching = query.trim().length > 0;
+
+    const open = (i: number) => {
+        const result = results[i];
+        if (result) onOpen(result.entry.slug, result.anchor);
+    };
+
+    const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+        if (e.key === "ArrowDown" && results.length > 0) {
+            e.preventDefault();
+            setActive((i) => (i + 1) % results.length);
+        } else if (e.key === "ArrowUp" && results.length > 0) {
+            e.preventDefault();
+            setActive((i) => (i - 1 + results.length) % results.length);
+        } else if (e.key === "Enter" && results[active]) {
+            e.preventDefault();
+            open(active);
+        } else if (e.key === "Escape" && query) {
+            // Clears the box first; a second Escape reaches the dashboard and closes it.
+            e.preventDefault();
+            e.stopPropagation();
+            onQueryChange("");
+        }
+    };
+
+    const clear = () => {
+        onQueryChange("");
+        setActive(0);
+        inputRef.current?.focus();
+    };
+
+    let body = null;
+    if (searching) {
+        if (!index && error) {
+            const offline = (error as { isNetworkError?: boolean }).isNetworkError;
+            body = (
+                <div className={styles.notice}>
+                    {offline ? (
+                        <WifiOff size={18} className={styles.noticeIcon} />
+                    ) : (
+                        <CircleAlert size={18} className={styles.noticeIcon} />
+                    )}
+                    <div className={styles.noticeBody}>
+                        <p className={styles.noticeText}>{t("searchFailed")}</p>
+                        <button className={styles.smallBtn} onClick={() => void mutate()} disabled={isValidating}>
+                            <RotateCw size={14} className={isValidating ? styles.spin : undefined} />
+                            {t("retry")}
+                        </button>
+                    </div>
+                </div>
+            );
+        } else if (!index) {
+            body = (
+                <div className={styles.notice}>
+                    <Loader2 size={18} className={`${styles.noticeIcon} ${styles.spin}`} />
+                    <p className={styles.noticeText}>{t("searchLoading")}</p>
+                </div>
+            );
+        } else if (results.length === 0) {
+            body = (
+                <div className={styles.notice}>
+                    <Search size={18} className={styles.noticeIcon} />
+                    <p className={styles.noticeText}>{t("searchEmpty", { query: query.trim() })}</p>
+                </div>
+            );
+        } else {
+            body = (
+                <>
+                    {correctedTo && (
+                        <p className={styles.searchCorrected}>
+                            {t.rich("searchCorrected", {
+                                query: correctedTo,
+                                strong: (chunks) => <strong>{chunks}</strong>,
+                            })}
+                        </p>
+                    )}
+                    <ul id={listId} role="listbox" aria-label={t("searchResults")} className={styles.card}>
+                        {results.map((result, i) => (
+                            <li
+                                key={`${result.entry.slug}#${result.anchor ?? ""}`}
+                                id={`${listId}-${i}`}
+                                role="option"
+                                aria-selected={i === active}
+                                className={styles.searchItem}
+                            >
+                                <button
+                                    className={`${styles.articleRow} ${i === active ? styles.articleRowActive : ""}`}
+                                    onMouseEnter={() => setActive(i)}
+                                    onClick={() => open(i)}
+                                    tabIndex={-1}
+                                >
+                                    <span className={styles.articleText}>
+                                        <span className={styles.articleTitle}>
+                                            <Highlight text={result.entry.title} query={matched} />
+                                        </span>
+                                        <span className={styles.searchPath}>
+                                            {result.entry.category}
+                                            {result.section && (
+                                                <>
+                                                    {" › "}
+                                                    <Highlight text={result.section} query={matched} />
+                                                </>
+                                            )}
+                                        </span>
+                                        <span className={styles.searchSnippet}>
+                                            <Highlight text={result.snippet} query={matched} />
+                                        </span>
+                                    </span>
+                                    <ChevronRight size={16} className={styles.muted} />
+                                </button>
+                            </li>
+                        ))}
+                    </ul>
+                </>
+            );
+        }
+    }
+
+    return (
+        <>
+            <div className={styles.searchField}>
+                <Search size={18} className={styles.searchIcon} aria-hidden />
+                <input
+                    ref={inputRef}
+                    type="search"
+                    className={styles.searchInput}
+                    placeholder={t("searchPlaceholder")}
+                    aria-label={t("searchPlaceholder")}
+                    role="combobox"
+                    aria-expanded={searching && results.length > 0}
+                    aria-controls={listId}
+                    aria-autocomplete="list"
+                    aria-activedescendant={searching && results[active] ? `${listId}-${active}` : undefined}
+                    value={query}
+                    onFocus={() => setWanted(true)}
+                    onChange={(e) => {
+                        setWanted(true);
+                        onQueryChange(e.target.value);
+                        setActive(0);
+                    }}
+                    onKeyDown={onKeyDown}
+                    autoComplete="off"
+                    autoCorrect="off"
+                    autoCapitalize="off"
+                    spellCheck={false}
+                    enterKeyHint="search"
+                />
+                {query && (
+                    <button type="button" className={styles.searchClear} onClick={clear} aria-label={t("searchClear")}>
+                        <X size={16} />
+                    </button>
+                )}
+            </div>
+            {body}
+        </>
+    );
+};
+
+const ArticleList = ({ onOpen }: { onOpen: OpenArticle }) => {
+    const t = useTranslations("help");
+    // Kept while an article is open (the list stays mounted), so "back" returns to the results.
+    const [query, setQuery] = useState("");
     // Read once per mount: SWR shows it straight away and revalidates behind it.
     const [cached] = useState(readCachedIndex);
     const {
@@ -76,7 +313,9 @@ const ArticleList = ({ onOpen }: { onOpen: (slug: string) => void }) => {
     });
 
     let body;
-    if (index && index.articles.length > 0) {
+    if (query.trim()) {
+        body = null; // the search shows its results instead
+    } else if (index && index.articles.length > 0) {
         body = (
             <>
                 {error && (
@@ -138,6 +377,7 @@ const ArticleList = ({ onOpen }: { onOpen: (slug: string) => void }) => {
     return (
         <section className={styles.section}>
             <span className={shared.sectionTitle}>{t("articlesTitle")}</span>
+            <HelpSearch list={index} query={query} onQueryChange={setQuery} onOpen={onOpen} />
             {body}
             <div className={styles.card}>
                 <ExternalAnchor href={helpPageUrl()} className={styles.linkRow}>
@@ -152,8 +392,21 @@ const ArticleList = ({ onOpen }: { onOpen: (slug: string) => void }) => {
     );
 };
 
-const ArticleView = ({ slug, onOpen, onBack }: { slug: string; onOpen: (slug: string) => void; onBack: () => void }) => {
+const ArticleView = ({
+    slug,
+    anchor,
+    onOpen,
+    onBack,
+}: {
+    slug: string;
+    /** A section to scroll to once the article is shown (a search result's heading). */
+    anchor?: string;
+    onOpen: OpenArticle;
+    onBack: () => void;
+}) => {
     const t = useTranslations("help");
+    const proseRef = useRef<HTMLDivElement>(null);
+    const scrolledToAnchor = useRef(false);
     const cached = useMemo(() => readCachedArticle(slug), [slug]);
     const { data: article, error, isLoading } = useSWR(`help:article:${slug}`, () => fetchHelpArticle(slug), {
         fallbackData: cached,
@@ -170,6 +423,13 @@ const ArticleView = ({ slug, onOpen, onBack }: { slug: string; onOpen: (slug: st
     const { data: html } = useSWR(article && !missing ? ["help:html", article.html] : null, ([, raw]) =>
         prepareArticleHtml(raw),
     );
+
+    // Once, when the body first shows: a later revalidation shouldn't yank the reader back.
+    useEffect(() => {
+        if (!anchor || html === undefined || scrolledToAnchor.current) return;
+        scrolledToAnchor.current = true;
+        proseRef.current?.querySelector(`#${CSS.escape(anchor)}`)?.scrollIntoView({ block: "start" });
+    }, [anchor, html]);
 
     // Links to other articles open here; anything else leaves for the browser.
     const onContentClick = (e: MouseEvent<HTMLDivElement>) => {
@@ -193,7 +453,12 @@ const ArticleView = ({ slug, onOpen, onBack }: { slug: string; onOpen: (slug: st
             <>
                 <h2 className={styles.articleHeading}>{article.title}</h2>
                 {html !== undefined && (
-                    <div className={styles.prose} onClick={onContentClick} dangerouslySetInnerHTML={{ __html: html }} />
+                    <div
+                        ref={proseRef}
+                        className={styles.prose}
+                        onClick={onContentClick}
+                        dangerouslySetInnerHTML={{ __html: html }}
+                    />
                 )}
             </>
         );
@@ -360,7 +625,7 @@ const SupportForm = () => {
     );
 };
 
-type HelpView = { kind: "home" } | { kind: "contact" } | { kind: "article"; slug: string };
+type HelpView = { kind: "home" } | { kind: "contact" } | { kind: "article"; slug: string; anchor?: string };
 
 /**
  * The dashboard's Help tab: a way to reach support up top, then the knowledge
@@ -376,13 +641,19 @@ const HelpSettings = () => {
         setView(next);
         topRef.current?.scrollIntoView({ block: "start" });
     };
-    const openArticle = (slug: string) => show({ kind: "article", slug });
+    const openArticle: OpenArticle = (slug, anchor) => show({ kind: "article", slug, anchor });
     const goHome = () => show({ kind: "home" });
 
     return (
         <div ref={topRef} className={styles.container}>
             {view.kind === "article" && (
-                <ArticleView key={view.slug} slug={view.slug} onOpen={openArticle} onBack={goHome} />
+                <ArticleView
+                    key={`${view.slug}#${view.anchor ?? ""}`}
+                    slug={view.slug}
+                    anchor={view.anchor}
+                    onOpen={openArticle}
+                    onBack={goHome}
+                />
             )}
             {/* Hidden rather than unmounted while away, so the article list keeps
                 its place and a half-written support message survives a detour to

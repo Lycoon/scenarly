@@ -118,7 +118,12 @@ const ProjectSettings = ({ dangerOpen, onDangerToggle }: { dangerOpen: boolean; 
         return (
             <div className={styles.dangerView}>
                 <DangerZoneBack onClick={onDangerToggle} />
-                <DangerZone projectId={projectId} isLocalOnly={isLocalOnly} isOpen={true} />
+                <DangerZone
+                    projectId={projectId}
+                    projectTitle={projectTitle ?? ""}
+                    isLocalOnly={isLocalOnly}
+                    isOpen={true}
+                />
             </div>
         );
     }

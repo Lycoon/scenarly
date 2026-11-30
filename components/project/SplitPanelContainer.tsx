@@ -310,11 +310,11 @@ const PanelSwitcherMenu = ({ currentPanel, side }: { currentPanel: PanelType; si
         <div ref={ref} className={join(styles.panel_switcher_anchor, timelineOpen ? styles.timeline_open : "")}>
             {side === "primary" && (
                 <button className={styles.panel_switcher_btn} onClick={() => setLeftSidebarOpen((prev) => !prev)}>
-                    {leftSidebarOpen ? <ChevronLeft size={14} /> : <ChevronRight size={14} />}
+                    {leftSidebarOpen ? <ChevronLeft size={16} /> : <ChevronRight size={16} />}
                 </button>
             )}
             <button className={styles.panel_switcher_btn} onClick={() => setIsOpen(!isOpen)}>
-                <Menu size={14} />
+                <Menu size={16} />
             </button>
             {isOpen && (
                 <div className={dropdown.dropdown_menu} style={{ left: 0, transform: "none" }}>

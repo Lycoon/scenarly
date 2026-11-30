@@ -242,7 +242,7 @@ const ProjectWorkspace = () => {
                         className={`${styles.right_sidebar_toggle} ${timelineOpen ? styles.timeline_open : ""}`}
                         onClick={() => setRightSidebarOpen((prev) => !prev)}
                     >
-                        {rightSidebarOpen ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
+                        {rightSidebarOpen ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
                     </div>
 
                     {/* Phone drawer backdrop.

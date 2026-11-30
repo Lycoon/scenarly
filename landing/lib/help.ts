@@ -139,7 +139,10 @@ export const getHelpArticle = (slug: string): HelpArticle | null => {
     return article;
 };
 
-/** One article as the /help search sees it (see components/home/help/HelpSearch). */
+/**
+ * One article as the /help search sees it (see components/home/help/HelpSearch),
+ * and the app's Help tab: a contract with src/lib/help/help-search.ts.
+ */
 export type HelpSearchEntry = {
     slug: string;
     title: string;

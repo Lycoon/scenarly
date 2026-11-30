@@ -178,8 +178,11 @@
 }
 
 .panel_switcher_btn {
+    /* Sized like the right-hand toggle (ProjectWorkspace's .right_sidebar_toggle):
+     * as tall as the navbar's back pill, with 16px glyphs, and as
+     * narrow as it always was. */
     width: 20px;
-    height: 36px;
+    height: 40px;
     display: flex;
     align-items: center;
     justify-content: center;

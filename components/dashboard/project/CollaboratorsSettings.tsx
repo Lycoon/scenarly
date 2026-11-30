@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
 import {
     useCookieUser,
+    useHasCloudPlan,
     useIsPhone,
     useProjectCollaborators,
     useProjectInvites,
@@ -13,7 +14,10 @@ import {
 import { CookieUser } from "@src/lib/utils/types";
 import { ProjectRole } from "../../../src/generated/client/browser";
 import { Collaborator, ProjectInvite, ProjectMembershipPayload } from "@src/server/repository/project-repository";
-import { Info } from "lucide-react";
+import { Cloud, CloudUpload, Info, Plus, User } from "lucide-react";
+import { UserContext } from "@src/context/UserContext";
+import { ProjectContext } from "@src/context/ProjectContext";
+import { uploadToCloudPopup } from "@src/lib/screenplay/popup";
 
 import form from "./../../utils/Form.module.css";
 import shared from "./ProjectSettings.module.css";
@@ -60,7 +64,7 @@ const CollaboratorsSettings = () => {
     const iconRef = useRef<HTMLDivElement>(null);
     const [hintPos, setHintPos] = useState<{ top: number; left: number } | null>(null);
 
-    if (isLocalOnly) return <p style={{ color: "var(--secondary-text)", fontSize: "0.85rem" }}>{t("localProjectOnly")}</p>;
+    if (isLocalOnly) return <CollaborationCloudGate />;
     if (!membership || !user) return null;
 
     const hint = hintPos && createPortal(
@@ -249,6 +253,49 @@ const InviteSlot = ({ data, membership, mutateInvites }: InviteSlotProps) => {
                     </button>
                 </div>
             </div>
+        </div>
+    );
+};
+
+/**
+ * Shown in place of the team list for a local-only project. Collaboration needs
+ * the project in the cloud, which needs a Cloud plan, so the one button takes
+ * the user to the next step they're missing: sign in, subscribe, or upload.
+ */
+const CollaborationCloudGate = () => {
+    const t = useTranslations("collaborators.cloudGate");
+    const { user } = useCookieUser();
+    const { hasCloudPlan } = useHasCloudPlan();
+    const { setActiveTab } = useContext(DashboardContext);
+    const userCtx = useContext(UserContext);
+    const { projectId } = useContext(ProjectContext);
+
+    const canUpload = !!user && hasCloudPlan && !!projectId;
+
+    const onAction = () => {
+        if (canUpload) uploadToCloudPopup(projectId, userCtx);
+        else setActiveTab(user ? "Subscription" : "Auth");
+    };
+
+    return (
+        <div className={styles.cloudGate}>
+            <div className={styles.cloudGateAvatars} aria-hidden>
+                <span className={styles.cloudGateAvatar}>
+                    <User size={16} />
+                </span>
+                <span className={styles.cloudGateAvatar}>
+                    <User size={16} />
+                </span>
+                <span className={`${styles.cloudGateAvatar} ${styles.cloudGateAvatarAdd}`}>
+                    <Plus size={16} />
+                </span>
+            </div>
+            <p className={styles.cloudGateTitle}>{t("title")}</p>
+            <p className={styles.cloudGateDesc}>{canUpload ? t("uploadDesc") : t("upgradeDesc")}</p>
+            <button className={styles.cloudGateBtn} onClick={onAction}>
+                {canUpload ? <CloudUpload size={16} /> : <Cloud size={16} />}
+                {canUpload ? t("upload") : user ? t("upgrade") : t("signInAndUpgrade")}
+            </button>
         </div>
     );
 };

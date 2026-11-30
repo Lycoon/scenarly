@@ -13,6 +13,9 @@ import styles from "./Help.module.css";
  * section headings and plain text, ~50 articles) is built with the site and
  * fetched once, the first time a search box is focused or typed in, so pages
  * that never search don't download it. Shared by every box on the page.
+ *
+ * The app's Help tab runs the same ranking, typo correction and highlighting
+ * (src/lib/help/help-search.ts, which can't import this): change both together.
  */
 
 let indexPromise: Promise<HelpSearchEntry[]> | null = null;
