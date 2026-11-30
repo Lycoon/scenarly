@@ -279,8 +279,7 @@
     "thisProject": "Ten projekt",
     "otherProjects": "Inne projekty",
     "free": "Wolne",
-    "localNote": "Ten projekt nie jest jeszcze zsynchronizowany — pokazano, ile zająłby z Twojej pamięci w chmurze.",
-    "empty": "W tym projekcie nie ma jeszcze obrazów ani dźwięków.",
+    "localNote": "Ten projekt nie jest jeszcze zsynchronizowany, więc pokazano, ile zająłby z Twojej pamięci w chmurze.",
     "image": "Obraz",
     "audio": "Dźwięk",
     "remove": "Usuń",
@@ -301,12 +300,24 @@
     "transferStorageFull": "Multimedia tego projektu nie mieszczą się w przestrzeni chmurowej nowego właściciela.",
     "transferFailed": "Nie udało się przekazać własności. Spróbuj ponownie.",
     "deleteProject": "Usuń projekt",
-    "deleteProjectDesc": "Po usunięciu projektu nie ma odwrotu. Upewnij się, że tego chcesz.",
+    "deleteCloudDesc": "Trwale usuwa ten projekt dla Ciebie i wszystkich współpracowników, razem z obrazami i dźwiękiem z jego tablic.",
+    "deleteLocalDesc": "Trwale usuwa ten projekt z tego urządzenia. Nigdy nie został przesłany do chmury, więc nie istnieje żadna inna kopia.",
     "deleteBtn": "Usuń",
     "modalTitle": "Usuń projekt",
-    "modalDesc": "Ta akcja jest trwała i nie można jej cofnąć. Wszystkie dane powiązane z tym projektem zostaną utracone.",
+    "modalCloudDesc": "„{title}” zostanie usunięty z chmury wraz z obrazami i dźwiękiem z jego tablic. Tej operacji nie można cofnąć.",
+    "modalCloudMembers": "{count, plural, one {# współpracownik również straci} few {# współpracownicy również stracą} many {# współpracowników również straci} other {# współpracownika również straci}} dostęp.",
+    "modalLocalDesc": "„{title}” zostanie usunięty z tego urządzenia. Nigdy nie został przesłany do chmury, więc nie będzie można go odzyskać.",
     "deleting": "Usuwanie...",
-    "confirmDeleteBtn": "Usuń projekt"
+    "deleteConfirmLabel": "Wpisz nazwę projektu, aby potwierdzić usunięcie:",
+    "deleteFailed": "Nie udało się usunąć projektu. Spróbuj ponownie.",
+    "leaveProject": "Opuść projekt",
+    "leaveDesc": "Usuń siebie z tego projektu. Pozostanie dostępny dla pozostałych — tylko właściciel może go usunąć.",
+    "leaveBtn": "Opuść",
+    "leaveModalTitle": "Opuść projekt",
+    "leaveModalDesc": "Natychmiast stracisz dostęp do „{title}” i do ponownego dołączenia potrzebne będzie nowe zaproszenie. Dla pozostałych współpracowników nic nie zostanie usunięte.",
+    "leaving": "Opuszczanie...",
+    "confirmLeaveBtn": "Opuść projekt",
+    "leaveFailed": "Nie udało się opuścić projektu. Spróbuj ponownie."
   },
   "profile": {
     "email": "E-mail",
@@ -553,7 +564,14 @@
     "cloudRequired": "A Cloud subscription is required to invite collaborators.",
     "cloudRequiredInvite": "Upgrade to Cloud to invite collaborators",
     "upgrade": "Upgrade",
-    "localProjectOnly": "Collaboration is not available for local projects. Upload your project to the cloud to invite collaborators."
+    "cloudGate": {
+        "title": "Piszcie razem",
+        "upgradeDesc": "Zaproś współpracowników, aby pracować razem nad tym projektem w czasie rzeczywistym. Współpraca jest częścią subskrypcji Cloud.",
+        "uploadDesc": "Ten projekt jest zapisany tylko na tym urządzeniu. Wyślij go do chmury, aby zaprosić współpracowników i pracować nad nim razem w czasie rzeczywistym.",
+        "upgrade": "Przejdź na Cloud",
+        "signInAndUpgrade": "Zaloguj się i przejdź na Cloud",
+        "upload": "Wyślij do chmury"
+    }
   },
   "export": {
     "importLabel": "Importuj",

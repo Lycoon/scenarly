@@ -23,10 +23,9 @@
         color 0.15s ease;
 }
 
-/* The global `svg` rule paints icons in the primary text color; these follow
-   the button's text instead, hover included. */
-.openBtn > svg,
-.backBtn > svg {
+/* The global `svg` rule paints icons in the primary text color; this one
+   follows the button's text instead, hover included. */
+.openBtn > svg {
     flex-shrink: 0;
     color: inherit;
 }
@@ -36,20 +35,26 @@
     color: var(--error);
 }
 
-/* Back to the tab's main view, above the danger view's content. */
+/* Back to the tab's main view, above the danger view's content. Same look as
+   the Help section's back button (HelpSettings.module.css .backBtn): the arrow
+   keeps the global primary-text color, the label is secondary until hovered. */
 .backBtn {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    gap: 6px;
     align-self: flex-start;
     margin-bottom: 16px;
-    padding: 4px 8px 4px 0;
+    padding: 6px 0;
     border: none;
-    background: none;
-    color: var(--secondary-text);
+    background: transparent;
+    font-size: 0.9rem;
     font-weight: 600;
+    color: var(--secondary-text);
     cursor: pointer;
-    transition: color 0.15s ease;
+}
+
+.backBtn > svg {
+    flex-shrink: 0;
 }
 
 .backBtn:hover {
@@ -169,4 +174,15 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
+}
+
+/* Cancel and the action side by side, sharing the width. Used where the
+   action's label is a single short word, so both fit even on a phone. */
+.modalActionsRow {
+    flex-direction: row;
+}
+
+.modalActionsRow > * {
+    flex: 1 1 0;
+    min-width: 0;
 }

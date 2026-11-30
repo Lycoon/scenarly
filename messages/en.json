@@ -279,8 +279,7 @@
     "thisProject": "This project",
     "otherProjects": "Other projects",
     "free": "Free",
-    "localNote": "This project isn't synced yet — shown as it would count toward your cloud storage.",
-    "empty": "No images or audio in this project yet.",
+    "localNote": "This project isn't synced yet, so usage is shown as it would count toward your cloud storage.",
     "image": "Image",
     "audio": "Audio",
     "remove": "Remove",
@@ -301,12 +300,24 @@
     "transferStorageFull": "This project's media doesn't fit in the new owner's cloud storage.",
     "transferFailed": "Failed to transfer ownership. Please try again.",
     "deleteProject": "Delete project",
-    "deleteProjectDesc": "Once you delete a project, there is no going back. Please be certain.",
+    "deleteCloudDesc": "Permanently delete this project for you and every collaborator, along with its boards' images and audio.",
+    "deleteLocalDesc": "Permanently delete this project from this device. It was never uploaded to the cloud, so no other copy exists.",
     "deleteBtn": "Delete",
     "modalTitle": "Delete project",
-    "modalDesc": "This action is permanent and cannot be undone. All data associated with this project will be lost.",
+    "modalCloudDesc": "“{title}” will be deleted from the cloud, including its boards' images and audio. This can't be undone.",
+    "modalCloudMembers": "{count, plural, one {# collaborator} other {# collaborators}} will also lose access to it.",
+    "modalLocalDesc": "“{title}” will be deleted from this device. It was never uploaded to the cloud, so it can't be recovered.",
     "deleting": "Deleting...",
-    "confirmDeleteBtn": "Delete project"
+    "deleteConfirmLabel": "Type the project name to confirm deletion:",
+    "deleteFailed": "Failed to delete the project. Please try again.",
+    "leaveProject": "Leave project",
+    "leaveDesc": "Remove yourself from this project. It stays available to everyone else — only the owner can delete it.",
+    "leaveBtn": "Leave",
+    "leaveModalTitle": "Leave project",
+    "leaveModalDesc": "You will lose access to “{title}” right away and need a new invitation to rejoin. Nothing is deleted for the other collaborators.",
+    "leaving": "Leaving...",
+    "confirmLeaveBtn": "Leave project",
+    "leaveFailed": "Failed to leave the project. Please try again."
   },
   "profile": {
     "email": "Email",
@@ -553,7 +564,14 @@
     "cloudRequired": "A Cloud subscription is required to invite collaborators.",
     "cloudRequiredInvite": "Upgrade to Cloud to invite collaborators",
     "upgrade": "Upgrade",
-    "localProjectOnly": "Collaboration is not available for local projects. Upload your project to the cloud to invite collaborators."
+    "cloudGate": {
+        "title": "Write together",
+        "upgradeDesc": "Invite collaborators to work on this project with you in real time. Collaboration is included with a Cloud subscription.",
+        "uploadDesc": "This project is only stored on this device. Upload it to the cloud to invite collaborators and work on it together in real time.",
+        "upgrade": "Upgrade to Cloud",
+        "signInAndUpgrade": "Sign in and upgrade",
+        "upload": "Upload to cloud"
+    }
   },
   "export": {
     "importLabel": "Import",

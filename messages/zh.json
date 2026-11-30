@@ -279,8 +279,7 @@
     "thisProject": "本项目",
     "otherProjects": "其他项目",
     "free": "可用",
-    "localNote": "此项目尚未同步——按其将占用的云存储显示。",
-    "empty": "本项目还没有图片或音频。",
+    "localNote": "此项目尚未同步，因此按其将占用的云存储显示。",
     "image": "图片",
     "audio": "音频",
     "remove": "删除",
@@ -301,12 +300,24 @@
     "transferStorageFull": "此项目的媒体文件超出新所有者的云存储空间。",
     "transferFailed": "转移所有权失败，请重试。",
     "deleteProject": "删除项目",
-    "deleteProjectDesc": "删除后无法恢复，请谨慎操作。",
+    "deleteCloudDesc": "为你和所有协作者永久删除此项目，其看板中的图片和音频也会一并删除。",
+    "deleteLocalDesc": "从此设备永久删除此项目。它从未上传到云端，因此不存在其他副本。",
     "deleteBtn": "删除",
     "modalTitle": "删除项目",
-    "modalDesc": "该操作无法撤销。项目相关的所有数据都将丢失。",
+    "modalCloudDesc": "“{title}”将从云端删除，包括其看板中的图片和音频。此操作无法撤销。",
+    "modalCloudMembers": "{count} 位协作者也将失去访问权限。",
+    "modalLocalDesc": "“{title}”将从此设备删除。它从未上传到云端，因此无法恢复。",
     "deleting": "正在删除...",
-    "confirmDeleteBtn": "确认删除项目"
+    "deleteConfirmLabel": "请输入项目名称以确认删除：",
+    "deleteFailed": "删除项目失败，请重试。",
+    "leaveProject": "退出项目",
+    "leaveDesc": "将你自己从此项目中移除。其他人仍可继续使用——只有所有者可以删除它。",
+    "leaveBtn": "退出",
+    "leaveModalTitle": "退出项目",
+    "leaveModalDesc": "你将立即失去对“{title}”的访问权限，需要新的邀请才能重新加入。其他协作者的内容不会被删除。",
+    "leaving": "正在退出...",
+    "confirmLeaveBtn": "退出项目",
+    "leaveFailed": "退出项目失败，请重试。"
   },
   "profile": {
     "email": "电子邮箱",
@@ -553,7 +564,14 @@
     "cloudRequired": "A Cloud subscription is required to invite collaborators.",
     "cloudRequiredInvite": "Upgrade to Cloud to invite collaborators",
     "upgrade": "Upgrade",
-    "localProjectOnly": "Collaboration is not available for local projects. Upload your project to the cloud to invite collaborators."
+    "cloudGate": {
+        "title": "一起写作",
+        "upgradeDesc": "邀请协作者与你实时共同编辑此项目。协作功能包含在 Cloud 订阅中。",
+        "uploadDesc": "此项目仅保存在此设备上。将其上传到云端，即可邀请协作者实时共同编辑。",
+        "upgrade": "升级到 Cloud",
+        "signInAndUpgrade": "登录并升级",
+        "upload": "上传到云端"
+    }
   },
   "export": {
     "importLabel": "导入",

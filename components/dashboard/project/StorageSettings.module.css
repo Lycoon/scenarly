@@ -78,12 +78,6 @@
     border: 1px solid var(--secondary-text);
 }
 
-.empty {
-    color: var(--secondary-text);
-    font-size: 0.9rem;
-    padding: 16px 0;
-}
-
 .list {
     display: flex;
     flex-direction: column;

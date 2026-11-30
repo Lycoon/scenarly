@@ -279,8 +279,7 @@
     "thisProject": "이 프로젝트",
     "otherProjects": "다른 프로젝트",
     "free": "여유 공간",
-    "localNote": "이 프로젝트는 아직 동기화되지 않았습니다 — 클라우드 저장 공간에 차지할 용량으로 표시됩니다.",
-    "empty": "이 프로젝트에는 아직 이미지나 오디오가 없습니다.",
+    "localNote": "이 프로젝트는 아직 동기화되지 않아 클라우드 저장 공간에 차지할 용량으로 표시됩니다.",
     "image": "이미지",
     "audio": "오디오",
     "remove": "삭제",
@@ -301,12 +300,24 @@
     "transferStorageFull": "이 프로젝트의 미디어가 새 소유자의 클라우드 저장 공간에 들어가지 않습니다.",
     "transferFailed": "소유권 이전에 실패했습니다. 다시 시도해 주세요.",
     "deleteProject": "프로젝트 삭제",
-    "deleteProjectDesc": "프로젝트를 삭제하면 복구할 수 없습니다. 신중히 결정하세요.",
+    "deleteCloudDesc": "이 프로젝트를 나와 모든 공동 작업자에게서 영구적으로 삭제합니다. 보드의 이미지와 오디오도 함께 삭제됩니다.",
+    "deleteLocalDesc": "이 프로젝트를 이 기기에서 영구적으로 삭제합니다. 클라우드에 업로드된 적이 없으므로 다른 사본은 없습니다.",
     "deleteBtn": "삭제",
     "modalTitle": "프로젝트 삭제",
-    "modalDesc": "이 작업은 영구적이며 취소할 수 없습니다. 프로젝트와 관련된 모든 데이터가 삭제됩니다.",
+    "modalCloudDesc": "“{title}” 프로젝트가 보드의 이미지와 오디오를 포함해 클라우드에서 삭제됩니다. 이 작업은 되돌릴 수 없습니다.",
+    "modalCloudMembers": "공동 작업자 {count}명도 접근 권한을 잃게 됩니다.",
+    "modalLocalDesc": "“{title}” 프로젝트가 이 기기에서 삭제됩니다. 클라우드에 업로드된 적이 없으므로 복구할 수 없습니다.",
     "deleting": "삭제 중...",
-    "confirmDeleteBtn": "프로젝트 삭제"
+    "deleteConfirmLabel": "삭제를 확인하려면 프로젝트 이름을 입력하세요:",
+    "deleteFailed": "프로젝트를 삭제하지 못했습니다. 다시 시도해 주세요.",
+    "leaveProject": "프로젝트 나가기",
+    "leaveDesc": "이 프로젝트에서 나갑니다. 다른 사람들은 계속 사용할 수 있으며, 소유자만 삭제할 수 있습니다.",
+    "leaveBtn": "나가기",
+    "leaveModalTitle": "프로젝트 나가기",
+    "leaveModalDesc": "“{title}”에 대한 접근 권한을 즉시 잃게 되며, 다시 참여하려면 새 초대가 필요합니다. 다른 공동 작업자에게서는 아무것도 삭제되지 않습니다.",
+    "leaving": "나가는 중...",
+    "confirmLeaveBtn": "프로젝트 나가기",
+    "leaveFailed": "프로젝트에서 나가지 못했습니다. 다시 시도해 주세요."
   },
   "profile": {
     "email": "이메일",
@@ -553,7 +564,14 @@
     "cloudRequired": "A Cloud subscription is required to invite collaborators.",
     "cloudRequiredInvite": "Upgrade to Cloud to invite collaborators",
     "upgrade": "Upgrade",
-    "localProjectOnly": "Collaboration is not available for local projects. Upload your project to the cloud to invite collaborators."
+    "cloudGate": {
+        "title": "함께 쓰기",
+        "upgradeDesc": "공동 작업자를 초대해 이 프로젝트를 실시간으로 함께 작업하세요. 공동 작업은 Cloud 구독에 포함되어 있습니다.",
+        "uploadDesc": "이 프로젝트는 이 기기에만 저장되어 있습니다. 클라우드에 업로드하면 공동 작업자를 초대해 실시간으로 함께 작업할 수 있습니다.",
+        "upgrade": "Cloud로 업그레이드",
+        "signInAndUpgrade": "로그인하고 업그레이드",
+        "upload": "클라우드에 업로드"
+    }
   },
   "export": {
     "importLabel": "가져오기",
