@@ -267,6 +267,7 @@
       "Profile": "Profile",
       "Settings": "Settings",
       "Auth": "Sign in",
+      "Help": "Help",
       "About": "About",
       "Subscription": "Subscription"
     }
@@ -432,7 +433,7 @@
     "item": {
       "posterAlt": "Movie poster",
       "localOnly": "Local only",
-      "syncedToCloud": "Synced to cloud"
+      "cloud": "Cloud"
     },
     "form": {
       "formTitle": "Create project",
@@ -837,8 +838,7 @@
   "production": {
     "title": "Production",
     "draftLocking": "Draft locking",
-    "draftLockingHint": "Locking a draft automatically locks current scenes, pages and switches to the next revision. Open the Advanced section to configure these manually.",
-    "advanced": "Advanced",
+    "draftLockingHint": "Locking a draft automatically locks current scenes, pages and switches to the next revision. Use the switches below to lock scenes or pages on their own.",
     "draftRelock": "Relock",
     "settings": "Production settings",
     "unlockDraftTitle": "Unlock draft",
@@ -1213,6 +1213,44 @@
       "pageOf": "Page {page} of {count}",
       "backToWall": "All scripts"
     }
+  },
+  "help": {
+    "articlesTitle": "Guides & answers",
+    "articlesLoading": "Loading articles…",
+    "articlesOffline": "Help articles need an internet connection. You can still contact us below.",
+    "articlesUnavailable": "Help articles couldn't be loaded right now. You can still browse them on the web or contact us below.",
+    "retry": "Try again",
+    "articlesSaved": "You're offline. Showing the articles saved on this device.",
+    "browseAll": "Browse all articles on the web",
+    "back": "All articles",
+    "openInBrowser": "Open in browser",
+    "articleLoading": "Loading article…",
+    "articleMissing": "This article is no longer available.",
+    "articleOffline": "This article needs an internet connection.",
+    "contactTitle": "Contact support",
+    "contactPromptTitle": "Still need help?",
+    "contactPromptText": "Can't find an answer? Send us a message and we'll reply by email.",
+    "contactHelp": "Tell us what happened or what you need. We'll reply by email to {email}.",
+    "categoryLabel": "Topic",
+    "categories": {
+      "bug": "Bug report",
+      "feature": "Feature request",
+      "account": "Account",
+      "billing": "Billing & subscription",
+      "other": "Other"
+    },
+    "messageLabel": "Message",
+    "messagePlaceholder": "What were you doing, what did you expect, and what happened instead?",
+    "diagnosticsNote": "Your app version, platform and plan are attached to help us investigate.",
+    "send": "Send request",
+    "sending": "Sending…",
+    "sent": "Request {reference} sent. We'll reply to {email}.",
+    "sendAnother": "Send another request",
+    "rateLimited": "You've sent several requests in the last hour. Please wait before sending another.",
+    "sendFailed": "Your request couldn't be sent. Check your connection and try again.",
+    "signedOutHelp": "Sign in to send a request with your account details attached, or use the contact form on our website.",
+    "signIn": "Sign in",
+    "contactForm": "Contact form"
   },
   "updateRequired": {
     "title": "Update required",

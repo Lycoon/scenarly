@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { createPortal } from "react-dom";
-import { Info, LogIn, LogOut } from "lucide-react";
+import { CircleQuestionMark, Info, LogIn, LogOut } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import type { Category, MenuSection } from "./DashboardSidebar";
@@ -22,8 +22,8 @@ interface DashboardNavListProps {
 }
 
 /**
- * The dashboard's sections list: tab groups, then the Sign in / Log out + About
- * footer. Rendered by the dashboard sidebar ([DashboardSidebar]) and by the phone
+ * The dashboard's sections list: tab groups, then the Help + About + Sign in /
+ * Log out footer. Rendered by the dashboard sidebar ([DashboardSidebar]) and by the phone
  * burger menu on a project ([ProjectNavbarMobile]), which on phone *is* that
  * sidebar, so both drawers share one markup, one set of classes and one sign-out
  * flow. Returns a fragment: the dashboard sidebar pins the footer to its bottom
@@ -86,6 +86,14 @@ const DashboardNavList = ({ structure, activeTab, onSelect, onSignedOut }: Dashb
                 ))}
             </nav>
             <div className={`${styles.navMenu} ${styles.navMenuFooter}`}>
+                <button className={itemClass("Help")} onClick={() => onSelect("Help")}>
+                    <CircleQuestionMark size={18} />
+                    {tModal("tabs.Help")}
+                </button>
+                <button className={itemClass("About")} onClick={() => onSelect("About")}>
+                    <Info size={18} />
+                    {tModal("tabs.About")}
+                </button>
                 {/* While the user query is in flight, leave the slot empty rather than
                     rendering a "Sign in" button against an unknown auth state — clicking
                     it during loading races the SWR resolution and ends up on Profile. */}
@@ -100,10 +108,6 @@ const DashboardNavList = ({ structure, activeTab, onSelect, onSignedOut }: Dashb
                         {t("auth")}
                     </button>
                 )}
-                <button className={itemClass("About")} onClick={() => onSelect("About")}>
-                    <Info size={18} />
-                    {tModal("tabs.About")}
-                </button>
             </div>
         </>
     );

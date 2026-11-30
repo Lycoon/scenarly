@@ -9,7 +9,8 @@ const rootDir = path.dirname(fileURLToPath(import.meta.url));
 
 /**
  * Standalone static build of the public marketing site (/, /manifesto, /privacy,
- * /terms, /contact, /delete-account).
+ * /terms, /contact, /delete-account) and the knowledge base under /help, whose
+ * JSON files the app's Help tab reads (see lib/help.ts).
  * Exported to `out/` and served by nginx behind Traefik, fully decoupled from the
  * app container's deploy lifecycle.
  *

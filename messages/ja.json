@@ -267,6 +267,7 @@
       "Profile": "プロフィール",
       "Settings": "設定",
       "Auth": "ログイン",
+      "Help": "ヘルプ",
       "About": "アプリについて",
       "Subscription": "サブスクリプション"
     }
@@ -432,7 +433,7 @@
     "item": {
       "posterAlt": "映画ポスター",
       "localOnly": "ローカル専用",
-      "syncedToCloud": "クラウドに同期済み"
+      "cloud": "クラウド"
     },
     "form": {
       "formTitle": "プロジェクトを作成",
@@ -837,8 +838,7 @@
   "production": {
     "title": "プロダクション",
     "draftLocking": "ドラフトロック",
-    "draftLockingHint": "ドラフトをロックすると、現在のシーンとページが自動的にロックされ、次のリビジョンに切り替わります。手動で設定するには「詳細設定」セクションを開いてください。",
-    "advanced": "詳細設定",
+    "draftLockingHint": "ドラフトをロックすると、現在のシーンとページが自動的にロックされ、次のリビジョンに切り替わります。シーンやページを個別にロックするには、下のスイッチを使ってください。",
     "draftRelock": "再ロック",
     "settings": "制作設定",
     "unlockDraftTitle": "ドラフトのロック解除",
@@ -1213,6 +1213,44 @@
       "pageOf": "{page} / {count} ページ",
       "backToWall": "すべての脚本"
     }
+  },
+  "help": {
+    "articlesTitle": "ガイドとよくある質問",
+    "articlesLoading": "記事を読み込んでいます…",
+    "articlesOffline": "ヘルプ記事の表示にはインターネット接続が必要です。下のフォームからはお問い合わせいただけます。",
+    "articlesUnavailable": "ヘルプ記事を読み込めませんでした。ウェブで記事を見るか、下のフォームからお問い合わせください。",
+    "retry": "再試行",
+    "articlesSaved": "オフラインです。この端末に保存された記事を表示しています。",
+    "browseAll": "すべての記事をウェブで見る",
+    "back": "記事一覧",
+    "openInBrowser": "ブラウザで開く",
+    "articleLoading": "記事を読み込んでいます…",
+    "articleMissing": "この記事は現在ご利用いただけません。",
+    "articleOffline": "この記事の表示にはインターネット接続が必要です。",
+    "contactTitle": "サポートに問い合わせる",
+    "contactPromptTitle": "解決しませんか？",
+    "contactPromptText": "答えが見つからない場合は、メッセージをお送りください。メールでご返信します。",
+    "contactHelp": "発生した問題やご要望をお知らせください。{email} 宛てにメールでご返信します。",
+    "categoryLabel": "トピック",
+    "categories": {
+      "bug": "不具合の報告",
+      "feature": "機能のリクエスト",
+      "account": "アカウント",
+      "billing": "お支払いとサブスクリプション",
+      "other": "その他"
+    },
+    "messageLabel": "メッセージ",
+    "messagePlaceholder": "何をしていたときに、何を期待し、実際にはどうなりましたか？",
+    "diagnosticsNote": "調査のため、アプリのバージョン、プラットフォーム、ご利用プランが添付されます。",
+    "send": "送信する",
+    "sending": "送信中…",
+    "sent": "お問い合わせ {reference} を送信しました。{email} 宛てにご返信します。",
+    "sendAnother": "別のお問い合わせを送信",
+    "rateLimited": "この1時間に複数のお問い合わせが送信されています。しばらくしてから再度お送りください。",
+    "sendFailed": "お問い合わせを送信できませんでした。接続を確認して、もう一度お試しください。",
+    "signedOutHelp": "ログインするとアカウント情報を添えてお問い合わせできます。または、ウェブサイトのお問い合わせフォームをご利用ください。",
+    "signIn": "ログイン",
+    "contactForm": "お問い合わせフォーム"
   },
   "updateRequired": {
     "title": "アップデートが必要です",

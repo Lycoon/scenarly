@@ -267,6 +267,7 @@
       "Profile": "Perfil",
       "Settings": "Ajustes",
       "Auth": "Iniciar sesión",
+      "Help": "Ayuda",
       "About": "Acerca de",
       "Subscription": "Suscripción"
     }
@@ -432,7 +433,7 @@
     "item": {
       "posterAlt": "Póster de la película",
       "localOnly": "Solo local",
-      "syncedToCloud": "Sincronizado en la nube"
+      "cloud": "Nube"
     },
     "form": {
       "formTitle": "Crear proyecto",
@@ -837,8 +838,7 @@
   "production": {
     "title": "Producción",
     "draftLocking": "Bloquear borrador",
-    "draftLockingHint": "Bloquear un borrador bloquea automáticamente las escenas y páginas actuales y pasa a la siguiente revisión. Abre la sección Avanzado para configurarlas manualmente.",
-    "advanced": "Avanzado",
+    "draftLockingHint": "Bloquear un borrador bloquea automáticamente las escenas y páginas actuales y pasa a la siguiente revisión. Usa los interruptores de abajo para bloquear escenas o páginas por separado.",
     "draftRelock": "Volver a bloquear",
     "settings": "Ajustes de producción",
     "unlockDraftTitle": "Desbloquear borrador",
@@ -1213,6 +1213,44 @@
       "pageOf": "Página {page} de {count}",
       "backToWall": "Todos los guiones"
     }
+  },
+  "help": {
+    "articlesTitle": "Guías y respuestas",
+    "articlesLoading": "Cargando artículos…",
+    "articlesOffline": "Los artículos de ayuda necesitan conexión a internet. Aun así puedes contactarnos abajo.",
+    "articlesUnavailable": "No se pudieron cargar los artículos de ayuda en este momento. Puedes consultarlos en la web o contactarnos abajo.",
+    "retry": "Reintentar",
+    "articlesSaved": "Estás sin conexión. Se muestran los artículos guardados en este dispositivo.",
+    "browseAll": "Ver todos los artículos en la web",
+    "back": "Todos los artículos",
+    "openInBrowser": "Abrir en el navegador",
+    "articleLoading": "Cargando artículo…",
+    "articleMissing": "Este artículo ya no está disponible.",
+    "articleOffline": "Este artículo necesita conexión a internet.",
+    "contactTitle": "Contactar con soporte",
+    "contactPromptTitle": "¿Necesitas más ayuda?",
+    "contactPromptText": "¿No encuentras una respuesta? Escríbenos y te responderemos por correo electrónico.",
+    "contactHelp": "Cuéntanos qué ha pasado o qué necesitas. Te responderemos por correo a {email}.",
+    "categoryLabel": "Tema",
+    "categories": {
+      "bug": "Informe de error",
+      "feature": "Sugerencia de función",
+      "account": "Cuenta",
+      "billing": "Facturación y suscripción",
+      "other": "Otro"
+    },
+    "messageLabel": "Mensaje",
+    "messagePlaceholder": "¿Qué estabas haciendo, qué esperabas y qué ocurrió en su lugar?",
+    "diagnosticsNote": "Se adjuntan la versión de la app, la plataforma y tu plan para ayudarnos a investigar.",
+    "send": "Enviar solicitud",
+    "sending": "Enviando…",
+    "sent": "Solicitud {reference} enviada. Te responderemos a {email}.",
+    "sendAnother": "Enviar otra solicitud",
+    "rateLimited": "Has enviado varias solicitudes en la última hora. Espera un poco antes de enviar otra.",
+    "sendFailed": "No se pudo enviar tu solicitud. Comprueba tu conexión e inténtalo de nuevo.",
+    "signedOutHelp": "Inicia sesión para enviar una solicitud con los datos de tu cuenta, o usa el formulario de contacto de nuestra web.",
+    "signIn": "Iniciar sesión",
+    "contactForm": "Formulario de contacto"
   },
   "updateRequired": {
     "title": "Actualización necesaria",

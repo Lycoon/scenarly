@@ -23,6 +23,7 @@ import ProductionSettings from "./project/ProductionSettings";
 import StorageSettings from "./project/StorageSettings";
 import DashboardAuth from "./account/DashboardAuth";
 import AboutSettings from "./AboutSettings";
+import HelpSettings from "./HelpSettings";
 
 const DashboardModal = () => {
     const { isOpen, closeDashboard, activeTab, setActiveTab, openedFromMenu, swapDrawerScreen } =
@@ -194,7 +195,8 @@ const DashboardModal = () => {
                         {isSignedIn && activeTab === "Subscription" && <SubscriptionSettings />}
                         {/* Auth tab - only when signed out */}
                         {!isSignedIn && activeTab === "Auth" && <Suspense><DashboardAuth /></Suspense>}
-                        {/* About tab */}
+                        {/* Footer tabs */}
+                        {activeTab === "Help" && <HelpSettings />}
                         {activeTab === "About" && <AboutSettings />}
                     </div>
                 </div>

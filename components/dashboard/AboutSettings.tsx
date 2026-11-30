@@ -1,14 +1,12 @@
 "use client";
 
-import { MouseEvent, ReactNode, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 import ScenarlyLogo from "@public/images/scenarly.svg";
 import { Tag, GitCommit, MonitorSmartphone, Globe, Mail, Shield, ExternalLink } from "lucide-react";
-import { isTauri } from "@tauri-apps/api/core";
-import { osName } from "@src/lib/utils/platform";
-import { openExternal } from "@src/lib/utils/open-external";
+import ExternalAnchor from "@components/utils/ExternalAnchor";
+import { appVersion, buildId as readBuildId, commitUrl as readCommitUrl, platformLabel } from "@src/lib/utils/diagnostics";
 import styles from "./AboutSettings.module.css";
 
-const REPO_URL = "https://github.com/Lycoon/scriptio";
 const SITE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
 
 const LINKS = [
@@ -19,31 +17,10 @@ const LINKS = [
 
 const emptySubscribe = () => () => {};
 
-/** Which shell is running the app, e.g. "Windows app" / "iOS app" / "Web". */
-const platformLabel = (): string => {
-    const os = osName();
-    if (!isTauri()) return os ? `Web · ${os}` : "Web";
-    return os ? `${os} app` : "Desktop app";
-};
-
-/** Anchor that keeps a real href on the web but leaves the webview in Tauri. */
-const ExternalAnchor = ({ href, className, children }: { href: string; className?: string; children: ReactNode }) => {
-    const onClick = (e: MouseEvent<HTMLAnchorElement>) => {
-        if (!isTauri()) return;
-        e.preventDefault();
-        void openExternal(href);
-    };
-    return (
-        <a href={href} target="_blank" rel="noreferrer" className={className} onClick={onClick}>
-            {children}
-        </a>
-    );
-};
-
 const AboutSettings = () => {
-    const version = process.env.NEXT_PUBLIC_APP_VERSION ?? "dev";
-    const buildId = process.env.NEXT_PUBLIC_COMMIT_SHA ?? "local";
-    const commitUrl = buildId === "local" ? null : `${REPO_URL}/commit/${buildId}`;
+    const version = appVersion();
+    const buildId = readBuildId();
+    const commitUrl = readCommitUrl();
 
     // The label reads the user agent and Tauri globals, so the server snapshot
     // is empty and the client fills it in after hydration (no setState-in-effect).

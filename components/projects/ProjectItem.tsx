@@ -42,7 +42,7 @@ const ProjectItem = ({ project, isLocalOnly = false, filePath }: Props) => {
 
     const posterPath = posterUrl ?? "/images/default-poster.png";
 
-    const storageLabel = isLocalOnly ? t("item.localOnly") : t("item.syncedToCloud");
+    const storageLabel = isLocalOnly ? t("item.localOnly") : t("item.cloud");
     const StorageIcon = isLocalOnly ? HardDrive : CloudCheck;
 
     /* Only worth a glyph once the project is actually shared: every cloud project
@@ -84,7 +84,9 @@ const ProjectItem = ({ project, isLocalOnly = false, filePath }: Props) => {
                 {/* Phone: the date/storage columns collapse, so surface them inline. */}
                 <span className={item.meta_inline}>
                     <StorageIcon className={item.icon} size={14} />
-                    <span>{lastUpdated}</span>
+                    <span className={item.storage_label_inline}>{storageLabel}</span>
+                    <span aria-hidden="true">·</span>
+                    <span className={item.date_inline}>{lastUpdated}</span>
                     {collaboratorsBadge}
                 </span>
                 {boundPath && (

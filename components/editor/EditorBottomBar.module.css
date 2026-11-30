@@ -18,9 +18,11 @@
  * pointer-events: none so the gaps *between* islands stay transparent to the
  * script underneath — each island turns them back on for itself.
  *
- * It never visibly travels with the keyboard: while the keyboard is moving the
- * row is hidden (.bar_row_hidden) and it shows once the keyboard has stopped,
- * see EditorBottomBar.tsx. */
+ * It never visibly travels with the keyboard. In the iOS app, which announces
+ * each slide as it starts, the row is placed where the keyboard will stop and
+ * fades in across the slide, and is hidden the moment one heading down starts.
+ * Elsewhere it is hidden (.bar_row_hidden) while the keyboard moves and shows
+ * once it has stopped. See EditorBottomBar.tsx. */
 .bar_row {
     position: fixed;
     left: 0;
@@ -45,6 +47,30 @@
  * the row inert at the same time, so nothing in it can be tapped. */
 .bar_row_hidden {
     opacity: 0;
+}
+
+/* The fade in across a keyboard's slide (iOS app only). Two identical copies so
+ * that swapping one class for the other restarts it from transparent: a row that
+ * is already showing gets a fresh fade rather than none. Length and easing are set
+ * inline, per slide. */
+.bar_row_fade_a {
+    animation-name: ride_fade_a;
+}
+
+.bar_row_fade_b {
+    animation-name: ride_fade_b;
+}
+
+@keyframes ride_fade_a {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes ride_fade_b {
+    from {
+        opacity: 0;
+    }
 }
 
 /* Phone: the editor footer *does* still float at the bottom here, centred at

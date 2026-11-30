@@ -14,6 +14,7 @@ import { apiFetch } from "@src/lib/api-client";
 import type { Period, Plan } from "@src/lib/plans";
 import type { SaveEntry } from "@src/lib/saves/types";
 import { guessUserCurrency } from "@src/lib/utils/currency";
+import type { SupportRequestBody } from "@src/lib/support";
 
 type RESTMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
@@ -232,3 +233,24 @@ const linkStorePurchase = async (url: string, body: object): Promise<StoreLinkRe
     return { status: "error" };
 };
 
+
+/* Support */
+
+export type SupportRequestResult =
+    | { status: "sent"; reference: string }
+    | { status: "rate-limited" }
+    | { status: "error" };
+
+export const sendSupportRequest = async (body: SupportRequestBody): Promise<SupportRequestResult> => {
+    try {
+        const res = await request("/api/support", "POST", body);
+        if (res.ok) {
+            const { data } = (await res.json()) as ApiResponse<{ reference: string }>;
+            if (data?.reference) return { status: "sent", reference: data.reference };
+        }
+        if (res.status === 429) return { status: "rate-limited" };
+    } catch {
+        // Offline or unreachable: reported the same as a server-side failure.
+    }
+    return { status: "error" };
+};

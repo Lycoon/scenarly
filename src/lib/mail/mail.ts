@@ -48,7 +48,7 @@ export const sendProjectInviteEmail = async (email: string, projectTitle: string
  * spot an export they never asked for.
  */
 export const sendDataExportEmail = async (email: string) => {
-    const content = `Your personal data export is ready. Open Scenarly and go to Settings → Account → Profile to download the archive containing your account information and project memberships. You have 7 days to download it. If you did not request this export, someone may have access to your account — change how you sign in and contact us.`;
+    const content = `Your personal data export is ready. Open Scenarly and go to Settings > Account > Profile to download the archive containing your account information and project memberships. You have 7 days to download it. If you did not request this export, someone may have access to your account — change how you sign in and contact us.`;
 
     sendFormattedEmail(email, "Your data export", "Your data export is ready", content, "Open Scenarly", BASE_URL);
 };
@@ -263,13 +263,28 @@ const sendFormattedEmail = async (
     }
 };
 
+/**
+ * Everything a form sender typed goes through this before it is put in an HTML
+ * mail: unescaped, a message could render links or markup in the support inbox
+ * that look like they came from us.
+ */
+const escapeHtml = (value: string) =>
+    value
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+
+const htmlParagraphs = (value: string) => escapeHtml(value).replace(/\n/g, "<br>");
+
 export const sendContactEmail = async (email: string, reason: string, message: string) => {
     const html = `
         <h2>New Contact Form Submission</h2>
-        <p><strong>From:</strong> ${email}</p>
-        <p><strong>Reason:</strong> ${reason}</p>
+        <p><strong>From:</strong> ${escapeHtml(email)}</p>
+        <p><strong>Reason:</strong> ${escapeHtml(reason)}</p>
         <p><strong>Message:</strong></p>
-        <p>${message.replace(/\n/g, "<br>")}</p>
+        <p>${htmlParagraphs(message)}</p>
     `;
     const text = `From: ${email}\nReason: ${reason}\nMessage:\n${message}`;
     deliver("Contact form", {
@@ -277,6 +292,53 @@ export const sendContactEmail = async (email: string, reason: string, message: s
         replyTo: email,
         to: "contact@scenarly.com",
         subject: `[Contact] ${reason}`,
+        html,
+        text,
+    });
+};
+
+export type SupportRequestMail = {
+    reference: string;
+    email: string;
+    category: string;
+    message: string;
+    /** Label → value rows describing the account and the client, in display order. */
+    details: [string, string][];
+};
+
+/**
+ * A support request from a signed-in user. The reference leads the subject so a
+ * reply thread can be found by it, and reply-to is the account's address, so
+ * answering the mail answers the user.
+ */
+export const sendSupportRequestEmail = async ({ reference, email, category, message, details }: SupportRequestMail) => {
+    const rows = details
+        .map(([label, value]) => `<tr><td><strong>${escapeHtml(label)}</strong></td><td>${escapeHtml(value)}</td></tr>`)
+        .join("");
+    const html = `
+        <h2>Support request ${escapeHtml(reference)}</h2>
+        <p><strong>From:</strong> ${escapeHtml(email)}</p>
+        <p><strong>Category:</strong> ${escapeHtml(category)}</p>
+        <p><strong>Message:</strong></p>
+        <p>${htmlParagraphs(message)}</p>
+        <h3>Details</h3>
+        <table cellpadding="4">${rows}</table>
+    `;
+    const text = [
+        `Support request ${reference}`,
+        `From: ${email}`,
+        `Category: ${category}`,
+        "",
+        message,
+        "",
+        "Details:",
+        ...details.map(([label, value]) => `${label}: ${value}`),
+    ].join("\n");
+    deliver("Support request", {
+        from: "Scenarly Support <no-reply@scenarly.com>",
+        replyTo: email,
+        to: "contact@scenarly.com",
+        subject: `[Support ${reference}] ${category}`,
         html,
         text,
     });
