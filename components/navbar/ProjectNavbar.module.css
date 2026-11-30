@@ -268,7 +268,9 @@
 .left_btns {
     display: flex;
     flex-direction: row;
-    gap: 24px;
+    /* Same spacing as between the title and tools islands (.navBtns), so the back
+     * button sits in the row as one more pill. */
+    gap: 6px;
 
     height: 100%;
 }
@@ -432,21 +434,93 @@
 
 .back_btn {
     display: flex;
-    flex-direction: row;
-    justify-content: center;
     align-items: center;
-    padding-inline: 24px;
-    gap: 12px;
+    justify-content: flex-end;
+    gap: 4px;
+    /* Room for the chevron and "Back" with some of the pill still running off to
+     * the left. A minimum rather than a width, so a longer label ("Wstecz",
+     * "Zurück") grows the pill instead of being clipped. */
+    min-width: 104px;
+    padding-inline: 16px 24px;
 
-    border-radius: 0 64px 64px 0;
-    border: 2px solid var(--tertiary);
+    /* Same fill as the islands beside it, and the same hover ring as the search
+     * and settings buttons (NavbarIconButton), but it keeps running off the left
+     * edge of the screen (square on that side, capped on the other, no left
+     * border) so it reads as leaving the project rather than as one more tool. */
+    background-color: var(--secondary);
+    border: 2px solid var(--secondary);
     border-left: none;
+    border-radius: 0 64px 64px 0;
+    /* Clips the chevron as it leaves on hover. The pill is flush with the screen
+     * edge, so this reads as it running off the screen. */
+    overflow: hidden;
     user-select: none;
     cursor: pointer;
+    transition: border-color 0.2s ease;
 }
 
 .back_btn:hover {
-    background-color: var(--secondary-hover);
+    border-color: var(--tertiary);
+}
+
+/* Muted at rest, brought up to full text colour on hover. The chevron needs its
+ * own colour: the global `svg` rule (styles/globals.css) colours icons directly,
+ * so it would not inherit one set on the button. */
+.back_chevron,
+.back_label {
+    color: var(--secondary-text);
+    transition: color 0.2s ease;
+}
+
+.back_chevron {
+    flex-shrink: 0;
+}
+
+.back_label {
+    font-size: 0.9rem;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.back_btn:hover .back_chevron,
+.back_btn:hover .back_label {
+    color: var(--primary-text);
+}
+
+/* Played once each time the pointer comes in: the chevron runs off the left
+ * edge, the way the button goes, then fades back into its place. */
+.back_btn:hover .back_chevron {
+    animation: back-chevron-swoosh 0.6s;
+}
+
+/* Out: picks up speed as it leaves; 160px clears the pill at any label width the
+ * locales produce. Back: jumps (hidden) to just right of its place and
+ * settles in, so it returns without crossing the pill a second time. */
+@keyframes back-chevron-swoosh {
+    0% {
+        transform: translateX(0);
+        opacity: 1;
+        animation-timing-function: ease-in;
+    }
+    45% {
+        transform: translateX(-160px);
+        opacity: 1;
+    }
+    45.01% {
+        transform: translateX(6px);
+        opacity: 0;
+        animation-timing-function: ease-out;
+    }
+    100% {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .back_btn:hover .back_chevron {
+        animation: none;
+    }
 }
 
 .title_wrapper {

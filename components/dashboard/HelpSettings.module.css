@@ -90,6 +90,116 @@
     color: var(--secondary-text);
 }
 
+/* ── Search ── the same search as scenarly.com/help, over the article list.
+   While a query is typed, its results (in an article card) replace the list. */
+.searchField {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.searchIcon {
+    position: absolute;
+    left: 14px;
+    color: var(--secondary-text);
+    pointer-events: none;
+}
+
+.searchInput {
+    width: 100%;
+    /* 16px: iOS zooms the page into any field with smaller text. */
+    font-size: 1rem;
+    font-family: var(--font-inter), sans-serif;
+    padding: 12px 44px;
+    background: var(--secondary);
+    border: 1px solid var(--separator);
+    border-radius: 12px;
+    color: var(--primary-text);
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.searchInput::placeholder {
+    color: var(--secondary-text);
+}
+
+.searchInput:focus {
+    border-color: var(--secondary-text);
+}
+
+/* The browser's own clear button; ours matches the app. */
+.searchInput::-webkit-search-cancel-button {
+    display: none;
+}
+
+.searchClear {
+    position: absolute;
+    right: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    background: transparent;
+    border: none;
+    border-radius: 8px;
+    color: var(--secondary-text);
+    cursor: pointer;
+}
+
+.searchClear:hover {
+    color: var(--primary-text);
+    background-color: var(--secondary-hover);
+}
+
+/* The results card is a list: reset it, and draw the row separators on the
+   items, since each row is the only child of its item. */
+ul.card {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.searchItem:not(:last-child) {
+    border-bottom: 1px solid var(--separator);
+}
+
+.articleRowActive {
+    background-color: var(--secondary-hover);
+}
+
+.searchPath {
+    font-size: 0.78rem;
+    color: var(--secondary-text);
+}
+
+.searchSnippet {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    font-size: 0.85rem;
+    line-height: 1.4;
+    color: var(--secondary-text);
+}
+
+.articleRow mark {
+    color: var(--primary-text);
+    background-color: var(--tertiary);
+    border-radius: 2px;
+}
+
+.searchCorrected {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--secondary-text);
+}
+
+.searchCorrected strong {
+    color: var(--primary-text);
+}
+
 /* "Browse all articles": a link row in its own card, like the About tab's links. */
 .linkRow {
     display: flex;
@@ -322,6 +432,8 @@
 
 .prose :is(h2, h3, h4) {
     margin: 1.6em 0 0.5em;
+    /* A search result opens its article scrolled to the matching section. */
+    scroll-margin-top: 16px;
     line-height: 1.3;
     color: var(--primary-text);
 }

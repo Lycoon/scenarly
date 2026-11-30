@@ -5,8 +5,8 @@ import { useTranslations } from "next-intl";
 import {
     AudioLines,
     BarChart2,
+    ChevronLeft,
     ChevronRight,
-    CircleArrowLeft,
     History,
     Lock,
     MessagesSquare,
@@ -74,6 +74,7 @@ const panelAnchorStyle: React.CSSProperties = {
  */
 const ProjectNavbarDesktop = () => {
     const t = useTranslations("navbar");
+    const tCommon = useTranslations("common");
     const isTouch = useIsTouch();
 
     const {
@@ -142,8 +143,9 @@ const ProjectNavbarDesktop = () => {
             {/* Left side - Back button, title, panels */}
             <nav className={navbar.left_btns}>
                 {isInProject && (
-                    <div className={navbar.back_btn} onClick={backToProjects}>
-                        <CircleArrowLeft size={18} />
+                    <div className={navbar.back_btn} onClick={backToProjects} aria-label={t("back")}>
+                        <ChevronLeft size={18} className={navbar.back_chevron} />
+                        <span className={navbar.back_label}>{tCommon("back")}</span>
                     </div>
                 )}
                 {isInProject && projectId && (

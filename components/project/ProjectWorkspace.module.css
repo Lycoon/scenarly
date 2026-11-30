@@ -36,8 +36,11 @@
        above the scene-cards grid (12), which covers the panel opaquely — the
        toggle has to stay reachable while the cards are up. */
     z-index: 13;
+    /* As tall as the navbar's back pill, with a 16px chevron: a step under the
+     * pill's 18px, which crowds a handle this narrow. Kept as narrow as it always
+     * was, since a wider handle just reads as a fat oval. Touch enlarges it below. */
     width: 20px;
-    height: 36px;
+    height: 40px;
     display: flex;
     align-items: center;
     justify-content: center;

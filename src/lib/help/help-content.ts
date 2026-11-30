@@ -72,7 +72,7 @@ export class HelpArticleMissingError extends HelpRequestError {
     }
 }
 
-const fetchJson = async (url: string) => {
+export const fetchHelpJson = async (url: string) => {
     let res: Response;
     try {
         // `no-cache` revalidates with the server every time (cheap: nginx
@@ -86,10 +86,11 @@ const fetchJson = async (url: string) => {
     return res.json();
 };
 
-export const fetchHelpIndex = async (): Promise<HelpIndex> => IndexSchema.parse(await fetchJson(`${HELP_BASE_URL}/index.json`));
+export const fetchHelpIndex = async (): Promise<HelpIndex> =>
+    IndexSchema.parse(await fetchHelpJson(`${HELP_BASE_URL}/index.json`));
 
 export const fetchHelpArticle = async (slug: string): Promise<HelpArticle> =>
-    ArticleSchema.parse(await fetchJson(`${HELP_BASE_URL}/articles/${encodeURIComponent(slug)}.json`));
+    ArticleSchema.parse(await fetchHelpJson(`${HELP_BASE_URL}/articles/${encodeURIComponent(slug)}.json`));
 
 /*
  * Last copy of each file seen, so the tab opens at once and keeps showing what
@@ -102,7 +103,7 @@ const CACHE_PREFIX = "scenarly:help:";
 const INDEX_KEY = "index";
 const articleKey = (slug: string) => `article:${slug}`;
 
-const readCache = <T>(key: string, schema: z.ZodType<T>): T | undefined => {
+export const readHelpCache = <T>(key: string, schema: z.ZodType<T>): T | undefined => {
     try {
         const raw = localStorage.getItem(CACHE_PREFIX + key);
         if (!raw) return undefined;
@@ -113,7 +114,7 @@ const readCache = <T>(key: string, schema: z.ZodType<T>): T | undefined => {
     }
 };
 
-const writeCache = (key: string, value: unknown) => {
+export const writeHelpCache = (key: string, value: unknown) => {
     try {
         localStorage.setItem(CACHE_PREFIX + key, JSON.stringify(value));
     } catch {
@@ -129,11 +130,11 @@ const forgetCache = (key: string) => {
     }
 };
 
-export const readCachedIndex = () => readCache(INDEX_KEY, IndexSchema);
-export const cacheIndex = (index: HelpIndex) => writeCache(INDEX_KEY, index);
+export const readCachedIndex = () => readHelpCache(INDEX_KEY, IndexSchema);
+export const cacheIndex = (index: HelpIndex) => writeHelpCache(INDEX_KEY, index);
 
-export const readCachedArticle = (slug: string) => readCache(articleKey(slug), ArticleSchema);
-export const cacheArticle = (article: HelpArticle) => writeCache(articleKey(article.slug), article);
+export const readCachedArticle = (slug: string) => readHelpCache(articleKey(slug), ArticleSchema);
+export const cacheArticle = (article: HelpArticle) => writeHelpCache(articleKey(article.slug), article);
 export const forgetArticle = (slug: string) => forgetCache(articleKey(slug));
 
 /**
