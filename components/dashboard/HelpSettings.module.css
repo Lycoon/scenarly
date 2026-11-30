@@ -1,0 +1,423 @@
+.container {
+    display: flex;
+    flex-direction: column;
+    /* Keeps scrollIntoView on an article switch from tucking the top under the header. */
+    scroll-margin-top: 16px;
+}
+
+.home {
+    display: flex;
+    flex-direction: column;
+    gap: 36px;
+}
+
+.home[hidden] {
+    display: none;
+}
+
+.section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.groupLabel {
+    margin: 4px 0 0;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--secondary-text);
+}
+
+/* Same card as the About tab's rows, so the two footer tabs read alike. */
+.card {
+    display: flex;
+    flex-direction: column;
+    background-color: var(--secondary);
+    border: 1px solid var(--separator);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.articleRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    padding: 14px 18px;
+    background: transparent;
+    border: none;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.articleRow:hover {
+    background-color: var(--secondary-hover);
+}
+
+.articleRow:not(:last-child) {
+    border-bottom: 1px solid var(--separator);
+}
+
+.articleText {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.articleTitle {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--primary-text);
+}
+
+.articleSummary {
+    font-size: 0.85rem;
+    color: var(--secondary-text);
+    line-height: 1.4;
+}
+
+.muted {
+    flex-shrink: 0;
+    color: var(--secondary-text);
+}
+
+/* "Browse all articles": a link row in its own card, like the About tab's links. */
+.linkRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 18px;
+    color: var(--secondary-text);
+    text-decoration: none;
+    transition: background-color 0.2s;
+}
+
+.linkRow:hover {
+    background-color: var(--secondary-hover);
+}
+
+.linkLabel {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--secondary-text);
+}
+
+.linkRow:hover .linkLabel {
+    color: var(--primary-text);
+}
+
+/* Loading, offline and error states of the article list: a quiet card rather
+   than a loose line of grey text. */
+.notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 18px;
+    background-color: var(--secondary);
+    border: 1px solid var(--separator);
+    border-radius: 12px;
+}
+
+.noticeIcon {
+    flex-shrink: 0;
+    /* Optically centres the 18px icon on the first line of 0.9rem text. */
+    margin-top: 1px;
+    color: var(--secondary-text);
+}
+
+.noticeBody {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    min-width: 0;
+}
+
+.noticeText {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: var(--secondary-text);
+}
+
+/* "Still need help?": the first card on the tab, a step louder than the
+   article cards (badge, heading, a shadow) so support is found without
+   scrolling. */
+.contactCard {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 20px;
+    background-color: var(--secondary);
+    border: 1px solid var(--separator);
+    border-radius: 12px;
+    box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.1);
+}
+
+.contactBadge {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    background-color: var(--tertiary);
+    border-radius: 50%;
+    color: var(--primary-text);
+}
+
+.contactBody {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.contactTitle {
+    margin: 0;
+    font-family: var(--font-inter), sans-serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--primary-text);
+}
+
+.contactBody .inlineActions {
+    margin-top: 10px;
+}
+
+/* Phone: the badge eats width the text and buttons need. */
+@media (max-width: 767px) {
+    .contactCard {
+        padding: 16px;
+    }
+
+    .contactBadge {
+        display: none;
+    }
+}
+
+/* The support form's own view: back bar, then the form. */
+.contactView {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.contactView[hidden] {
+    display: none;
+}
+
+.smallBtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    background: transparent;
+    border: 1px solid var(--separator);
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--primary-text);
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.smallBtn:hover:not(:disabled) {
+    background-color: var(--secondary-hover);
+}
+
+.smallBtn:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+.spin {
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.externalLink {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.9rem;
+    color: var(--secondary-text);
+    text-decoration: none;
+    text-underline-offset: 3px;
+}
+
+.externalLink:hover {
+    color: var(--primary-text);
+    text-decoration: underline;
+}
+
+.inlineActions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+}
+
+.articleBar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.backBtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 0;
+    background: transparent;
+    border: none;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--secondary-text);
+    cursor: pointer;
+}
+
+.backBtn:hover {
+    color: var(--primary-text);
+}
+
+.articleHeading {
+    margin: 4px 0 0;
+    font-family: var(--font-inter), sans-serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--primary-text);
+}
+
+/* Article body: plain HTML from the knowledge base, styled with the app's tokens. */
+.prose {
+    font-family: var(--font-inter), sans-serif;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: var(--primary-text);
+    overflow-wrap: anywhere;
+}
+
+.prose :is(h2, h3, h4) {
+    margin: 1.6em 0 0.5em;
+    line-height: 1.3;
+    color: var(--primary-text);
+}
+
+.prose h2 {
+    font-size: 1.15rem;
+}
+
+.prose :is(h3, h4) {
+    font-size: 1rem;
+}
+
+.prose :is(p, ul, ol, blockquote, pre, table) {
+    margin: 0 0 1em;
+}
+
+.prose :is(p, li, span, td, th) {
+    font-size: inherit;
+    color: inherit;
+}
+
+.prose :is(ul, ol) {
+    padding-left: 1.4em;
+}
+
+.prose li + li {
+    margin-top: 0.3em;
+}
+
+.prose a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.prose img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 1em 0;
+    border: 1px solid var(--separator);
+    border-radius: 8px;
+}
+
+/* Inline SVG in running text (the theme swatches): sit on the text's centre
+   line, with a little air before the word that follows. */
+.prose svg {
+    vertical-align: -3px;
+    margin-right: 8px;
+}
+
+.prose code {
+    padding: 0.1em 0.35em;
+    background: var(--secondary);
+    border: 1px solid var(--separator);
+    border-radius: 4px;
+    font-size: 0.88em;
+}
+
+.prose pre {
+    padding: 12px;
+    overflow-x: auto;
+    background: var(--secondary);
+    border: 1px solid var(--separator);
+    border-radius: 8px;
+}
+
+.prose pre code {
+    padding: 0;
+    background: none;
+    border: none;
+}
+
+.prose blockquote {
+    padding-left: 12px;
+    border-left: 3px solid var(--separator);
+    color: var(--secondary-text);
+}
+
+.prose kbd {
+    padding: 0.1em 0.4em;
+    background: var(--secondary);
+    border: 1px solid var(--separator);
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    font-size: 0.85em;
+}
+
+.prose table {
+    display: block;
+    overflow-x: auto;
+    border-collapse: collapse;
+}
+
+.prose :is(td, th) {
+    padding: 6px 10px;
+    border: 1px solid var(--separator);
+    text-align: left;
+}

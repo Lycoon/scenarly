@@ -268,6 +268,7 @@
       "Profile": "Profil",
       "Settings": "Einstellungen",
       "Auth": "Anmelden",
+      "Help": "Hilfe",
       "About": "Über",
       "Subscription": "Abonnement"
     }
@@ -433,7 +434,7 @@
     "item": {
       "posterAlt": "Filmplakat",
       "localOnly": "Nur lokal",
-      "syncedToCloud": "Mit Cloud synchronisiert"
+      "cloud": "Cloud"
     },
     "form": {
       "formTitle": "Projekt erstellen",
@@ -838,8 +839,7 @@
   "production": {
     "title": "Produktion",
     "draftLocking": "Entwurf sperren",
-    "draftLockingHint": "Beim Sperren eines Entwurfs werden die aktuellen Szenen und Seiten automatisch gesperrt und zur nächsten Revision gewechselt. Öffnen Sie den Bereich „Erweitert“, um diese manuell zu konfigurieren.",
-    "advanced": "Erweitert",
+    "draftLockingHint": "Beim Sperren eines Entwurfs werden die aktuellen Szenen und Seiten automatisch gesperrt und zur nächsten Revision gewechselt. Mit den Schaltern darunter können Sie Szenen oder Seiten einzeln sperren.",
     "draftRelock": "Erneut sperren",
     "settings": "Produktionseinstellungen",
     "unlockDraftTitle": "Entwurf entsperren",
@@ -1214,6 +1214,44 @@
       "pageOf": "Seite {page} von {count}",
       "backToWall": "Alle Drehbücher"
     }
+  },
+  "help": {
+    "articlesTitle": "Anleitungen & Antworten",
+    "articlesLoading": "Artikel werden geladen…",
+    "articlesOffline": "Für die Hilfeartikel ist eine Internetverbindung nötig. Sie können uns trotzdem unten kontaktieren.",
+    "articlesUnavailable": "Die Hilfeartikel konnten gerade nicht geladen werden. Sie können sie im Web lesen oder uns unten kontaktieren.",
+    "retry": "Erneut versuchen",
+    "articlesSaved": "Sie sind offline. Angezeigt werden die auf diesem Gerät gespeicherten Artikel.",
+    "browseAll": "Alle Artikel im Web ansehen",
+    "back": "Alle Artikel",
+    "openInBrowser": "Im Browser öffnen",
+    "articleLoading": "Artikel wird geladen…",
+    "articleMissing": "Dieser Artikel ist nicht mehr verfügbar.",
+    "articleOffline": "Für diesen Artikel ist eine Internetverbindung nötig.",
+    "contactTitle": "Support kontaktieren",
+    "contactPromptTitle": "Brauchen Sie weitere Hilfe?",
+    "contactPromptText": "Keine Antwort gefunden? Schreiben Sie uns, wir antworten per E-Mail.",
+    "contactHelp": "Beschreiben Sie, was passiert ist oder was Sie brauchen. Wir antworten per E-Mail an {email}.",
+    "categoryLabel": "Thema",
+    "categories": {
+      "bug": "Fehlerbericht",
+      "feature": "Funktionswunsch",
+      "account": "Konto",
+      "billing": "Abrechnung & Abonnement",
+      "other": "Sonstiges"
+    },
+    "messageLabel": "Nachricht",
+    "messagePlaceholder": "Was haben Sie gerade gemacht, was haben Sie erwartet und was ist stattdessen passiert?",
+    "diagnosticsNote": "App-Version, Plattform und Tarif werden mitgesendet, damit wir das Problem untersuchen können.",
+    "send": "Anfrage senden",
+    "sending": "Wird gesendet…",
+    "sent": "Anfrage {reference} gesendet. Wir antworten an {email}.",
+    "sendAnother": "Weitere Anfrage senden",
+    "rateLimited": "Sie haben in der letzten Stunde mehrere Anfragen gesendet. Bitte warten Sie, bevor Sie eine weitere senden.",
+    "sendFailed": "Ihre Anfrage konnte nicht gesendet werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+    "signedOutHelp": "Melden Sie sich an, um eine Anfrage mit Ihren Kontodaten zu senden, oder nutzen Sie das Kontaktformular auf unserer Website.",
+    "signIn": "Anmelden",
+    "contactForm": "Kontaktformular"
   },
   "updateRequired": {
     "title": "Aktualisierung erforderlich",

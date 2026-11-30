@@ -1,6 +1,7 @@
 #include "bindings/bindings.h"
 
 #import <UIKit/UIKit.h>
+#import <WebKit/WebKit.h>
 #import <objc/runtime.h>
 #import <objc/message.h>
 
@@ -97,10 +98,77 @@ static BOOL scenarlyIsContentEditable(id info) {
 static ScenarlyInputDelegate *scenarlyInputDelegate = nil;
 static IMP scenarlyDidMoveToWindowOriginal = NULL;
 
+// Tell the page about each keyboard slide the moment it starts.
+//
+// The page only sees the keyboard through the visual viewport, and WebKit moves
+// that in a few late steps across the slide, the last one well after the keyboard
+// has stopped. Chrome that waits on it — the bar riding the keyboard,
+// [EditorBottomBar] — turned up late on the way up and lingered on the way down.
+// UIKit knows before a slide begins where the keyboard will end up and how long it
+// will take, so that is relayed as one `scenarly:keyboard` window event per slide
+// (see src/lib/editor/native-keyboard.ts):
+//   height   — px the keyboard will cover at the bottom of the web view; 0 when
+//              it is leaving, or not docked to the bottom edge (a floating or
+//              split iPad keyboard sits over the middle of the page instead)
+//   duration — length of the slide, ms
+//
+// WillChangeFrame rather than WillShow/WillHide: it comes for both of those and
+// also for a change of height while up (emoji keyboard, predictive bar), always
+// carrying the end frame.
+static __weak WKWebView *scenarlyKeyboardWebView = nil;
+
+static void scenarlyRelayKeyboardFrame(NSNotification *note) {
+	WKWebView *webView = scenarlyKeyboardWebView;
+	if (!webView) return;
+	// Keyboard frames are in the coordinates of the screen the keyboard is on,
+	// which iOS 16.1+ hands over as the notification's object.
+	UIScreen *screen = [note.object isKindOfClass:[UIScreen class]] ? (UIScreen *)note.object
+	                                                                 : webView.window.windowScene.screen;
+	if (!screen) return;
+
+	NSDictionary *info = note.userInfo;
+	CGRect end = [info[UIKeyboardFrameEndUserInfoKey] CGRectValue];
+	NSTimeInterval duration = [info[UIKeyboardAnimationDurationUserInfoKey] doubleValue];
+
+	CGRect keyboard = [webView convertRect:end fromCoordinateSpace:screen.coordinateSpace];
+	CGRect bounds = webView.bounds;
+	CGFloat height = 0;
+	// Docked means reaching the web view's bottom edge. A keyboard on its way out
+	// ends below that edge and so comes out at 0 here too.
+	if (!CGRectIsEmpty(keyboard) && CGRectGetMaxY(keyboard) >= CGRectGetMaxY(bounds) - 1) {
+		CGFloat top = MAX(CGRectGetMinY(keyboard), CGRectGetMinY(bounds));
+		height = MAX(0, CGRectGetMaxY(bounds) - top);
+	}
+
+	NSString *js = [NSString stringWithFormat:
+		@"window.dispatchEvent(new CustomEvent('scenarly:keyboard',{detail:{height:%.1f,duration:%.0f}}))",
+		height, duration * 1000.0];
+	[webView evaluateJavaScript:js completionHandler:nil];
+}
+
+// The web view to tell is the one in a window; wry makes one per app.
+static void scenarlyTrackKeyboardFor(WKWebView *webView) {
+	if (webView.window) scenarlyKeyboardWebView = webView;
+	static dispatch_once_t once;
+	dispatch_once(&once, ^{
+		// No queue: keyboard notifications are posted on the main thread, and
+		// running the block right there gets the event to the page before the
+		// slide is under way rather than a run-loop turn into it.
+		[[NSNotificationCenter defaultCenter] addObserverForName:UIKeyboardWillChangeFrameNotification
+		                                                  object:nil
+		                                                   queue:nil
+		                                              usingBlock:^(NSNotification *note) {
+			scenarlyRelayKeyboardFrame(note);
+		}];
+	});
+}
+
 // WKWebView instances are created by wry, out of reach from here, so the
-// delegate is attached as each one enters a window.
+// delegate is attached — and the keyboard relay pointed at it — as each one
+// enters a window.
 static void scenarlyWebViewDidMoveToWindow(id self, SEL _cmd) {
 	if (scenarlyDidMoveToWindowOriginal) ((void (*)(id, SEL))scenarlyDidMoveToWindowOriginal)(self, _cmd);
+	scenarlyTrackKeyboardFor((WKWebView *)self);
 	SEL setter = NSSelectorFromString(@"_setInputDelegate:");
 	if (![self respondsToSelector:setter]) return;
 	if (!scenarlyInputDelegate) scenarlyInputDelegate = [ScenarlyInputDelegate new];

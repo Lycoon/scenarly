@@ -101,9 +101,15 @@ export function useBoardAssets(
     /** Highlight the canvas while an OS file drag hovers over it. */
     const handleDragOver = useCallback(
         (e: React.DragEvent) => {
-            if (isReadOnly) return;
             if (!Array.from(e.dataTransfer.types).includes("Files")) return;
             e.preventDefault();
+            // Read-only still claims the drag, to refuse it: the cursor then
+            // says "can't drop here", and the browser doesn't open the file in
+            // place of the app either.
+            if (isReadOnly) {
+                e.dataTransfer.dropEffect = "none";
+                return;
+            }
             e.dataTransfer.dropEffect = "copy";
             setIsDraggingFile(true);
         },
@@ -180,6 +186,7 @@ export function useBoardAssets(
     /** Begin recording; remember where to drop the resulting card. */
     const startRecording = useCallback(
         async (x: number, y: number) => {
+            if (isReadOnly) return; // the clip could never be added to the board
             recordCoords.current = { x, y };
             try {
                 await recorder.start();
@@ -187,7 +194,7 @@ export function useBoardAssets(
                 console.error("[BoardCanvas] Microphone access failed:", err);
             }
         },
-        [recorder],
+        [isReadOnly, recorder],
     );
 
     /** Stop recording, store the clip as an asset, and drop an audio card. */

@@ -33,7 +33,7 @@ export default function DeleteAccountContent() {
                     <ol>
                         <li className={styles.pageText}>Open Scenarly® and sign in to the account to delete.</li>
                         <li className={styles.pageText}>
-                            Open <b>Settings</b>, then <b>Account</b> → <b>Profile</b>.
+                            Open <b>Settings</b>, then <b>Account</b> &gt;<b>Profile</b>.
                         </li>
                         <li className={styles.pageText}>
                             In <b>Danger zone</b>, tap <b>Delete</b> next to <b>Delete account</b>.
@@ -84,7 +84,7 @@ export default function DeleteAccountContent() {
                             script files are deleted from our storage.
                         </li>
                         <li className={styles.pageText}>
-                            <b>Your display name and colour</b>: change them in <b>Settings</b> → <b>Profile</b>.
+                            <b>Your display name and colour</b>: change them in <b>Settings</b> &gt;<b>Profile</b>.
                         </li>
                     </ul>
                     <p className={styles.pageText}>

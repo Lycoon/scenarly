@@ -268,6 +268,7 @@
       "Profile": "Profil",
       "Settings": "Paramètres",
       "Auth": "Se connecter",
+      "Help": "Aide",
       "About": "À propos",
       "Subscription": "Abonnement"
     }
@@ -433,7 +434,7 @@
     "item": {
       "posterAlt": "Affiche du film",
       "localOnly": "Local uniquement",
-      "syncedToCloud": "Synchronisé dans le cloud"
+      "cloud": "Cloud"
     },
     "form": {
       "formTitle": "Créer un projet",
@@ -838,8 +839,7 @@
   "production": {
     "title": "Production",
     "draftLocking": "Verrouillage du brouillon",
-    "draftLockingHint": "Verrouiller un brouillon verrouille automatiquement les scènes et pages actuelles et passe à la révision suivante. Ouvrez la section Avancé pour les configurer manuellement.",
-    "advanced": "Avancé",
+    "draftLockingHint": "Verrouiller un brouillon verrouille automatiquement les scènes et pages actuelles et passe à la révision suivante. Utilisez les interrupteurs ci-dessous pour verrouiller les scènes ou les pages séparément.",
     "draftRelock": "Reverrouiller",
     "settings": "Paramètres de production",
     "unlockDraftTitle": "Déverrouiller le brouillon",
@@ -1214,6 +1214,44 @@
       "pageOf": "Page {page} sur {count}",
       "backToWall": "Tous les scénarios"
     }
+  },
+  "help": {
+    "articlesTitle": "Guides et réponses",
+    "articlesLoading": "Chargement des articles…",
+    "articlesOffline": "Les articles d'aide nécessitent une connexion internet. Vous pouvez tout de même nous contacter ci-dessous.",
+    "articlesUnavailable": "Les articles d'aide n'ont pas pu être chargés pour le moment. Vous pouvez les consulter sur le web ou nous contacter ci-dessous.",
+    "retry": "Réessayer",
+    "articlesSaved": "Vous êtes hors ligne. Affichage des articles enregistrés sur cet appareil.",
+    "browseAll": "Voir tous les articles sur le web",
+    "back": "Tous les articles",
+    "openInBrowser": "Ouvrir dans le navigateur",
+    "articleLoading": "Chargement de l'article…",
+    "articleMissing": "Cet article n'est plus disponible.",
+    "articleOffline": "Cet article nécessite une connexion internet.",
+    "contactTitle": "Contacter le support",
+    "contactPromptTitle": "Besoin d'aide ?",
+    "contactPromptText": "Vous ne trouvez pas de réponse ? Écrivez-nous, nous vous répondrons par e-mail.",
+    "contactHelp": "Dites-nous ce qui s'est passé ou ce dont vous avez besoin. Nous vous répondrons par e-mail à {email}.",
+    "categoryLabel": "Sujet",
+    "categories": {
+      "bug": "Signaler un bug",
+      "feature": "Suggestion de fonctionnalité",
+      "account": "Compte",
+      "billing": "Facturation et abonnement",
+      "other": "Autre"
+    },
+    "messageLabel": "Message",
+    "messagePlaceholder": "Que faisiez-vous, à quoi vous attendiez-vous, et que s'est-il passé à la place ?",
+    "diagnosticsNote": "La version de l'application, la plateforme et votre offre sont jointes pour nous aider à enquêter.",
+    "send": "Envoyer la demande",
+    "sending": "Envoi…",
+    "sent": "Demande {reference} envoyée. Nous vous répondrons à {email}.",
+    "sendAnother": "Envoyer une autre demande",
+    "rateLimited": "Vous avez envoyé plusieurs demandes au cours de la dernière heure. Veuillez patienter avant d'en envoyer une autre.",
+    "sendFailed": "Votre demande n'a pas pu être envoyée. Vérifiez votre connexion et réessayez.",
+    "signedOutHelp": "Connectez-vous pour envoyer une demande accompagnée des informations de votre compte, ou utilisez le formulaire de contact de notre site.",
+    "signIn": "Se connecter",
+    "contactForm": "Formulaire de contact"
   },
   "updateRequired": {
     "title": "Mise à jour requise",

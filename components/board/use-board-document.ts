@@ -109,12 +109,17 @@ export function useBoardDocument(docId: string, onFirstLoad: (cards: BoardCardDa
      * echoes back through the observer — tens of times a second, for a position
      * that is about to change again. The gesture's last update is sent without
      * the flag and is what actually gets stored (see BoardCard's commit).
+     *
+     * Read-only sessions stop before touching local state, not just before the
+     * save: otherwise a viewer could still create and move cards that only they
+     * see, and that vanish on the next sync.
      */
     const commitCards = useCallback(
         (newCards: BoardCardData[], options?: { transient?: boolean }) => {
+            if (isReadOnly) return;
             cardsRef.current = newCards;
             setCards(newCards);
-            if (options?.transient || !projectState || !isYjsReady || isReadOnly) return;
+            if (options?.transient || !projectState || !isYjsReady) return;
             const payload = JSON.stringify(newCards);
             lastSavedCards.current = payload; // so the observer can skip its echo
             projectState.boardData(docId).set("cards", payload);
@@ -122,11 +127,7 @@ export function useBoardDocument(docId: string, onFirstLoad: (cards: BoardCardDa
         [projectState, isYjsReady, isReadOnly, docId],
     );
 
-    /**
-     * Same for arrows. Read-only sessions stop before touching local state
-     * rather than just skipping the save, which would leave the board showing
-     * links the project doesn't have.
-     */
+    /** Same for arrows, with the same read-only guard. */
     const commitArrows = useCallback(
         (newArrows: BoardArrowData[]) => {
             if (isReadOnly) return;

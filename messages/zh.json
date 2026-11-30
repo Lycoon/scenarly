@@ -267,6 +267,7 @@
       "Profile": "个人资料",
       "Settings": "设置",
       "Auth": "登录",
+      "Help": "帮助",
       "About": "关于",
       "Subscription": "订阅"
     }
@@ -432,7 +433,7 @@
     "item": {
       "posterAlt": "电影海报",
       "localOnly": "仅本地",
-      "syncedToCloud": "已同步到云端"
+      "cloud": "云端"
     },
     "form": {
       "formTitle": "创建项目",
@@ -837,8 +838,7 @@
   "production": {
     "title": "制作",
     "draftLocking": "锁定草稿",
-    "draftLockingHint": "锁定草稿会自动锁定当前场景、页面并切换到下一个修订版本。打开「高级」部分可手动配置这些选项。",
-    "advanced": "高级",
+    "draftLockingHint": "锁定草稿会自动锁定当前场景、页面并切换到下一个修订版本。如需单独锁定场景或页面，请使用下方的开关。",
     "draftRelock": "重新锁定",
     "settings": "制作设置",
     "unlockDraftTitle": "解锁草稿",
@@ -1213,6 +1213,44 @@
       "pageOf": "第 {page} 页，共 {count} 页",
       "backToWall": "全部剧本"
     }
+  },
+  "help": {
+    "articlesTitle": "指南与解答",
+    "articlesLoading": "正在加载文章…",
+    "articlesOffline": "帮助文章需要网络连接。你仍可以通过下方联系我们。",
+    "articlesUnavailable": "暂时无法加载帮助文章。你可以在网页上浏览，或通过下方联系我们。",
+    "retry": "重试",
+    "articlesSaved": "你当前处于离线状态，正在显示保存在本设备上的文章。",
+    "browseAll": "在网页上浏览全部文章",
+    "back": "全部文章",
+    "openInBrowser": "在浏览器中打开",
+    "articleLoading": "正在加载文章…",
+    "articleMissing": "这篇文章已不再提供。",
+    "articleOffline": "这篇文章需要网络连接。",
+    "contactTitle": "联系支持",
+    "contactPromptTitle": "还需要帮助？",
+    "contactPromptText": "找不到答案？给我们留言，我们会通过邮件回复你。",
+    "contactHelp": "告诉我们发生了什么或你需要什么。我们会通过邮件回复至 {email}。",
+    "categoryLabel": "主题",
+    "categories": {
+      "bug": "问题反馈",
+      "feature": "功能建议",
+      "account": "账户",
+      "billing": "账单与订阅",
+      "other": "其他"
+    },
+    "messageLabel": "留言",
+    "messagePlaceholder": "你当时在做什么？期望的结果是什么？实际发生了什么？",
+    "diagnosticsNote": "为便于排查，将附上应用版本、平台和订阅方案信息。",
+    "send": "发送请求",
+    "sending": "正在发送…",
+    "sent": "请求 {reference} 已发送。我们会回复至 {email}。",
+    "sendAnother": "发送另一个请求",
+    "rateLimited": "你在过去一小时内已发送多个请求，请稍后再发送。",
+    "sendFailed": "请求发送失败。请检查网络连接后重试。",
+    "signedOutHelp": "登录后即可附带账户信息发送请求，或使用我们网站上的联系表单。",
+    "signIn": "登录",
+    "contactForm": "联系表单"
   },
   "updateRequired": {
     "title": "需要更新",

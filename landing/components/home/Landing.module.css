@@ -116,6 +116,37 @@
     display: none;
 }
 
+/* Reading pages (manifesto, help): bring the scrollbar back, which the
+   homepage hides on purpose, since on a long text it shows how far through
+   you are. In the theme's colours. Declared after .wrapper with a doubled
+   class so it wins over it on the same element.
+   `scrollbar-width`/`scrollbar-color` cover Chrome, Edge and Firefox; the
+   ::-webkit-scrollbar rules cover Safari, which ignores the standard ones. */
+.scrollable.scrollable {
+    scrollbar-width: auto;
+    scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+}
+
+.scrollable.scrollable::-webkit-scrollbar {
+    display: block;
+    width: 12px;
+}
+
+.scrollable.scrollable::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.scrollable.scrollable::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.22);
+    border: 3px solid transparent;
+    border-radius: 6px;
+    background-clip: padding-box;
+}
+
+.scrollable.scrollable::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(255, 255, 255, 0.35);
+}
+
 .gradientBackground {
     position: fixed;
     top: -20%;

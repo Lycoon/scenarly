@@ -1,7 +1,8 @@
 "use client";
 
-import { useTranslations } from "next-intl";
-import { Link, Minus, MoveDiagonal2, Plus, Scissors, Square } from "lucide-react";
+import { useFormatter, useTranslations } from "next-intl";
+import { Eye, Link, Minus, MoveDiagonal2, Plus, Scissors, Square } from "lucide-react";
+import type { CloudLock } from "@src/lib/cloud-lapse";
 import styles from "./BoardCanvas.module.css";
 import { BoardTool } from "./board-constants";
 
@@ -94,6 +95,34 @@ export const BoardToolHint = ({
                 : t("linkHintSource");
 
     return <div className={styles.tool_hint}>{hint}</div>;
+};
+
+/**
+ * Says why nothing on the board responds to editing — the screenplay's
+ * view-only pill, with the same wording and look, hanging from the top edge.
+ * The row it sits in keeps it clear of the panel handles and zoom controls.
+ */
+export const BoardReadOnlyBadge = ({ cloudLock }: { cloudLock: CloudLock | null }) => {
+    const t = useTranslations("navbar");
+    const format = useFormatter();
+
+    const label = cloudLock ? t("cloudLocked") : t("viewOnly");
+    const hint = !cloudLock
+        ? t("viewOnlyHint")
+        : cloudLock.mediaDeletesAt
+          ? t("cloudLockedHint", {
+                date: format.dateTime(new Date(cloudLock.mediaDeletesAt), { dateStyle: "long" }),
+            })
+          : t("cloudLockedHintNoDate");
+
+    return (
+        <div className={styles.read_only_badge_row}>
+            <div className={styles.read_only_badge} title={hint}>
+                <Eye size={14} />
+                <span>{label}</span>
+            </div>
+        </div>
+    );
 };
 
 /** Zoom buttons — hidden on phone, where pinch-to-zoom replaces them. */

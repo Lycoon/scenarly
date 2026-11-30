@@ -7,6 +7,7 @@ import { useIsPhone, useIsTouch } from "@src/lib/utils/hooks";
 import BoardArrows from "./BoardArrows";
 import BoardCard from "./BoardCard";
 import {
+    BoardReadOnlyBadge,
     BoardToolControls,
     BoardToolHint,
     BoardZoomControls,
@@ -35,7 +36,7 @@ const INITIAL_FRAME_DELAY = 50;
  * together and lays them out.
  */
 const BoardCanvas = ({ isVisible, docId }: { isVisible: boolean; docId: string }) => {
-    const { projectId, isReadOnly, boardFocusCardId, setBoardFocusCardId } =
+    const { projectId, isReadOnly, cloudLock, boardFocusCardId, setBoardFocusCardId } =
         useContext(ProjectContext);
     const containerRef = useRef<HTMLDivElement>(null);
 
@@ -45,7 +46,10 @@ const BoardCanvas = ({ isVisible, docId }: { isVisible: boolean; docId: string }
     const isPhone = useIsPhone();
     const isTouch = useIsTouch();
 
-    const [tool, setTool] = useState<BoardTool>("select");
+    const [armedTool, setTool] = useState<BoardTool>("select");
+    // Read-only has no tools to arm (their buttons are hidden), and a tool still
+    // armed when the session turned read-only is put down along with them.
+    const tool: BoardTool = isReadOnly ? "select" : armedTool;
     /** Grid snapping, held off while Shift is down. */
     const [isSnapping, setIsSnapping] = useState(true);
     /** The board stays hidden until its camera is placed, to avoid a jump on open. */
@@ -65,6 +69,7 @@ const BoardCanvas = ({ isVisible, docId }: { isVisible: boolean; docId: string }
         isPanning,
         centerCameraOnCards,
         toCanvasPoint,
+        beginPan,
         handlePanMouseDown,
         zoomFromCenter,
     } = camera;
@@ -141,6 +146,7 @@ const BoardCanvas = ({ isVisible, docId }: { isVisible: boolean; docId: string }
     const { handleTouchStart, handleTouchMove, handleTouchEnd, isSyntheticMouse } = useBoardTouch({
         camera,
         tool,
+        readOnly: isReadOnly,
         isConnecting: !!connectingFrom,
         onCutAt: cutArrowAt,
         onLongPress: showCanvasMenu,
@@ -191,15 +197,25 @@ const BoardCanvas = ({ isVisible, docId }: { isVisible: boolean; docId: string }
     const handleContainerMouseDown = useCallback(
         (e: React.MouseEvent) => {
             if (isSyntheticMouse()) return; // ignore the mouse echo of a touch gesture
+            // A read-only board has nothing to select, so the left button pans it
+            // instead, from anywhere: its cards let their presses through.
+            if (isReadOnly) {
+                const target = e.target as HTMLElement;
+                const onChrome =
+                    target.closest(`.${styles.zoom_controls}`) || target.closest("[data-context-menu]");
+                if ((e.button === 0 || e.button === 1) && !onChrome) beginPan(e);
+                return;
+            }
             handlePanMouseDown(e);
             handleSelectionMouseDown(e);
         },
-        [isSyntheticMouse, handlePanMouseDown, handleSelectionMouseDown],
+        [isSyntheticMouse, isReadOnly, beginPan, handlePanMouseDown, handleSelectionMouseDown],
     );
 
     // Create a card on double-click.
     const handleDoubleClick = useCallback(
         (e: React.MouseEvent) => {
+            if (isReadOnly) return;
             if (isSyntheticMouse()) return; // double-tap is handled by the touch hook
             e.preventDefault();
             const target = e.target as HTMLElement;
@@ -208,7 +224,7 @@ const BoardCanvas = ({ isVisible, docId }: { isVisible: boolean; docId: string }
             const { x, y } = toCanvasPoint(e.clientX, e.clientY);
             createCard(x, y);
         },
-        [isSyntheticMouse, toCanvasPoint, createCard],
+        [isReadOnly, isSyntheticMouse, toCanvasPoint, createCard],
     );
 
     // Clicking a link with the cut tool armed severs it. The touch path already
@@ -233,7 +249,7 @@ const BoardCanvas = ({ isVisible, docId }: { isVisible: boolean; docId: string }
             />
             <div
                 ref={containerRef}
-                className={`${styles.container} ${isPanning ? styles.panning : ""} ${isDraggingFile ? styles.drag_over : ""}`}
+                className={`${styles.container} ${isReadOnly ? styles.read_only : ""} ${isPanning ? styles.panning : ""} ${isDraggingFile ? styles.drag_over : ""}`}
                 onMouseDown={handleContainerMouseDown}
                 onDoubleClick={handleDoubleClick}
                 onContextMenu={handleCanvasContextMenu}
@@ -272,6 +288,7 @@ const BoardCanvas = ({ isVisible, docId }: { isVisible: boolean; docId: string }
                             scale={scale}
                             isSnapping={isSnapping}
                             gridSize={GRID_SIZE}
+                            readOnly={isReadOnly}
                             onUpdate={updateCard}
                             onContextMenu={showCardMenu}
                             onStartConnection={startConnection}
@@ -307,6 +324,7 @@ const BoardCanvas = ({ isVisible, docId }: { isVisible: boolean; docId: string }
                 {/* Touch tools, hidden in a read-only session where they'd be dead buttons. */}
                 {isTouch && !isReadOnly && <BoardToolControls tool={tool} onSelectTool={selectTool} />}
                 <BoardToolHint tool={tool} hasLinkSource={!!linkSource} />
+                {isReadOnly && <BoardReadOnlyBadge cloudLock={cloudLock} />}
 
                 {!isPhone && <BoardZoomControls scale={scale} onZoom={zoomFromCenter} />}
             </div>

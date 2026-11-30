@@ -1,0 +1,663 @@
+/* ── Page frame: topics on the left, content, outline on the right ───────── */
+
+/* Wider than the other pages' 800px column, to fit the sidebar beside a
+   comfortable reading width. Same top padding as .pageContainer, which clears
+   the fixed navbar. */
+.shell {
+    /* Where the content starts, clear of the fixed navbar. The sidebar pins at
+       this same offset, so it never moves when the page starts to scroll. */
+    --help-top: 120px;
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    gap: 3.5rem;
+    width: 100%;
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: var(--help-top) 2rem 4rem;
+    flex: 1;
+}
+
+/* Pinned while the page scrolls. The landing scrolls inside its wrapper, which
+   is the scroll container `sticky` attaches to. `top` is exactly where the
+   sidebar already sits, so it holds still from the first pixel of scrolling
+   rather than travelling up a little and then stopping. A long list scrolls on
+   its own rather than running off the screen. */
+.sidebar {
+    position: sticky;
+    top: var(--help-top);
+    align-self: start;
+    max-height: calc(100vh - var(--help-top) - 1.5rem);
+    overflow-y: auto;
+    padding-right: 0.5rem;
+    scrollbar-width: thin;
+}
+
+.content {
+    min-width: 0;
+    max-width: 760px;
+}
+
+/* The article's outline gets a third column only where there's room for one
+   beside a full reading width; narrower, it's left out (see HelpShell).
+
+   Every page reserves that column, outline or not, with fixed column widths
+   centred as one block. The topic list and the content then sit at exactly
+   the same place on the index, on a short article and on a long one, and the
+   outline only fills in the space on the right instead of shifting the page. */
+.outlineRail {
+    display: none;
+}
+
+@media (min-width: 1280px) {
+    .shell {
+        grid-template-columns: 240px minmax(0, 760px) 200px;
+        justify-content: center;
+        gap: 3rem;
+        max-width: none;
+    }
+
+    .outlineRail {
+        display: block;
+        position: sticky;
+        top: var(--help-top);
+        align-self: start;
+        max-height: calc(100vh - var(--help-top) - 1.5rem);
+        overflow-y: auto;
+        scrollbar-width: thin;
+    }
+}
+
+.title {
+    font-family: var(--font-josefin), sans-serif;
+    font-size: 2.5rem;
+    line-height: 1.2;
+    color: var(--primary-text);
+    margin-bottom: 2rem;
+}
+
+.eyebrow {
+    margin-bottom: 0.5rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--secondary-text);
+}
+
+/* ── Search ───────────────────────────────────────────────────────────────── */
+
+/* Results show in place, under the box, rather than in a floating panel: the
+   sidebar scrolls on its own and would clip one. While someone is searching,
+   the list the box sits above (topics in the sidebar, sections on the index,
+   the "Browse help" menu on a phone) steps aside for the results. */
+.search {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin-bottom: 1rem;
+}
+
+.sidebar:has(> .search[data-search-active]) .nav,
+.content:has(> .search[data-search-active]) .indexSections,
+.content:has(> .mobileSearch .search[data-search-active]) .mobileNav {
+    display: none;
+}
+
+.searchField {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.searchIcon {
+    position: absolute;
+    left: 0.7rem;
+    color: var(--secondary-text);
+    pointer-events: none;
+}
+
+.searchInput {
+    width: 100%;
+    padding: 0.55rem 2.2rem 0.55rem 2.1rem;
+    font-size: 0.9rem;
+    color: var(--primary-text);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 8px;
+    outline: none;
+    transition:
+        border-color 0.15s,
+        background-color 0.15s;
+}
+
+.searchInput::placeholder {
+    color: var(--secondary-text);
+}
+
+.searchInput:focus {
+    border-color: rgba(255, 255, 255, 0.35);
+    background: rgba(255, 255, 255, 0.06);
+}
+
+/* The browser's own clear button; ours is styled to match. */
+.searchInput::-webkit-search-cancel-button {
+    display: none;
+}
+
+.searchClear,
+.searchHint {
+    position: absolute;
+    right: 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--secondary-text);
+}
+
+.searchClear {
+    width: 1.4rem;
+    height: 1.4rem;
+    border: none;
+    border-radius: 4px;
+    background: transparent;
+    cursor: pointer;
+}
+
+.searchClear:hover {
+    color: var(--primary-text);
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.searchHint {
+    min-width: 1.3rem;
+    padding: 0.05rem 0.35rem;
+    font-size: 0.75rem;
+    font-family: inherit;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 4px;
+    pointer-events: none;
+}
+
+/* The /help index: a larger box under the page title. */
+.searchHero {
+    margin: 0.5rem 0 2.5rem;
+}
+
+.searchHero .searchIcon {
+    left: 1rem;
+}
+
+.searchHero .searchInput {
+    padding: 0.9rem 3rem 0.9rem 3rem;
+    font-size: 1.05rem;
+    border-radius: 12px;
+}
+
+.searchHero .searchClear,
+.searchHero .searchHint {
+    right: 0.9rem;
+}
+
+.searchResults {
+    display: flex;
+    flex-direction: column;
+}
+
+.searchList {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.searchResult {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    padding: 0.6rem 0.7rem;
+    border-radius: 8px;
+    text-decoration: none;
+    border: 1px solid transparent;
+}
+
+.searchResultActive {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+.searchResultTitle {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--primary-text);
+    line-height: 1.3;
+}
+
+.searchResultPath {
+    font-size: 0.75rem;
+    color: var(--secondary-text);
+    opacity: 0.85;
+}
+
+/* Two lines in the narrow sidebar, three in the index's wide box. */
+.searchResultSnippet {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    font-size: 0.82rem;
+    line-height: 1.45;
+    color: var(--secondary-text);
+}
+
+.searchResult mark {
+    color: var(--primary-text);
+    background: rgba(255, 255, 255, 0.14);
+    border-radius: 2px;
+}
+
+.searchHero .searchResult {
+    padding: 0.85rem 1rem;
+}
+
+.searchHero .searchResultTitle {
+    font-size: 1.05rem;
+}
+
+.searchHero .searchResultSnippet {
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    font-size: 0.92rem;
+}
+
+.searchEmpty {
+    padding: 0.4rem 0.2rem;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    color: var(--secondary-text);
+}
+
+.searchEmpty a {
+    color: var(--primary-text);
+    text-decoration: underline;
+}
+
+/* On a phone the sidebar's box moves above the "Browse help" menu. */
+.mobileSearch {
+    display: none;
+}
+
+/* ── Topic list ───────────────────────────────────────────────────────────── */
+
+.nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    font-size: 0.92rem;
+}
+
+/* No negative margin to pull the highlight out past the text: the sidebar is a
+   scroll container, which clips anything outside its box. Instead the group
+   labels get the same inset as the links, so everything still lines up. */
+.navHome {
+    align-self: flex-start;
+    margin-bottom: 0.5rem;
+    padding: 0.3rem 0.6rem;
+    border-radius: 6px;
+    color: var(--secondary-text);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+/* A section: its name, and its articles once opened. */
+.navGroup {
+    display: flex;
+    flex-direction: column;
+}
+
+.navGroupLabel {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.4rem 0.6rem;
+    border-radius: 6px;
+    cursor: pointer;
+    list-style: none;
+    font-weight: 600;
+    color: var(--secondary-text);
+    user-select: none;
+    transition:
+        color 0.15s,
+        background-color 0.15s;
+}
+
+.navGroupLabel::-webkit-details-marker {
+    display: none;
+}
+
+.navGroupLabel:hover {
+    color: var(--primary-text);
+    background: rgba(255, 255, 255, 0.05);
+}
+
+/* The section the current article belongs to. */
+.navGroupCurrent,
+.navGroup[open] > .navGroupLabel {
+    color: var(--primary-text);
+}
+
+.navGroupChevron {
+    flex-shrink: 0;
+    opacity: 0.7;
+    transition: transform 0.2s;
+}
+
+.navGroup[open] .navGroupChevron {
+    transform: rotate(90deg);
+}
+
+/* Reset .pageContainer-style list indents and bullets. Articles sit under
+   their section name, past its chevron, with a thin guide line. */
+.navList {
+    list-style: none;
+    margin: 0.15rem 0 0.6rem 1.05rem;
+    padding: 0 0 0 0.35rem;
+    border-left: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.navLink {
+    display: block;
+    padding: 0.3rem 0.6rem;
+    border-radius: 6px;
+    color: var(--secondary-text);
+    text-decoration: none;
+    line-height: 1.35;
+    transition:
+        color 0.15s,
+        background-color 0.15s;
+}
+
+.navLink:hover,
+.navHome:hover {
+    color: var(--primary-text);
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.navActive,
+.navActive:hover {
+    color: var(--primary-text);
+    background: rgba(255, 255, 255, 0.08);
+    font-weight: 600;
+}
+
+/* ── "On this page" outline, right of the article ─────────────────────────── */
+
+.outline {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    font-size: 0.85rem;
+}
+
+.outlineLabel {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--secondary-text);
+}
+
+.outlineList {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-left: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.outlineLink {
+    display: block;
+    padding: 0.3rem 0 0.3rem 0.9rem;
+    line-height: 1.35;
+    color: var(--secondary-text);
+    text-decoration: none;
+    transition: color 0.15s;
+}
+
+.outlineLink:hover {
+    color: var(--primary-text);
+}
+
+/* The section being read, set by HelpNavTracker as the page scrolls. The
+   inset shadow draws over the list's guide line without moving the text. */
+.outlineActive {
+    color: var(--primary-text);
+    box-shadow: inset 2px 0 0 var(--primary-text);
+}
+
+/* ── Phone: the list folds into a disclosure above the content ────────────── */
+
+.mobileNav {
+    display: none;
+}
+
+@media (max-width: 900px) {
+    .shell {
+        --help-top: 100px;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+        padding: var(--help-top) 16px 3rem;
+    }
+
+    .sidebar {
+        display: none;
+    }
+
+    .mobileSearch {
+        display: block;
+    }
+
+    .mobileNav {
+        display: block;
+        margin-bottom: 2rem;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.03);
+    }
+
+    .mobileNav[open] {
+        padding-bottom: 1rem;
+    }
+
+    /* 0.4rem + the links' own 0.6rem inset = the summary's 1rem, so the list
+       text lines up under "Browse help". */
+    .mobileNav .nav {
+        padding: 0 0.4rem;
+    }
+
+    .mobileNavToggle {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.9rem 1rem;
+        cursor: pointer;
+        list-style: none;
+        font-weight: 600;
+        color: var(--primary-text);
+    }
+
+    .mobileNavToggle::-webkit-details-marker {
+        display: none;
+    }
+
+    .mobileNavChevron {
+        transition: transform 0.2s;
+    }
+
+    .mobileNav[open] .mobileNavChevron {
+        transform: rotate(180deg);
+    }
+
+    .title {
+        font-size: 2rem;
+    }
+}
+
+/* ── Article list on the /help index ──────────────────────────────────────── */
+
+/* A <div> of cards rather than a <ul>, out of reach of .pageContainer ul's indent. */
+.list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin: 0 0 2rem;
+}
+
+.item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding: 1rem 1.25rem;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    text-decoration: none;
+    transition:
+        background-color 0.2s,
+        border-color 0.2s;
+}
+
+.item:hover {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.16);
+}
+
+.itemTitle {
+    color: var(--primary-text);
+    font-weight: 600;
+    font-size: 1.05rem;
+}
+
+.itemSummary {
+    color: var(--secondary-text);
+    font-size: 0.95rem;
+    line-height: 1.5;
+}
+
+/* Article body: plain HTML from Markdown. */
+.prose {
+    color: var(--secondary-text);
+    line-height: 1.7;
+    font-size: 1rem;
+    overflow-wrap: anywhere;
+}
+
+/* scroll-margin keeps a heading jumped to from the sidebar clear of the fixed navbar. */
+.prose :is(h2, h3, h4) {
+    font-family: var(--font-josefin), sans-serif;
+    color: var(--primary-text);
+    margin: 2rem 0 0.75rem;
+    line-height: 1.3;
+    scroll-margin-top: 110px;
+}
+
+.prose h2 {
+    font-size: 1.5rem;
+}
+
+.prose :is(h3, h4) {
+    font-size: 1.2rem;
+}
+
+.prose :is(p, ul, ol, blockquote, pre, table) {
+    margin: 0 0 1.2rem;
+}
+
+/* The global stylesheet gives every <p> the bright text colour; keep body text
+   one colour whether it's a paragraph, a list item or a table cell. */
+.prose :is(p, li, td) {
+    color: var(--secondary-text);
+}
+
+/* The global reset strips list padding, which leaves the bullets and numbers
+   hanging outside the text column; indent the list so they sit inside it. */
+.prose :is(ul, ol) {
+    padding-left: 1.5rem;
+}
+
+.prose li {
+    padding-left: 0.25rem;
+}
+
+.prose li + li {
+    margin-top: 0.35rem;
+}
+
+.prose a {
+    color: var(--primary-text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.prose strong {
+    color: var(--primary-text);
+}
+
+.prose img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 1.5rem 0;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+}
+
+/* Inline SVG in running text (the theme swatches): sit on the text's centre
+   line, with a little air before the word that follows. */
+.prose svg {
+    vertical-align: -3px;
+    margin-right: 8px;
+}
+
+.prose code,
+.prose kbd {
+    padding: 0.1em 0.4em;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+    font-size: 0.9em;
+}
+
+.prose pre {
+    padding: 1rem;
+    overflow-x: auto;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+}
+
+.prose pre code {
+    padding: 0;
+    background: none;
+    border: none;
+}
+
+.prose blockquote {
+    padding-left: 1rem;
+    border-left: 3px solid rgba(255, 255, 255, 0.15);
+}
+
+.prose table {
+    display: block;
+    overflow-x: auto;
+    border-collapse: collapse;
+}
+
+.prose :is(td, th) {
+    padding: 0.5rem 0.75rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    text-align: left;
+}

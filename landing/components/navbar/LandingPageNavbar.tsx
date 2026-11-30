@@ -10,7 +10,7 @@ import styles from "./LandingPageNavbar.module.css";
 
 // The static landing only has a handful of routes; derive the current one from the
 // pathname (mirrors the app's usePage() without pulling in the app's hooks).
-type LandingPage = "index" | "manifesto" | "privacy" | "terms" | "contact";
+type LandingPage = "index" | "manifesto" | "privacy" | "terms" | "contact" | "help";
 
 // /community is served by the app, not this static site: same origin in
 // production, the app's dev URL locally (see HomePageContainer).
@@ -25,6 +25,8 @@ function usePage(): LandingPage | undefined {
     if (!pathname) return undefined;
     const segments = pathname.split("/").filter(Boolean);
     if (segments.length === 0) return "index";
+    // /help and every /help/<slug> article under it.
+    if (segments[0] === "help") return "help";
     const last = segments[segments.length - 1];
     return last === "manifesto" || last === "privacy" || last === "terms" || last === "contact" ? last : "index";
 }
@@ -144,6 +146,7 @@ export default function LandingPageNavbar() {
             <div className={styles.navLinks}>
                 <Link className={styles.navLink} href="/manifesto">Manifesto</Link>
                 <a className={styles.navLink} href={`${APP_ORIGIN}/community`}>Community</a>
+                <Link className={styles.navLink} href="/help">Help</Link>
                 <Link className={styles.navLink} href="/contact">Contact</Link>
             </div>
 
@@ -166,6 +169,7 @@ export default function LandingPageNavbar() {
                     )}
                     <Link className={styles.mobileLink} href="/manifesto" onClick={close}>Manifesto</Link>
                     <a className={styles.mobileLink} href={`${APP_ORIGIN}/community`} onClick={close}>Community</a>
+                    <Link className={styles.mobileLink} href="/help" onClick={close}>Help</Link>
                     <Link className={styles.mobileLink} href="/contact" onClick={close}>Contact</Link>
                 </div>
             )}

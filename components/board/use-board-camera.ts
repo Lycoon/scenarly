@@ -129,10 +129,13 @@ export function useBoardCamera(containerRef: RefObject<HTMLDivElement | null>) {
         [containerRef, applyZoom],
     );
 
-    /** Panning with middle-click. */
-    const handlePanMouseDown = useCallback((e: React.MouseEvent) => {
-        if (e.button !== 1) return;
-        e.preventDefault(); // Prevent autoscroll on middle-click
+    /**
+     * Start a drag-pan from this press, whatever the button. Middle-click pans
+     * everywhere (below); a read-only board pans on the left button too, since it
+     * has nothing to select (see BoardCanvas).
+     */
+    const beginPan = useCallback((e: React.MouseEvent) => {
+        e.preventDefault(); // no autoscroll on middle-click, no text selection on left
 
         setIsPanning(true);
         panStart.current = {
@@ -142,6 +145,14 @@ export function useBoardCamera(containerRef: RefObject<HTMLDivElement | null>) {
             offsetY: offsetRef.current.y,
         };
     }, []);
+
+    /** Panning with middle-click. */
+    const handlePanMouseDown = useCallback(
+        (e: React.MouseEvent) => {
+            if (e.button === 1) beginPan(e);
+        },
+        [beginPan],
+    );
 
     useEffect(() => {
         if (!isPanning) return;
@@ -187,6 +198,7 @@ export function useBoardCamera(containerRef: RefObject<HTMLDivElement | null>) {
         setScale,
         getScale,
         isPanning,
+        beginPan,
         handlePanMouseDown,
         zoomFromCenter,
         centerCameraOnCards,

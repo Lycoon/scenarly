@@ -33,17 +33,23 @@ type TouchGesture = {
  * (centred on the pinch); a double-tap on empty canvas creates a card; a
  * long-press opens the canvas menu. Cards and handles stop propagation, so
  * their touches never reach here.
+ *
+ * A read-only board can only be looked around: cards don't take touches there,
+ * so a finger anywhere pans, and neither the long-press menu nor double-tap to
+ * create is armed.
  */
 export function useBoardTouch(options: {
     camera: BoardCamera;
     tool: BoardTool;
+    readOnly: boolean;
     isConnecting: boolean;
     onCutAt: (clientX: number, clientY: number) => void;
     onLongPress: (clientX: number, clientY: number) => void;
     onDoubleTap: (canvasX: number, canvasY: number) => void;
     onCancelLink: () => void;
 }) {
-    const { camera, tool, isConnecting, onCutAt, onLongPress, onDoubleTap, onCancelLink } = options;
+    const { camera, tool, readOnly, isConnecting, onCutAt, onLongPress, onDoubleTap, onCancelLink } =
+        options;
     const { setOffset, setScale, getOffset, getScale, toCanvasPoint } = camera;
 
     const gesture = useRef<TouchGesture>({
@@ -83,10 +89,15 @@ export function useBoardTouch(options: {
     };
     useEffect(() => cancelLongPress, []);
 
-    /** Board chrome and cards handle their own touches — the canvas ignores them. */
+    /**
+     * Board chrome and cards handle their own touches — the canvas ignores them.
+     * A read-only card lets its touches through to pan, but the controls on it
+     * (an audio note's play button and scrubber) still keep theirs.
+     */
     const isChromeTarget = (target: HTMLElement) =>
         !!(
-            target.closest(`.${styles.card}`) ||
+            (!readOnly && target.closest(`.${styles.card}`)) ||
+            target.closest("button, input, textarea") ||
             target.closest(`.${styles.zoom_controls}`) ||
             target.closest(`.${styles.tool_controls}`) ||
             target.closest(`.${styles.recording_indicator}`) ||
@@ -119,12 +130,16 @@ export function useBoardTouch(options: {
                 moved: false,
             };
             cancelLongPress();
-            const pressX = touch.clientX;
-            const pressY = touch.clientY;
-            longPressTimer.current = setTimeout(() => {
-                gesture.current.mode = "none";
-                onLongPress(pressX, pressY);
-            }, LONG_PRESS_MS);
+            // Not armed read-only: it would open no menu, yet still end the pan
+            // of a finger that rested a moment before moving.
+            if (!readOnly) {
+                const pressX = touch.clientX;
+                const pressY = touch.clientY;
+                longPressTimer.current = setTimeout(() => {
+                    gesture.current.mode = "none";
+                    onLongPress(pressX, pressY);
+                }, LONG_PRESS_MS);
+            }
         } else if (e.touches.length === 2) {
             cancelLongPress();
             camera.captureGestureRect();
@@ -188,7 +203,7 @@ export function useBoardTouch(options: {
         // board, and reaching for it mid-link is far more likely to be a miss.
         if (tool === "link" && isTap) {
             onCancelLink();
-        } else if (isTap && e.changedTouches.length > 0) {
+        } else if (isTap && !readOnly && e.changedTouches.length > 0) {
             const touch = e.changedTouches[0];
             const now = Date.now();
             const isDoubleTap =
