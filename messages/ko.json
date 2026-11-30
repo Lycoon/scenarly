@@ -45,6 +45,8 @@
     "titlePage": "타이틀 페이지",
     "synced": "동기화됨",
     "noConnection": "연결 없음",
+    "openElsewhere": "다른 기기에서 열려 있음",
+    "openElsewhereHint": "클릭하거나 입력하면 여기서 계속합니다",
     "reconnecting": "재연결 중...",
     "syncToCloud": "동기화",
     "storageProject": "이 프로젝트",
@@ -265,6 +267,7 @@
       "Profile": "프로필",
       "Settings": "설정",
       "Auth": "로그인",
+      "Help": "도움말",
       "About": "정보",
       "Subscription": "구독"
     }
@@ -276,8 +279,7 @@
     "thisProject": "이 프로젝트",
     "otherProjects": "다른 프로젝트",
     "free": "여유 공간",
-    "localNote": "이 프로젝트는 아직 동기화되지 않았습니다 — 클라우드 저장 공간에 차지할 용량으로 표시됩니다.",
-    "empty": "이 프로젝트에는 아직 이미지나 오디오가 없습니다.",
+    "localNote": "이 프로젝트는 아직 동기화되지 않아 클라우드 저장 공간에 차지할 용량으로 표시됩니다.",
     "image": "이미지",
     "audio": "오디오",
     "remove": "삭제",
@@ -298,12 +300,24 @@
     "transferStorageFull": "이 프로젝트의 미디어가 새 소유자의 클라우드 저장 공간에 들어가지 않습니다.",
     "transferFailed": "소유권 이전에 실패했습니다. 다시 시도해 주세요.",
     "deleteProject": "프로젝트 삭제",
-    "deleteProjectDesc": "프로젝트를 삭제하면 복구할 수 없습니다. 신중히 결정하세요.",
+    "deleteCloudDesc": "이 프로젝트를 나와 모든 공동 작업자에게서 영구적으로 삭제합니다. 보드의 이미지와 오디오도 함께 삭제됩니다.",
+    "deleteLocalDesc": "이 프로젝트를 이 기기에서 영구적으로 삭제합니다. 클라우드에 업로드된 적이 없으므로 다른 사본은 없습니다.",
     "deleteBtn": "삭제",
     "modalTitle": "프로젝트 삭제",
-    "modalDesc": "이 작업은 영구적이며 취소할 수 없습니다. 프로젝트와 관련된 모든 데이터가 삭제됩니다.",
+    "modalCloudDesc": "“{title}” 프로젝트가 보드의 이미지와 오디오를 포함해 클라우드에서 삭제됩니다. 이 작업은 되돌릴 수 없습니다.",
+    "modalCloudMembers": "공동 작업자 {count}명도 접근 권한을 잃게 됩니다.",
+    "modalLocalDesc": "“{title}” 프로젝트가 이 기기에서 삭제됩니다. 클라우드에 업로드된 적이 없으므로 복구할 수 없습니다.",
     "deleting": "삭제 중...",
-    "confirmDeleteBtn": "프로젝트 삭제"
+    "deleteConfirmLabel": "삭제를 확인하려면 프로젝트 이름을 입력하세요:",
+    "deleteFailed": "프로젝트를 삭제하지 못했습니다. 다시 시도해 주세요.",
+    "leaveProject": "프로젝트 나가기",
+    "leaveDesc": "이 프로젝트에서 나갑니다. 다른 사람들은 계속 사용할 수 있으며, 소유자만 삭제할 수 있습니다.",
+    "leaveBtn": "나가기",
+    "leaveModalTitle": "프로젝트 나가기",
+    "leaveModalDesc": "“{title}”에 대한 접근 권한을 즉시 잃게 되며, 다시 참여하려면 새 초대가 필요합니다. 다른 공동 작업자에게서는 아무것도 삭제되지 않습니다.",
+    "leaving": "나가는 중...",
+    "confirmLeaveBtn": "프로젝트 나가기",
+    "leaveFailed": "프로젝트에서 나가지 못했습니다. 다시 시도해 주세요."
   },
   "profile": {
     "email": "이메일",
@@ -430,7 +444,7 @@
     "item": {
       "posterAlt": "영화 포스터",
       "localOnly": "로컬 전용",
-      "syncedToCloud": "클라우드에 동기화됨"
+      "cloud": "클라우드"
     },
     "form": {
       "formTitle": "프로젝트 생성",
@@ -550,7 +564,14 @@
     "cloudRequired": "A Cloud subscription is required to invite collaborators.",
     "cloudRequiredInvite": "Upgrade to Cloud to invite collaborators",
     "upgrade": "Upgrade",
-    "localProjectOnly": "Collaboration is not available for local projects. Upload your project to the cloud to invite collaborators."
+    "cloudGate": {
+        "title": "함께 쓰기",
+        "upgradeDesc": "공동 작업자를 초대해 이 프로젝트를 실시간으로 함께 작업하세요. 공동 작업은 Cloud 구독에 포함되어 있습니다.",
+        "uploadDesc": "이 프로젝트는 이 기기에만 저장되어 있습니다. 클라우드에 업로드하면 공동 작업자를 초대해 실시간으로 함께 작업할 수 있습니다.",
+        "upgrade": "Cloud로 업그레이드",
+        "signInAndUpgrade": "로그인하고 업그레이드",
+        "upload": "클라우드에 업로드"
+    }
   },
   "export": {
     "importLabel": "가져오기",
@@ -835,8 +856,7 @@
   "production": {
     "title": "프로덕션",
     "draftLocking": "드래프트 잠금",
-    "draftLockingHint": "드래프트를 잠그면 현재 씬과 페이지가 자동으로 잠기고 다음 리비전으로 전환됩니다. 수동으로 설정하려면 고급 섹션을 여세요.",
-    "advanced": "고급",
+    "draftLockingHint": "드래프트를 잠그면 현재 씬과 페이지가 자동으로 잠기고 다음 리비전으로 전환됩니다. 씬이나 페이지를 따로 잠그려면 아래 스위치를 사용하세요.",
     "draftRelock": "다시 잠그기",
     "settings": "프로덕션 설정",
     "unlockDraftTitle": "드래프트 잠금 해제",
@@ -1211,6 +1231,51 @@
       "pageOf": "{page} / {count}페이지",
       "backToWall": "모든 시나리오"
     }
+  },
+  "help": {
+    "articlesTitle": "가이드 및 답변",
+    "articlesLoading": "글을 불러오는 중…",
+    "articlesOffline": "도움말 글을 보려면 인터넷 연결이 필요합니다. 아래에서 문의는 계속하실 수 있습니다.",
+    "articlesUnavailable": "지금은 도움말 글을 불러올 수 없습니다. 웹에서 보시거나 아래에서 문의해 주세요.",
+    "retry": "다시 시도",
+    "articlesSaved": "오프라인 상태입니다. 이 기기에 저장된 글을 표시합니다.",
+    "browseAll": "웹에서 모든 글 보기",
+    "searchPlaceholder": "도움말 문서 검색…",
+    "searchClear": "검색 지우기",
+    "searchResults": "검색 결과",
+    "searchLoading": "검색 중…",
+    "searchFailed": "검색을 불러오지 못했습니다. 연결을 확인하고 다시 시도하세요.",
+    "searchEmpty": "“{query}”와 일치하는 문서가 없습니다. 다른 단어로 검색하거나 위에서 문의해 주세요.",
+    "searchCorrected": "<strong>{query}</strong>에 대한 결과를 표시합니다.",
+    "back": "모든 글",
+    "openInBrowser": "브라우저에서 열기",
+    "articleLoading": "글을 불러오는 중…",
+    "articleMissing": "이 글은 더 이상 제공되지 않습니다.",
+    "articleOffline": "이 글을 보려면 인터넷 연결이 필요합니다.",
+    "contactTitle": "지원팀에 문의",
+    "contactPromptTitle": "도움이 더 필요하신가요?",
+    "contactPromptText": "답을 찾지 못하셨나요? 메시지를 보내 주시면 이메일로 답변해 드립니다.",
+    "contactHelp": "무슨 일이 있었는지, 무엇이 필요한지 알려 주세요. {email}(으)로 이메일 답장을 드립니다.",
+    "categoryLabel": "주제",
+    "categories": {
+      "bug": "버그 신고",
+      "feature": "기능 요청",
+      "account": "계정",
+      "billing": "결제 및 구독",
+      "other": "기타"
+    },
+    "messageLabel": "메시지",
+    "messagePlaceholder": "무엇을 하던 중이었고, 어떤 결과를 기대했으며, 실제로는 어떻게 되었나요?",
+    "diagnosticsNote": "조사를 돕기 위해 앱 버전, 플랫폼, 요금제 정보가 함께 전송됩니다.",
+    "send": "문의 보내기",
+    "sending": "보내는 중…",
+    "sent": "문의 {reference}이(가) 전송되었습니다. {email}(으)로 답장을 드립니다.",
+    "sendAnother": "다른 문의 보내기",
+    "rateLimited": "지난 1시간 동안 여러 건의 문의를 보내셨습니다. 잠시 후 다시 보내 주세요.",
+    "sendFailed": "문의를 보내지 못했습니다. 연결을 확인하고 다시 시도해 주세요.",
+    "signedOutHelp": "로그인하면 계정 정보를 첨부해 문의를 보낼 수 있습니다. 또는 웹사이트의 문의 양식을 이용해 주세요.",
+    "signIn": "로그인",
+    "contactForm": "문의 양식"
   },
   "updateRequired": {
     "title": "업데이트 필요",

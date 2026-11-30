@@ -242,37 +242,84 @@
     border-color: rgba(251, 191, 36, 0.2);
 }
 
-.cloudGateBanner {
+/* Local-only project: a call to action in place of the team list. */
+.cloudGate {
     display: flex;
+    flex-direction: column;
     align-items: center;
     gap: 8px;
-    padding: 8px 12px;
-    border-radius: 8px;
-    background: color-mix(in srgb, var(--primary-text) 8%, transparent);
-    border: 1px solid color-mix(in srgb, var(--primary-text) 25%, transparent);
-    font-size: 0.8rem;
-    color: var(--secondary-text);
+    padding: 32px 24px;
+    border: 1px dashed var(--separator);
+    border-radius: 20px;
+    text-align: center;
+}
+
+/* The global `svg` rule paints icons in the primary text color, which vanishes
+   on the dark "+" bubble and button; follow each container's color instead. */
+.cloudGate svg {
+    flex-shrink: 0;
+    color: inherit;
+}
+
+.cloudGateAvatars {
+    display: flex;
     margin-bottom: 8px;
 }
 
-.cloudGateLink {
-    margin-left: auto;
-    color: var(--primary-text);
-    font-weight: 600;
-    text-decoration: none;
-}
-
-.cloudGateLink:hover {
-    text-decoration: underline;
-}
-
-.cloudHint {
-    font-size: 0.78rem;
+.cloudGateAvatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background-color: var(--tertiary);
+    border: 2px solid var(--secondary);
     color: var(--secondary-text);
-    padding: 8px 0;
-    display: block;
-    text-align: center;
-    width: 100%;
+}
+
+.cloudGateAvatar + .cloudGateAvatar {
+    margin-left: -10px;
+}
+
+.cloudGateAvatarAdd {
+    background-color: var(--primary-text);
+    color: var(--secondary);
+}
+
+.cloudGateTitle {
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--primary-text);
+}
+
+.cloudGateDesc {
+    margin: 0;
+    max-width: 360px;
+    font-size: 0.82rem;
+    line-height: 1.45;
+    color: var(--secondary-text);
+}
+
+.cloudGateBtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+    padding: 8px 18px;
+    border: none;
+    border-radius: 20px;
+    background-color: var(--primary-text);
+    color: var(--secondary);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.15s;
+}
+
+.cloudGateBtn:hover {
+    opacity: 0.85;
 }
 
 /* Phone: a slot row is sized for the wide desktop modal — a 230px email beside a

@@ -6,7 +6,7 @@ import ScriptMarquee from "../ScriptMarquee";
 
 export default function ManifestoContent() {
     return (
-        <div className={styles.pageWrapper}>
+        <div className={`${styles.pageWrapper} ${styles.scrollable}`}>
             <div className={styles.gradientBackground}></div>
             <ScriptMarquee fixed />
             <div className={`${styles.pageContainer} ${styles.readingColumn}`}>

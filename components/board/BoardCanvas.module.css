@@ -34,6 +34,13 @@
     cursor: default;
 }
 
+/* Read-only: the board can only be looked around, and a left-drag anywhere pans
+   it (see BoardCanvas) — so the whole surface reads as a hand, cards included.
+   Kept above .panning so the grab turns to grabbing mid-drag. */
+.container.read_only {
+    cursor: grab;
+}
+
 .container.panning {
     cursor: grabbing;
 }
@@ -121,6 +128,16 @@
     .card:hover {
         box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
     }
+
+    /* A read-only card can't be picked up, so it doesn't lift to say it can. */
+    .read_only .card:hover {
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    }
+}
+
+/* Read-only: no move cursor on a card that can't move — take the board's hand. */
+.read_only .card {
+    cursor: inherit;
 }
 
 .card.card_dragging {
@@ -736,6 +753,82 @@
     user-select: none;
 }
 
+/* ── Read-only pill ─────────────────────────────────────────────────────────
+   Hangs from the top edge like the screenplay's (.viewOnlyBanner in
+   EditorPanel.module.css), so a viewer finds it in the same place on both.
+
+   It shares that edge with the toolbar row at the top-left, so it rides a
+   full-width row between two flexible spacers: equal, they center it; the left
+   one won't shrink below --badge-clearance (the row's right edge plus a gap), so
+   on a narrow panel the pill slides right of the controls instead of covering
+   them, and only once it runs out of room does it shrink and truncate. */
+.read_only_badge_row {
+    --badge-clearance: 166px; /* zoom pill: 56 + 102 */
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 11;
+    display: flex;
+    pointer-events: none;
+}
+
+.read_only_badge_row::before,
+.read_only_badge_row::after {
+    content: "";
+    flex: 1 1 0;
+}
+
+.read_only_badge_row::before {
+    min-width: var(--badge-clearance);
+}
+
+.read_only_badge_row::after {
+    min-width: 8px;
+}
+
+/* Phone layout: no zoom pill (pinch replaces it), just the handles, to 68px. */
+@media (max-width: 767px) {
+    .read_only_badge_row {
+        --badge-clearance: 76px;
+    }
+}
+
+/* Tablet: the zoom pill grows and moves right, to 182px (see above). */
+@media (pointer: coarse) and (min-width: 768px) {
+    .read_only_badge_row {
+        --badge-clearance: 190px;
+    }
+}
+
+/* Takes the pointer only so its tooltip can explain; a press on it still pans. */
+.read_only_badge {
+    flex: 0 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 14px;
+    border-radius: 0 0 12px 12px;
+    background-color: var(--main-bg);
+    color: var(--secondary-text);
+    font-size: 0.75rem;
+    font-weight: 500;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    pointer-events: auto;
+    user-select: none;
+}
+
+.read_only_badge svg {
+    flex-shrink: 0;
+}
+
+.read_only_badge span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 /* Arrows SVG layer */
 .arrows_svg {
     position: absolute;
@@ -762,6 +855,12 @@
     cursor: pointer;
     stroke: transparent;
     stroke-width: 20;
+}
+
+/* Read-only: a link has nothing to offer (its only menu item deletes it), so it
+   neither highlights nor catches the press — that pans the board like any other. */
+.read_only .arrow_hitbox {
+    pointer-events: none;
 }
 
 .arrow_group:hover .arrow_line {

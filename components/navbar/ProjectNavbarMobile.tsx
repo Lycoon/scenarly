@@ -332,9 +332,14 @@ const ProjectNavbarMobile = () => {
                             const next = !mobileMenuOpen;
                             // The menu drawer opens on the right, same as the format
                             // sidebar; close both side drawers so it opens cleanly on top.
+                            // It also leaves edit mode, as the ✓ does: the tap already
+                            // took focus off the editor and dropped the keyboard, and the
+                            // dashboard is reached from here, so staying in edit mode
+                            // would leave the ✓/undo/mic bar over a reader.
                             if (next) {
                                 setLeftSidebarOpen(false);
                                 setRightSidebarOpen(false);
+                                if (mobileEditMode) exitEditMode();
                             }
                             setMobileMenuOpen(next);
                         }}
@@ -358,6 +363,9 @@ const ProjectNavbarMobile = () => {
                             className={mobileMenu.title_input}
                             onChange={(e) => onTitleChange(e.target.value)}
                             onBlur={onTitleBlur}
+                            onKeyDown={(e) => {
+                                if (e.key === "Enter") e.currentTarget.blur();
+                            }}
                             value={projectTitle}
                         />
                     </div>

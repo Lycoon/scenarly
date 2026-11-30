@@ -38,6 +38,8 @@ function cardColorStyle(card: BoardCardData): React.CSSProperties {
 // ── Shared inline-editable title ─────────────────────────────────────────────
 
 interface TitleEditing {
+    /** False on a read-only board: the title shows, but can't be renamed. */
+    canEdit: boolean;
     editing: boolean;
     value: string;
     onChange: (value: string) => void;
@@ -57,6 +59,7 @@ interface EditableTitleProps extends TitleEditing {
 }
 
 const EditableTitle = ({
+    canEdit,
     editing,
     value,
     display,
@@ -83,7 +86,11 @@ const EditableTitle = ({
             autoFocus
         />
     ) : (
-        <span className={labelClassName} onDoubleClick={onStartEdit} title={labelTitle}>
+        <span
+            className={labelClassName}
+            onDoubleClick={canEdit ? onStartEdit : undefined}
+            title={canEdit ? labelTitle : undefined}
+        >
             {display}
         </span>
     );
@@ -286,6 +293,12 @@ interface BoardCardProps {
     isSnapping: boolean;
     gridSize: number;
     /**
+     * A read-only session: the card is shown but takes no press of its own —
+     * no drag, resize, link handle, edit or menu — so presses fall through to
+     * the canvas, which pans.
+     */
+    readOnly: boolean;
+    /**
      * Commit a card change. `transient` marks a frame of a live drag/resize:
      * the board applies it locally but doesn't write it to Yjs (see
      * BoardCanvas.handleUpdateCard). Every gesture ends with one non-transient
@@ -310,6 +323,7 @@ const BoardCard = ({
     scale,
     isSnapping,
     gridSize,
+    readOnly,
     onUpdate,
     onContextMenu,
     onStartConnection,
@@ -672,16 +686,24 @@ const BoardCard = ({
         [card.id, card.x, card.y, card.width, card.height, onStartConnection],
     );
 
-    const handleStartEditDescription = useCallback((e: React.MouseEvent) => {
-        if (isSyntheticMouse()) return; // double-tap to edit is handled by the touch path
-        e.stopPropagation();
-        setIsEditing(true);
-    }, []);
+    const handleStartEditDescription = useCallback(
+        (e: React.MouseEvent) => {
+            if (readOnly) return;
+            if (isSyntheticMouse()) return; // double-tap to edit is handled by the touch path
+            e.stopPropagation();
+            setIsEditing(true);
+        },
+        [readOnly],
+    );
 
-    const handleStartEditTitle = useCallback((e: React.MouseEvent) => {
-        e.stopPropagation();
-        setIsEditingTitle(true);
-    }, []);
+    const handleStartEditTitle = useCallback(
+        (e: React.MouseEvent) => {
+            if (readOnly) return;
+            e.stopPropagation();
+            setIsEditingTitle(true);
+        },
+        [readOnly],
+    );
 
     const handleTitleBlur = useCallback(() => {
         setIsEditingTitle(false);
@@ -765,8 +787,11 @@ const BoardCard = ({
         [card.id, isConnecting, linkMode, onCompleteConnection, onLinkTap],
     );
 
+    // An edit left open when the session turned read-only (a role change, the
+    // owner's Cloud plan ending) closes, rather than taking typing it can't save.
     const titleEditing: TitleEditing = {
-        editing: isEditingTitle,
+        canEdit: !readOnly,
+        editing: isEditingTitle && !readOnly,
         value: localTitle,
         onChange: setLocalTitle,
         onBlur: handleTitleBlur,
@@ -786,7 +811,7 @@ const BoardCard = ({
                         card={card}
                         title={titleEditing}
                         description={{
-                            editing: isEditing,
+                            editing: isEditing && !readOnly,
                             value: localDescription,
                             onChange: setLocalDescription,
                             onBlur: handleDescriptionBlur,
@@ -820,26 +845,31 @@ const BoardCard = ({
                 height: card.height,
                 ...cardColorStyle(card),
             }}
-            onMouseDown={handleMouseDown}
+            // Read-only, the press is left to bubble: the canvas pans from it.
+            onMouseDown={readOnly ? undefined : handleMouseDown}
             onMouseUp={handleCardMouseUp}
-            onTouchStart={isTouch ? handleCardTouchStart : undefined}
-            onDoubleClick={kind === "text" ? handleStartEditDescription : undefined}
-            onContextMenu={handleRightClick}
+            onTouchStart={isTouch && !readOnly ? handleCardTouchStart : undefined}
+            onDoubleClick={kind === "text" && !readOnly ? handleStartEditDescription : undefined}
+            onContextMenu={readOnly ? undefined : handleRightClick}
         >
             {renderBody()}
 
-            <div
-                className={styles.card_resize_handle}
-                onMouseDown={handleResizeStart}
-                onTouchStart={isTouch ? handleResizeTouchStart : undefined}
-            />
+            {!readOnly && (
+                <>
+                    <div
+                        className={styles.card_resize_handle}
+                        onMouseDown={handleResizeStart}
+                        onTouchStart={isTouch ? handleResizeTouchStart : undefined}
+                    />
 
-            {/* Connection handle */}
-            <div
-                className={styles.connection_handle}
-                onMouseDown={handleConnectionHandleMouseDown}
-                onTouchStart={isTouch ? handleConnectionTouchStart : undefined}
-            />
+                    {/* Connection handle */}
+                    <div
+                        className={styles.connection_handle}
+                        onMouseDown={handleConnectionHandleMouseDown}
+                        onTouchStart={isTouch ? handleConnectionTouchStart : undefined}
+                    />
+                </>
+            )}
         </div>
     );
 };

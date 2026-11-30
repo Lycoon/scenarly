@@ -45,6 +45,8 @@
     "titlePage": "Strona tytułowa",
     "synced": "Zsynchronizowano",
     "noConnection": "Brak połączenia",
+    "openElsewhere": "Otwarte na innym urządzeniu",
+    "openElsewhereHint": "Kliknij lub zacznij pisać, aby kontynuować tutaj",
     "reconnecting": "Łączenie...",
     "syncToCloud": "Synchronizuj",
     "storageProject": "Ten projekt",
@@ -265,6 +267,7 @@
       "Profile": "Profil",
       "Settings": "Ustawienia",
       "Auth": "Zaloguj się",
+      "Help": "Pomoc",
       "About": "O aplikacji",
       "Subscription": "Subskrypcja"
     }
@@ -276,8 +279,7 @@
     "thisProject": "Ten projekt",
     "otherProjects": "Inne projekty",
     "free": "Wolne",
-    "localNote": "Ten projekt nie jest jeszcze zsynchronizowany — pokazano, ile zająłby z Twojej pamięci w chmurze.",
-    "empty": "W tym projekcie nie ma jeszcze obrazów ani dźwięków.",
+    "localNote": "Ten projekt nie jest jeszcze zsynchronizowany, więc pokazano, ile zająłby z Twojej pamięci w chmurze.",
     "image": "Obraz",
     "audio": "Dźwięk",
     "remove": "Usuń",
@@ -298,12 +300,24 @@
     "transferStorageFull": "Multimedia tego projektu nie mieszczą się w przestrzeni chmurowej nowego właściciela.",
     "transferFailed": "Nie udało się przekazać własności. Spróbuj ponownie.",
     "deleteProject": "Usuń projekt",
-    "deleteProjectDesc": "Po usunięciu projektu nie ma odwrotu. Upewnij się, że tego chcesz.",
+    "deleteCloudDesc": "Trwale usuwa ten projekt dla Ciebie i wszystkich współpracowników, razem z obrazami i dźwiękiem z jego tablic.",
+    "deleteLocalDesc": "Trwale usuwa ten projekt z tego urządzenia. Nigdy nie został przesłany do chmury, więc nie istnieje żadna inna kopia.",
     "deleteBtn": "Usuń",
     "modalTitle": "Usuń projekt",
-    "modalDesc": "Ta akcja jest trwała i nie można jej cofnąć. Wszystkie dane powiązane z tym projektem zostaną utracone.",
+    "modalCloudDesc": "„{title}” zostanie usunięty z chmury wraz z obrazami i dźwiękiem z jego tablic. Tej operacji nie można cofnąć.",
+    "modalCloudMembers": "{count, plural, one {# współpracownik również straci} few {# współpracownicy również stracą} many {# współpracowników również straci} other {# współpracownika również straci}} dostęp.",
+    "modalLocalDesc": "„{title}” zostanie usunięty z tego urządzenia. Nigdy nie został przesłany do chmury, więc nie będzie można go odzyskać.",
     "deleting": "Usuwanie...",
-    "confirmDeleteBtn": "Usuń projekt"
+    "deleteConfirmLabel": "Wpisz nazwę projektu, aby potwierdzić usunięcie:",
+    "deleteFailed": "Nie udało się usunąć projektu. Spróbuj ponownie.",
+    "leaveProject": "Opuść projekt",
+    "leaveDesc": "Usuń siebie z tego projektu. Pozostanie dostępny dla pozostałych — tylko właściciel może go usunąć.",
+    "leaveBtn": "Opuść",
+    "leaveModalTitle": "Opuść projekt",
+    "leaveModalDesc": "Natychmiast stracisz dostęp do „{title}” i do ponownego dołączenia potrzebne będzie nowe zaproszenie. Dla pozostałych współpracowników nic nie zostanie usunięte.",
+    "leaving": "Opuszczanie...",
+    "confirmLeaveBtn": "Opuść projekt",
+    "leaveFailed": "Nie udało się opuścić projektu. Spróbuj ponownie."
   },
   "profile": {
     "email": "E-mail",
@@ -420,7 +434,7 @@
     "importError": "Import nie powiódł się. Sprawdź plik i spróbuj ponownie.",
     "createBtn": "Utwórz",
     "empty": {
-      "title": "Twoja Historia Zaczyna Się Tutaj",
+      "title": "Twoja historia zaczyna się tutaj",
       "subtitle": "Stwórz nowy scenariusz lub zaimportuj istniejący skrypt",
       "createFirst": "Nowy projekt",
       "createDesc": "Zacznij od pustej strony",
@@ -430,7 +444,7 @@
     "item": {
       "posterAlt": "Plakat filmowy",
       "localOnly": "Tylko lokalnie",
-      "syncedToCloud": "Zsynchronizowano z chmurą"
+      "cloud": "Chmura"
     },
     "form": {
       "formTitle": "Utwórz projekt",
@@ -550,7 +564,14 @@
     "cloudRequired": "A Cloud subscription is required to invite collaborators.",
     "cloudRequiredInvite": "Upgrade to Cloud to invite collaborators",
     "upgrade": "Upgrade",
-    "localProjectOnly": "Collaboration is not available for local projects. Upload your project to the cloud to invite collaborators."
+    "cloudGate": {
+        "title": "Piszcie razem",
+        "upgradeDesc": "Zaproś współpracowników, aby pracować razem nad tym projektem w czasie rzeczywistym. Współpraca jest częścią subskrypcji Cloud.",
+        "uploadDesc": "Ten projekt jest zapisany tylko na tym urządzeniu. Wyślij go do chmury, aby zaprosić współpracowników i pracować nad nim razem w czasie rzeczywistym.",
+        "upgrade": "Przejdź na Cloud",
+        "signInAndUpgrade": "Zaloguj się i przejdź na Cloud",
+        "upload": "Wyślij do chmury"
+    }
   },
   "export": {
     "importLabel": "Importuj",
@@ -835,8 +856,7 @@
   "production": {
     "title": "Produkcja",
     "draftLocking": "Blokowanie wersji roboczej",
-    "draftLockingHint": "Zablokowanie wersji roboczej automatycznie blokuje bieżące sceny i strony oraz przełącza na następną wersję. Otwórz sekcję Zaawansowane, aby skonfigurować je ręcznie.",
-    "advanced": "Zaawansowane",
+    "draftLockingHint": "Zablokowanie wersji roboczej automatycznie blokuje bieżące sceny i strony oraz przełącza na następną wersję. Użyj przełączników poniżej, aby zablokować osobno sceny lub strony.",
     "draftRelock": "Zablokuj ponownie",
     "settings": "Ustawienia produkcji",
     "unlockDraftTitle": "Odblokuj wersję roboczą",
@@ -1211,6 +1231,51 @@
       "pageOf": "Strona {page} z {count}",
       "backToWall": "Wszystkie scenariusze"
     }
+  },
+  "help": {
+    "articlesTitle": "Poradniki i odpowiedzi",
+    "articlesLoading": "Wczytywanie artykułów…",
+    "articlesOffline": "Artykuły pomocy wymagają połączenia z internetem. Nadal możesz skontaktować się z nami poniżej.",
+    "articlesUnavailable": "Nie udało się teraz wczytać artykułów pomocy. Możesz przeczytać je w sieci lub skontaktować się z nami poniżej.",
+    "retry": "Spróbuj ponownie",
+    "articlesSaved": "Jesteś offline. Wyświetlane są artykuły zapisane na tym urządzeniu.",
+    "browseAll": "Zobacz wszystkie artykuły w sieci",
+    "searchPlaceholder": "Szukaj w artykułach pomocy…",
+    "searchClear": "Wyczyść wyszukiwanie",
+    "searchResults": "Wyniki wyszukiwania",
+    "searchLoading": "Wyszukiwanie…",
+    "searchFailed": "Nie udało się wczytać wyszukiwania. Sprawdź połączenie i spróbuj ponownie.",
+    "searchEmpty": "Żaden artykuł nie pasuje do „{query}”. Spróbuj innych słów lub skontaktuj się z nami powyżej.",
+    "searchCorrected": "Wyniki dla <strong>{query}</strong>.",
+    "back": "Wszystkie artykuły",
+    "openInBrowser": "Otwórz w przeglądarce",
+    "articleLoading": "Wczytywanie artykułu…",
+    "articleMissing": "Ten artykuł nie jest już dostępny.",
+    "articleOffline": "Ten artykuł wymaga połączenia z internetem.",
+    "contactTitle": "Kontakt z pomocą",
+    "contactPromptTitle": "Potrzebujesz dalszej pomocy?",
+    "contactPromptText": "Nie możesz znaleźć odpowiedzi? Napisz do nas, a odpowiemy e-mailem.",
+    "contactHelp": "Opisz, co się stało lub czego potrzebujesz. Odpowiemy e-mailem na adres {email}.",
+    "categoryLabel": "Temat",
+    "categories": {
+      "bug": "Zgłoszenie błędu",
+      "feature": "Propozycja funkcji",
+      "account": "Konto",
+      "billing": "Płatności i subskrypcja",
+      "other": "Inne"
+    },
+    "messageLabel": "Wiadomość",
+    "messagePlaceholder": "Co robiłeś, czego się spodziewałeś i co stało się zamiast tego?",
+    "diagnosticsNote": "Wersja aplikacji, platforma i plan są dołączane, aby pomóc nam zbadać sprawę.",
+    "send": "Wyślij zgłoszenie",
+    "sending": "Wysyłanie…",
+    "sent": "Zgłoszenie {reference} wysłane. Odpowiemy na adres {email}.",
+    "sendAnother": "Wyślij kolejne zgłoszenie",
+    "rateLimited": "W ciągu ostatniej godziny wysłano kilka zgłoszeń. Odczekaj chwilę przed wysłaniem kolejnego.",
+    "sendFailed": "Nie udało się wysłać zgłoszenia. Sprawdź połączenie i spróbuj ponownie.",
+    "signedOutHelp": "Zaloguj się, aby wysłać zgłoszenie z danymi konta, lub skorzystaj z formularza kontaktowego na naszej stronie.",
+    "signIn": "Zaloguj się",
+    "contactForm": "Formularz kontaktowy"
   },
   "updateRequired": {
     "title": "Wymagana aktualizacja",

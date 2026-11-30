@@ -1,7 +1,7 @@
 {
     "name": "scenarly",
     "private": true,
-    "version": "2.2.0",
+    "version": "2.3.0",
     "type": "module",
     "scripts": {
         "postinstall": "patch-package",
@@ -68,7 +68,7 @@
         "@prisma/adapter-pg": "^7.8.0",
         "@prisma/client": "^7.7.0",
         "@svgr/core": "^8.1.0",
-        "@tauri-apps/api": "2.11.1",
+        "@tauri-apps/api": "2.12.5",
         "@tauri-apps/plugin-clipboard-manager": "^2.3.2",
         "@tauri-apps/plugin-dialog": "2.6.0",
         "@tauri-apps/plugin-fs": "2.4.5",
@@ -88,6 +88,7 @@
         "chart.js": "^4.4.1",
         "chartjs-plugin-datalabels": "^2.2.0",
         "debounce": "^2.0.0",
+        "dompurify": "^3.5.0",
         "fast-xml-parser": "^5.3.4",
         "fflate": "^0.8.2",
         "file-saver": "^2.0.5",
@@ -128,7 +129,7 @@
         "@choochmeque/tauri-windows-bundle": "^0.1.14",
         "@cloudflare/workers-types": "^4.20260501.1",
         "@svgr/webpack": "^8.1.0",
-        "@tauri-apps/cli": "^2.11.1",
+        "@tauri-apps/cli": "^2.12.6",
         "@types/file-saver": "^2.0.5",
         "@types/hogan.js": "^3.0.1",
         "@types/node": "20.11.0",
@@ -161,7 +162,8 @@
     "overrides": {
         "@hono/node-server": ">=1.19.13",
         "@prisma/config": {
-            "deepmerge-ts": "^8.0.2"
+            "deepmerge-ts": "^8.0.2",
+            "effect": "^3.22.5"
         },
         "hunspell-asm": {
             "nanoid": "^3.3.18"

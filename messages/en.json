@@ -45,6 +45,8 @@
     "titlePage": "Title Page",
     "synced": "Synced",
     "noConnection": "No connection",
+    "openElsewhere": "Open on another device",
+    "openElsewhereHint": "Click or type to continue here",
     "reconnecting": "Reconnecting...",
     "syncToCloud": "Synchronize",
     "storageProject": "This project",
@@ -265,6 +267,7 @@
       "Profile": "Profile",
       "Settings": "Settings",
       "Auth": "Sign in",
+      "Help": "Help",
       "About": "About",
       "Subscription": "Subscription"
     }
@@ -276,8 +279,7 @@
     "thisProject": "This project",
     "otherProjects": "Other projects",
     "free": "Free",
-    "localNote": "This project isn't synced yet — shown as it would count toward your cloud storage.",
-    "empty": "No images or audio in this project yet.",
+    "localNote": "This project isn't synced yet, so usage is shown as it would count toward your cloud storage.",
     "image": "Image",
     "audio": "Audio",
     "remove": "Remove",
@@ -298,12 +300,24 @@
     "transferStorageFull": "This project's media doesn't fit in the new owner's cloud storage.",
     "transferFailed": "Failed to transfer ownership. Please try again.",
     "deleteProject": "Delete project",
-    "deleteProjectDesc": "Once you delete a project, there is no going back. Please be certain.",
+    "deleteCloudDesc": "Permanently delete this project for you and every collaborator, along with its boards' images and audio.",
+    "deleteLocalDesc": "Permanently delete this project from this device. It was never uploaded to the cloud, so no other copy exists.",
     "deleteBtn": "Delete",
     "modalTitle": "Delete project",
-    "modalDesc": "This action is permanent and cannot be undone. All data associated with this project will be lost.",
+    "modalCloudDesc": "“{title}” will be deleted from the cloud, including its boards' images and audio. This can't be undone.",
+    "modalCloudMembers": "{count, plural, one {# collaborator} other {# collaborators}} will also lose access to it.",
+    "modalLocalDesc": "“{title}” will be deleted from this device. It was never uploaded to the cloud, so it can't be recovered.",
     "deleting": "Deleting...",
-    "confirmDeleteBtn": "Delete project"
+    "deleteConfirmLabel": "Type the project name to confirm deletion:",
+    "deleteFailed": "Failed to delete the project. Please try again.",
+    "leaveProject": "Leave project",
+    "leaveDesc": "Remove yourself from this project. It stays available to everyone else — only the owner can delete it.",
+    "leaveBtn": "Leave",
+    "leaveModalTitle": "Leave project",
+    "leaveModalDesc": "You will lose access to “{title}” right away and need a new invitation to rejoin. Nothing is deleted for the other collaborators.",
+    "leaving": "Leaving...",
+    "confirmLeaveBtn": "Leave project",
+    "leaveFailed": "Failed to leave the project. Please try again."
   },
   "profile": {
     "email": "Email",
@@ -430,7 +444,7 @@
     "item": {
       "posterAlt": "Movie poster",
       "localOnly": "Local only",
-      "syncedToCloud": "Synced to cloud"
+      "cloud": "Cloud"
     },
     "form": {
       "formTitle": "Create project",
@@ -550,7 +564,14 @@
     "cloudRequired": "A Cloud subscription is required to invite collaborators.",
     "cloudRequiredInvite": "Upgrade to Cloud to invite collaborators",
     "upgrade": "Upgrade",
-    "localProjectOnly": "Collaboration is not available for local projects. Upload your project to the cloud to invite collaborators."
+    "cloudGate": {
+        "title": "Write together",
+        "upgradeDesc": "Invite collaborators to work on this project with you in real time. Collaboration is included with a Cloud subscription.",
+        "uploadDesc": "This project is only stored on this device. Upload it to the cloud to invite collaborators and work on it together in real time.",
+        "upgrade": "Upgrade to Cloud",
+        "signInAndUpgrade": "Sign in and upgrade",
+        "upload": "Upload to cloud"
+    }
   },
   "export": {
     "importLabel": "Import",
@@ -835,8 +856,7 @@
   "production": {
     "title": "Production",
     "draftLocking": "Draft locking",
-    "draftLockingHint": "Locking a draft automatically locks current scenes, pages and switches to the next revision. Open the Advanced section to configure these manually.",
-    "advanced": "Advanced",
+    "draftLockingHint": "Locking a draft automatically locks current scenes, pages and switches to the next revision. Use the switches below to lock scenes or pages on their own.",
     "draftRelock": "Relock",
     "settings": "Production settings",
     "unlockDraftTitle": "Unlock draft",
@@ -1211,6 +1231,51 @@
       "pageOf": "Page {page} of {count}",
       "backToWall": "All scripts"
     }
+  },
+  "help": {
+    "articlesTitle": "Guides & answers",
+    "articlesLoading": "Loading articles…",
+    "articlesOffline": "Help articles need an internet connection. You can still contact us below.",
+    "articlesUnavailable": "Help articles couldn't be loaded right now. You can still browse them on the web or contact us below.",
+    "retry": "Try again",
+    "articlesSaved": "You're offline. Showing the articles saved on this device.",
+    "browseAll": "Browse all articles on the web",
+    "searchPlaceholder": "Search help articles…",
+    "searchClear": "Clear search",
+    "searchResults": "Search results",
+    "searchLoading": "Searching…",
+    "searchFailed": "Search couldn't load. Check your connection and try again.",
+    "searchEmpty": "No articles match “{query}”. Try other words, or contact us above.",
+    "searchCorrected": "Showing results for <strong>{query}</strong>.",
+    "back": "All articles",
+    "openInBrowser": "Open in browser",
+    "articleLoading": "Loading article…",
+    "articleMissing": "This article is no longer available.",
+    "articleOffline": "This article needs an internet connection.",
+    "contactTitle": "Contact support",
+    "contactPromptTitle": "Still need help?",
+    "contactPromptText": "Can't find an answer? Send us a message and we'll reply by email.",
+    "contactHelp": "Tell us what happened or what you need. We'll reply by email to {email}.",
+    "categoryLabel": "Topic",
+    "categories": {
+      "bug": "Bug report",
+      "feature": "Feature request",
+      "account": "Account",
+      "billing": "Billing & subscription",
+      "other": "Other"
+    },
+    "messageLabel": "Message",
+    "messagePlaceholder": "What were you doing, what did you expect, and what happened instead?",
+    "diagnosticsNote": "Your app version, platform and plan are attached to help us investigate.",
+    "send": "Send request",
+    "sending": "Sending…",
+    "sent": "Request {reference} sent. We'll reply to {email}.",
+    "sendAnother": "Send another request",
+    "rateLimited": "You've sent several requests in the last hour. Please wait before sending another.",
+    "sendFailed": "Your request couldn't be sent. Check your connection and try again.",
+    "signedOutHelp": "Sign in to send a request with your account details attached, or use the contact form on our website.",
+    "signIn": "Sign in",
+    "contactForm": "Contact form"
   },
   "updateRequired": {
     "title": "Update required",

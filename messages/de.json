@@ -45,6 +45,8 @@
     "titlePage": "Titelseite",
     "synced": "Synchronisiert",
     "noConnection": "Keine Verbindung",
+    "openElsewhere": "Auf einem anderen Gerät geöffnet",
+    "openElsewhereHint": "Klicken oder tippen Sie, um hier fortzufahren",
     "reconnecting": "Verbindung wird wiederhergestellt...",
     "syncToCloud": "Synchronisieren",
     "storageProject": "Dieses Projekt",
@@ -266,6 +268,7 @@
       "Profile": "Profil",
       "Settings": "Einstellungen",
       "Auth": "Anmelden",
+      "Help": "Hilfe",
       "About": "Über",
       "Subscription": "Abonnement"
     }
@@ -277,8 +280,7 @@
     "thisProject": "Dieses Projekt",
     "otherProjects": "Andere Projekte",
     "free": "Frei",
-    "localNote": "Dieses Projekt ist noch nicht synchronisiert — angezeigt, wie es auf deinen Cloud-Speicher angerechnet würde.",
-    "empty": "Noch keine Bilder oder Audio in diesem Projekt.",
+    "localNote": "Dieses Projekt ist noch nicht synchronisiert, daher wird angezeigt, wie es auf deinen Cloud-Speicher angerechnet würde.",
     "image": "Bild",
     "audio": "Audio",
     "remove": "Entfernen",
@@ -299,12 +301,24 @@
     "transferStorageFull": "Die Medien dieses Projekts passen nicht in den Cloud-Speicher des neuen Besitzers.",
     "transferFailed": "Übertragung des Besitzes fehlgeschlagen. Bitte versuchen Sie es erneut.",
     "deleteProject": "Projekt löschen",
-    "deleteProjectDesc": "Sobald ein Projekt gelöscht wurde, gibt es kein Zurück mehr. Bitte seien Sie sicher.",
+    "deleteCloudDesc": "Löscht dieses Projekt dauerhaft für dich und alle Mitwirkenden, einschließlich der Bilder und Audiodateien seiner Boards.",
+    "deleteLocalDesc": "Löscht dieses Projekt dauerhaft von diesem Gerät. Es wurde nie in die Cloud hochgeladen, daher gibt es keine andere Kopie.",
     "deleteBtn": "Löschen",
     "modalTitle": "Projekt löschen",
-    "modalDesc": "Diese Aktion ist dauerhaft und kann nicht rückgängig gemacht werden. Alle mit diesem Projekt verknüpften Daten gehen verloren.",
+    "modalCloudDesc": "„{title}“ wird aus der Cloud gelöscht, einschließlich der Bilder und Audiodateien seiner Boards. Dies kann nicht rückgängig gemacht werden.",
+    "modalCloudMembers": "{count, plural, one {# Mitwirkende Person verliert} other {# Mitwirkende verlieren}} ebenfalls den Zugriff.",
+    "modalLocalDesc": "„{title}“ wird von diesem Gerät gelöscht. Es wurde nie in die Cloud hochgeladen und kann daher nicht wiederhergestellt werden.",
     "deleting": "Löschen...",
-    "confirmDeleteBtn": "Projekt löschen"
+    "deleteConfirmLabel": "Gib den Projektnamen ein, um die Löschung zu bestätigen:",
+    "deleteFailed": "Das Projekt konnte nicht gelöscht werden. Bitte versuche es erneut.",
+    "leaveProject": "Projekt verlassen",
+    "leaveDesc": "Entferne dich aus diesem Projekt. Es bleibt für alle anderen verfügbar – nur der Eigentümer kann es löschen.",
+    "leaveBtn": "Verlassen",
+    "leaveModalTitle": "Projekt verlassen",
+    "leaveModalDesc": "Du verlierst sofort den Zugriff auf „{title}“ und brauchst eine neue Einladung, um wieder beizutreten. Für die anderen Mitwirkenden wird nichts gelöscht.",
+    "leaving": "Wird verlassen...",
+    "confirmLeaveBtn": "Projekt verlassen",
+    "leaveFailed": "Das Projekt konnte nicht verlassen werden. Bitte versuche es erneut."
   },
   "profile": {
     "email": "E-Mail-Adresse",
@@ -421,7 +435,7 @@
     "importError": "Import fehlgeschlagen. Bitte überprüfe die Datei und versuche es erneut.",
     "createBtn": "Erstellen",
     "empty": {
-      "title": "Deine Geschichte Beginnt Hier",
+      "title": "Deine Geschichte beginnt hier",
       "subtitle": "Erstelle ein neues Drehbuch oder importiere ein vorhandenes Skript",
       "createFirst": "Neues Projekt",
       "createDesc": "Mit einer leeren Seite beginnen",
@@ -431,7 +445,7 @@
     "item": {
       "posterAlt": "Filmplakat",
       "localOnly": "Nur lokal",
-      "syncedToCloud": "Mit Cloud synchronisiert"
+      "cloud": "Cloud"
     },
     "form": {
       "formTitle": "Projekt erstellen",
@@ -551,7 +565,14 @@
     "cloudRequired": "A Cloud subscription is required to invite collaborators.",
     "cloudRequiredInvite": "Upgrade to Cloud to invite collaborators",
     "upgrade": "Upgrade",
-    "localProjectOnly": "Collaboration is not available for local projects. Upload your project to the cloud to invite collaborators."
+    "cloudGate": {
+        "title": "Gemeinsam schreiben",
+        "upgradeDesc": "Lade Mitwirkende ein, um in Echtzeit gemeinsam an diesem Projekt zu arbeiten. Zusammenarbeit ist im Cloud-Abonnement enthalten.",
+        "uploadDesc": "Dieses Projekt ist nur auf diesem Gerät gespeichert. Lade es in die Cloud hoch, um Mitwirkende einzuladen und in Echtzeit gemeinsam daran zu arbeiten.",
+        "upgrade": "Auf Cloud upgraden",
+        "signInAndUpgrade": "Anmelden und upgraden",
+        "upload": "In die Cloud hochladen"
+    }
   },
   "export": {
     "importLabel": "Importieren",
@@ -836,8 +857,7 @@
   "production": {
     "title": "Produktion",
     "draftLocking": "Entwurf sperren",
-    "draftLockingHint": "Beim Sperren eines Entwurfs werden die aktuellen Szenen und Seiten automatisch gesperrt und zur nächsten Revision gewechselt. Öffnen Sie den Bereich „Erweitert“, um diese manuell zu konfigurieren.",
-    "advanced": "Erweitert",
+    "draftLockingHint": "Beim Sperren eines Entwurfs werden die aktuellen Szenen und Seiten automatisch gesperrt und zur nächsten Revision gewechselt. Mit den Schaltern darunter können Sie Szenen oder Seiten einzeln sperren.",
     "draftRelock": "Erneut sperren",
     "settings": "Produktionseinstellungen",
     "unlockDraftTitle": "Entwurf entsperren",
@@ -1212,6 +1232,51 @@
       "pageOf": "Seite {page} von {count}",
       "backToWall": "Alle Drehbücher"
     }
+  },
+  "help": {
+    "articlesTitle": "Anleitungen & Antworten",
+    "articlesLoading": "Artikel werden geladen…",
+    "articlesOffline": "Für die Hilfeartikel ist eine Internetverbindung nötig. Sie können uns trotzdem unten kontaktieren.",
+    "articlesUnavailable": "Die Hilfeartikel konnten gerade nicht geladen werden. Sie können sie im Web lesen oder uns unten kontaktieren.",
+    "retry": "Erneut versuchen",
+    "articlesSaved": "Sie sind offline. Angezeigt werden die auf diesem Gerät gespeicherten Artikel.",
+    "browseAll": "Alle Artikel im Web ansehen",
+    "searchPlaceholder": "Hilfeartikel durchsuchen…",
+    "searchClear": "Suche löschen",
+    "searchResults": "Suchergebnisse",
+    "searchLoading": "Suche läuft…",
+    "searchFailed": "Die Suche konnte nicht geladen werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+    "searchEmpty": "Keine Artikel passen zu „{query}“. Versuchen Sie andere Wörter oder kontaktieren Sie uns oben.",
+    "searchCorrected": "Ergebnisse für <strong>{query}</strong>.",
+    "back": "Alle Artikel",
+    "openInBrowser": "Im Browser öffnen",
+    "articleLoading": "Artikel wird geladen…",
+    "articleMissing": "Dieser Artikel ist nicht mehr verfügbar.",
+    "articleOffline": "Für diesen Artikel ist eine Internetverbindung nötig.",
+    "contactTitle": "Support kontaktieren",
+    "contactPromptTitle": "Brauchen Sie weitere Hilfe?",
+    "contactPromptText": "Keine Antwort gefunden? Schreiben Sie uns, wir antworten per E-Mail.",
+    "contactHelp": "Beschreiben Sie, was passiert ist oder was Sie brauchen. Wir antworten per E-Mail an {email}.",
+    "categoryLabel": "Thema",
+    "categories": {
+      "bug": "Fehlerbericht",
+      "feature": "Funktionswunsch",
+      "account": "Konto",
+      "billing": "Abrechnung & Abonnement",
+      "other": "Sonstiges"
+    },
+    "messageLabel": "Nachricht",
+    "messagePlaceholder": "Was haben Sie gerade gemacht, was haben Sie erwartet und was ist stattdessen passiert?",
+    "diagnosticsNote": "App-Version, Plattform und Tarif werden mitgesendet, damit wir das Problem untersuchen können.",
+    "send": "Anfrage senden",
+    "sending": "Wird gesendet…",
+    "sent": "Anfrage {reference} gesendet. Wir antworten an {email}.",
+    "sendAnother": "Weitere Anfrage senden",
+    "rateLimited": "Sie haben in der letzten Stunde mehrere Anfragen gesendet. Bitte warten Sie, bevor Sie eine weitere senden.",
+    "sendFailed": "Ihre Anfrage konnte nicht gesendet werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+    "signedOutHelp": "Melden Sie sich an, um eine Anfrage mit Ihren Kontodaten zu senden, oder nutzen Sie das Kontaktformular auf unserer Website.",
+    "signIn": "Anmelden",
+    "contactForm": "Kontaktformular"
   },
   "updateRequired": {
     "title": "Aktualisierung erforderlich",

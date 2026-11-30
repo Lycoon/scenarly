@@ -145,8 +145,21 @@
     flex-direction: row;
     align-items: center;
     gap: 6px;
+    min-width: 0;
     font-size: 0.82rem;
     color: var(--secondary-text);
+    white-space: nowrap;
+}
+
+/* Storage kind and date share one line on phone; the date gives way first. */
+.storage_label_inline {
+    flex-shrink: 0;
+}
+
+.date_inline {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 @media (max-width: 767px) {

@@ -138,8 +138,11 @@ export function useBoardMenus(camera: BoardCamera, actions: BoardMenuActions) {
         [isReadOnly, showCanvasMenu],
     );
 
+    // Every entry in the card and arrow menus edits the board, so a read-only
+    // session gets no menu at all rather than one full of dead items.
     const showCardMenu = useCallback(
         (e: React.MouseEvent, card: BoardCardData) => {
+            if (isReadOnly) return;
             const layers = resolveTimelineLayers();
             updateContextMenu({
                 position: { x: e.clientX, y: e.clientY },
@@ -190,11 +193,12 @@ export function useBoardMenus(camera: BoardCamera, actions: BoardMenuActions) {
                 ),
             });
         },
-        [updateContextMenu, t, resolveTimelineLayers],
+        [isReadOnly, updateContextMenu, t, resolveTimelineLayers],
     );
 
     const showArrowMenu = useCallback(
         (e: React.MouseEvent, arrow: BoardArrowData) => {
+            if (isReadOnly) return;
             e.preventDefault();
             e.stopPropagation();
             updateContextMenu({
@@ -208,7 +212,7 @@ export function useBoardMenus(camera: BoardCamera, actions: BoardMenuActions) {
                 ),
             });
         },
-        [updateContextMenu, t],
+        [isReadOnly, updateContextMenu, t],
     );
 
     return { showCanvasMenu, handleCanvasContextMenu, showCardMenu, showArrowMenu };

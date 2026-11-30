@@ -115,7 +115,7 @@ const AssetRow = ({
     );
 };
 
-const StorageBar = ({ breakdown, isLocalOnly }: { breakdown: StorageBreakdown; isLocalOnly: boolean }) => {
+const StorageBar = ({ breakdown }: { breakdown: StorageBreakdown }) => {
     const t = useTranslations("storage");
     const { thisUsed, otherUsed, quota } = breakdown;
     const used = thisUsed + otherUsed;
@@ -155,8 +155,6 @@ const StorageBar = ({ breakdown, isLocalOnly }: { breakdown: StorageBreakdown; i
                     <span className={styles.legendValue}>{formatBytes(free)}</span>
                 </span>
             </div>
-
-            {isLocalOnly && <p className={sharedStyles.helpText}>{t("localNote")}</p>}
         </div>
     );
 };
@@ -267,13 +265,14 @@ const StorageSettings = () => {
     return (
         <div className={sharedStyles.settingsForm}>
             <div className={sharedStyles.formGroup}>
-                <StorageBar breakdown={breakdown} isLocalOnly={isLocalOnly} />
-                <p className={sharedStyles.helpText}>{t("description")}</p>
+                <StorageBar breakdown={breakdown} />
+                <p className={sharedStyles.helpText}>
+                    {t("description")}
+                    {isLocalOnly && ` ${t("localNote")}`}
+                </p>
             </div>
 
-            {assets === null ? null : assets.length === 0 ? (
-                <p className={styles.empty}>{t("empty")}</p>
-            ) : (
+            {assets && assets.length > 0 && (
                 <div className={styles.list}>
                     {assets.map((asset) => (
                         <AssetRow

@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowLeft, ChevronRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import styles from "./project/DangerZone.module.css";
@@ -26,7 +26,7 @@ export const DangerZoneBack = ({ onClick }: { onClick: () => void }) => {
     const t = useTranslations("common");
     return (
         <button type="button" className={styles.backBtn} onClick={onClick}>
-            <ChevronLeft size={16} />
+            <ArrowLeft size={16} />
             {t("back")}
         </button>
     );

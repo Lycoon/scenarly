@@ -20,11 +20,31 @@ runs:
         # a newer Xcode is ever needed, e.g. for an App Store SDK requirement;
         # check available versions in a failing run's log first — runner
         # images only keep the last few Xcode releases installed.
+        #
+        # iOS is on Xcode 27: App Store Connect rejects iOS builds made with an
+        # older SDK than iOS 27 from April 2027 (ITMS-90725). Xcode 27 only
+        # exists on GitHub's dedicated `xcode-27` runner image, which is why
+        # the publish-ios jobs run there instead of macos-latest. The range
+        # takes whichever 27.x release that image carries (that image keeps
+        # one major Xcode and rolls its minor forward). macOS stays on 26.3
+        # until its own jobs are moved to that image.
         - name: Select Xcode
           if: runner.os == 'macOS'
           uses: maxim-lobanov/setup-xcode@v1
           with:
-              xcode-version: "26.3.0"
+              xcode-version: ${{ inputs.platform == 'ios' && '^27.0' || '26.3.0' }}
+
+        # Exposes the selected Xcode's build number for the Rust cache key below.
+        - name: Show Xcode version
+          id: xcode
+          if: runner.os == 'macOS'
+          shell: bash
+          run: |
+              xcodebuild -version
+              if [[ "${{ inputs.platform }}" == "ios" ]]; then
+                  xcrun --sdk iphoneos --show-sdk-version
+              fi
+              echo "build=$(xcodebuild -version | awk '/Build version/ {print $3}')" >> "$GITHUB_OUTPUT"
 
         - name: Setup Node.js
           uses: actions/setup-node@v6
@@ -44,11 +64,17 @@ runs:
           with:
               targets: x86_64-pc-windows-msvc, aarch64-pc-windows-msvc
 
+        # llvm-tools provides llvm-objcopy, which swift-rs >= 1.0.9 uses on
+        # Xcode 27 to re-export the @_cdecl entry points (Tauri's and each
+        # plugin's init_plugin_*) that Swift Build gives local visibility in
+        # release static products. Without it swift-rs only warns and the
+        # release link fails with undefined symbols.
         - name: Setup Rust (iOS)
           if: inputs.platform == 'ios'
           uses: dtolnay/rust-toolchain@stable
           with:
               targets: aarch64-apple-ios, aarch64-apple-ios-sim, x86_64-apple-ios
+              components: llvm-tools
 
         # i686 is deliberately absent: it is 32-bit x86, which no shipping Android
         # device uses. The three below cover every real phone/tablet (arm64 + the
@@ -59,10 +85,16 @@ runs:
           with:
               targets: aarch64-linux-android, armv7-linux-androideabi, x86_64-linux-android
 
+        # Key on the Xcode build too: build scripts (tauri/swift-rs, cc) bake
+        # absolute toolchain paths like /Applications/Xcode_<ver>.app/... into
+        # their cached output and don't re-run when only Xcode changes, so a
+        # cache from another Xcode links against paths that no longer exist
+        # ("ld: library 'clang_rt.ios' not found"). Empty off macOS.
         - name: Setup Rust cache
           uses: swatinem/rust-cache@v2
           with:
               workspaces: "src-tauri -> target"
+              key: ${{ steps.xcode.outputs.build }}
 
         - name: Install msixbundle-cli
           if: inputs.platform == 'windows'

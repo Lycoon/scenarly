@@ -45,6 +45,8 @@
     "titlePage": "扉页",
     "synced": "已同步",
     "noConnection": "无连接",
+    "openElsewhere": "已在其他设备上打开",
+    "openElsewhereHint": "点击或输入即可在此继续",
     "reconnecting": "正在重新连接...",
     "syncToCloud": "同步",
     "storageProject": "本项目",
@@ -265,6 +267,7 @@
       "Profile": "个人资料",
       "Settings": "设置",
       "Auth": "登录",
+      "Help": "帮助",
       "About": "关于",
       "Subscription": "订阅"
     }
@@ -276,8 +279,7 @@
     "thisProject": "本项目",
     "otherProjects": "其他项目",
     "free": "可用",
-    "localNote": "此项目尚未同步——按其将占用的云存储显示。",
-    "empty": "本项目还没有图片或音频。",
+    "localNote": "此项目尚未同步，因此按其将占用的云存储显示。",
     "image": "图片",
     "audio": "音频",
     "remove": "删除",
@@ -298,12 +300,24 @@
     "transferStorageFull": "此项目的媒体文件超出新所有者的云存储空间。",
     "transferFailed": "转移所有权失败，请重试。",
     "deleteProject": "删除项目",
-    "deleteProjectDesc": "删除后无法恢复，请谨慎操作。",
+    "deleteCloudDesc": "为你和所有协作者永久删除此项目，其看板中的图片和音频也会一并删除。",
+    "deleteLocalDesc": "从此设备永久删除此项目。它从未上传到云端，因此不存在其他副本。",
     "deleteBtn": "删除",
     "modalTitle": "删除项目",
-    "modalDesc": "该操作无法撤销。项目相关的所有数据都将丢失。",
+    "modalCloudDesc": "“{title}”将从云端删除，包括其看板中的图片和音频。此操作无法撤销。",
+    "modalCloudMembers": "{count} 位协作者也将失去访问权限。",
+    "modalLocalDesc": "“{title}”将从此设备删除。它从未上传到云端，因此无法恢复。",
     "deleting": "正在删除...",
-    "confirmDeleteBtn": "确认删除项目"
+    "deleteConfirmLabel": "请输入项目名称以确认删除：",
+    "deleteFailed": "删除项目失败，请重试。",
+    "leaveProject": "退出项目",
+    "leaveDesc": "将你自己从此项目中移除。其他人仍可继续使用——只有所有者可以删除它。",
+    "leaveBtn": "退出",
+    "leaveModalTitle": "退出项目",
+    "leaveModalDesc": "你将立即失去对“{title}”的访问权限，需要新的邀请才能重新加入。其他协作者的内容不会被删除。",
+    "leaving": "正在退出...",
+    "confirmLeaveBtn": "退出项目",
+    "leaveFailed": "退出项目失败，请重试。"
   },
   "profile": {
     "email": "电子邮箱",
@@ -430,7 +444,7 @@
     "item": {
       "posterAlt": "电影海报",
       "localOnly": "仅本地",
-      "syncedToCloud": "已同步到云端"
+      "cloud": "云端"
     },
     "form": {
       "formTitle": "创建项目",
@@ -550,7 +564,14 @@
     "cloudRequired": "A Cloud subscription is required to invite collaborators.",
     "cloudRequiredInvite": "Upgrade to Cloud to invite collaborators",
     "upgrade": "Upgrade",
-    "localProjectOnly": "Collaboration is not available for local projects. Upload your project to the cloud to invite collaborators."
+    "cloudGate": {
+        "title": "一起写作",
+        "upgradeDesc": "邀请协作者与你实时共同编辑此项目。协作功能包含在 Cloud 订阅中。",
+        "uploadDesc": "此项目仅保存在此设备上。将其上传到云端，即可邀请协作者实时共同编辑。",
+        "upgrade": "升级到 Cloud",
+        "signInAndUpgrade": "登录并升级",
+        "upload": "上传到云端"
+    }
   },
   "export": {
     "importLabel": "导入",
@@ -835,8 +856,7 @@
   "production": {
     "title": "制作",
     "draftLocking": "锁定草稿",
-    "draftLockingHint": "锁定草稿会自动锁定当前场景、页面并切换到下一个修订版本。打开「高级」部分可手动配置这些选项。",
-    "advanced": "高级",
+    "draftLockingHint": "锁定草稿会自动锁定当前场景、页面并切换到下一个修订版本。如需单独锁定场景或页面，请使用下方的开关。",
     "draftRelock": "重新锁定",
     "settings": "制作设置",
     "unlockDraftTitle": "解锁草稿",
@@ -1211,6 +1231,51 @@
       "pageOf": "第 {page} 页，共 {count} 页",
       "backToWall": "全部剧本"
     }
+  },
+  "help": {
+    "articlesTitle": "指南与解答",
+    "articlesLoading": "正在加载文章…",
+    "articlesOffline": "帮助文章需要网络连接。你仍可以通过下方联系我们。",
+    "articlesUnavailable": "暂时无法加载帮助文章。你可以在网页上浏览，或通过下方联系我们。",
+    "retry": "重试",
+    "articlesSaved": "你当前处于离线状态，正在显示保存在本设备上的文章。",
+    "browseAll": "在网页上浏览全部文章",
+    "searchPlaceholder": "搜索帮助文章…",
+    "searchClear": "清除搜索",
+    "searchResults": "搜索结果",
+    "searchLoading": "正在搜索…",
+    "searchFailed": "无法加载搜索。请检查网络连接后重试。",
+    "searchEmpty": "没有与“{query}”匹配的文章。请尝试其他词语，或通过上方联系我们。",
+    "searchCorrected": "显示 <strong>{query}</strong> 的结果。",
+    "back": "全部文章",
+    "openInBrowser": "在浏览器中打开",
+    "articleLoading": "正在加载文章…",
+    "articleMissing": "这篇文章已不再提供。",
+    "articleOffline": "这篇文章需要网络连接。",
+    "contactTitle": "联系支持",
+    "contactPromptTitle": "还需要帮助？",
+    "contactPromptText": "找不到答案？给我们留言，我们会通过邮件回复你。",
+    "contactHelp": "告诉我们发生了什么或你需要什么。我们会通过邮件回复至 {email}。",
+    "categoryLabel": "主题",
+    "categories": {
+      "bug": "问题反馈",
+      "feature": "功能建议",
+      "account": "账户",
+      "billing": "账单与订阅",
+      "other": "其他"
+    },
+    "messageLabel": "留言",
+    "messagePlaceholder": "你当时在做什么？期望的结果是什么？实际发生了什么？",
+    "diagnosticsNote": "为便于排查，将附上应用版本、平台和订阅方案信息。",
+    "send": "发送请求",
+    "sending": "正在发送…",
+    "sent": "请求 {reference} 已发送。我们会回复至 {email}。",
+    "sendAnother": "发送另一个请求",
+    "rateLimited": "你在过去一小时内已发送多个请求，请稍后再发送。",
+    "sendFailed": "请求发送失败。请检查网络连接后重试。",
+    "signedOutHelp": "登录后即可附带账户信息发送请求，或使用我们网站上的联系表单。",
+    "signIn": "登录",
+    "contactForm": "联系表单"
   },
   "updateRequired": {
     "title": "需要更新",

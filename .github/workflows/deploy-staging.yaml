@@ -12,6 +12,12 @@ permissions:
     contents: read
     packages: write
 
+env:
+    # onnxruntime-node (via kokoro-js) downloads CUDA binaries from a GitHub release
+    # on Linux x64 during npm ci. That asset 404s, and nothing here uses the CUDA EP
+    # (the CPU binaries ship inside the npm package).
+    ONNXRUNTIME_NODE_INSTALL_CUDA: skip
+
 jobs:
     # Same gate as deploy-release.yaml: staging runs on the same server stack,
     # so nothing is built or published while a production dependency has an
@@ -113,7 +119,10 @@ jobs:
                   api-private-key: ${{ secrets.APPSTORE_API_KEY_P8 }}
 
     publish-ios:
-        runs-on: macos-latest
+        # App Store Connect requires the iOS 27 SDK (Xcode 27) from April 2027
+        # (ITMS-90725). GitHub ships Xcode 27 on its own image, not on
+        # macos-26/macos-latest — see setup-desktop-build for the Xcode pin.
+        runs-on: xcode-27
         needs: [prepare]
         steps:
             - uses: actions/checkout@v6

@@ -22,6 +22,7 @@ export type Category =
     | "Appearance"
     | "Language"
     | "Auth"
+    | "Help"
     | "About";
 
 export interface MenuItem {

@@ -45,6 +45,8 @@
     "titlePage": "Portada",
     "synced": "Sincronizado",
     "noConnection": "Sin conexión",
+    "openElsewhere": "Abierto en otro dispositivo",
+    "openElsewhereHint": "Haz clic o escribe para continuar aquí",
     "reconnecting": "Reconectando...",
     "syncToCloud": "Sincronizar",
     "storageProject": "Este proyecto",
@@ -265,6 +267,7 @@
       "Profile": "Perfil",
       "Settings": "Ajustes",
       "Auth": "Iniciar sesión",
+      "Help": "Ayuda",
       "About": "Acerca de",
       "Subscription": "Suscripción"
     }
@@ -276,8 +279,7 @@
     "thisProject": "Este proyecto",
     "otherProjects": "Otros proyectos",
     "free": "Libre",
-    "localNote": "Este proyecto aún no está sincronizado — se muestra como contaría en tu almacenamiento en la nube.",
-    "empty": "Aún no hay imágenes ni audio en este proyecto.",
+    "localNote": "Este proyecto aún no está sincronizado, así que se muestra como contaría en tu almacenamiento en la nube.",
     "image": "Imagen",
     "audio": "Audio",
     "remove": "Eliminar",
@@ -298,12 +300,24 @@
     "transferStorageFull": "Los archivos multimedia de este proyecto no caben en el almacenamiento en la nube del nuevo propietario.",
     "transferFailed": "No se pudo transferir la propiedad. Inténtalo de nuevo.",
     "deleteProject": "Eliminar proyecto",
-    "deleteProjectDesc": "Once un proyecto es eliminado, no hay vuelta atrás. Por favor, asegúrate.",
+    "deleteCloudDesc": "Elimina permanentemente este proyecto para ti y para todos los colaboradores, junto con las imágenes y el audio de sus tableros.",
+    "deleteLocalDesc": "Elimina permanentemente este proyecto de este dispositivo. Nunca se subió a la nube, así que no existe ninguna otra copia.",
     "deleteBtn": "Eliminar",
     "modalTitle": "Eliminar proyecto",
-    "modalDesc": "Esta acción es permanente y no se puede deshacer. Se perderán todos los datos asociados a este proyecto.",
+    "modalCloudDesc": "«{title}» se eliminará de la nube, incluidas las imágenes y el audio de sus tableros. Esta acción no se puede deshacer.",
+    "modalCloudMembers": "{count, plural, one {# colaborador también perderá} other {# colaboradores también perderán}} el acceso.",
+    "modalLocalDesc": "«{title}» se eliminará de este dispositivo. Nunca se subió a la nube, así que no se podrá recuperar.",
     "deleting": "Eliminando...",
-    "confirmDeleteBtn": "Eliminar proyecto"
+    "deleteConfirmLabel": "Escribe el nombre del proyecto para confirmar la eliminación:",
+    "deleteFailed": "No se pudo eliminar el proyecto. Inténtalo de nuevo.",
+    "leaveProject": "Abandonar el proyecto",
+    "leaveDesc": "Sal de este proyecto. Seguirá disponible para los demás; solo el propietario puede eliminarlo.",
+    "leaveBtn": "Abandonar",
+    "leaveModalTitle": "Abandonar el proyecto",
+    "leaveModalDesc": "Perderás el acceso a «{title}» de inmediato y necesitarás una nueva invitación para volver. No se elimina nada para los demás colaboradores.",
+    "leaving": "Saliendo...",
+    "confirmLeaveBtn": "Abandonar el proyecto",
+    "leaveFailed": "No se pudo abandonar el proyecto. Inténtalo de nuevo."
   },
   "profile": {
     "email": "Correo electrónico",
@@ -420,7 +434,7 @@
     "importError": "La importación falló. Comprueba el archivo e inténtalo de nuevo.",
     "createBtn": "Crear",
     "empty": {
-      "title": "Tu Historia Empieza Aquí",
+      "title": "Tu historia empieza aquí",
       "subtitle": "Crea un nuevo guión o importa un script existente",
       "createFirst": "Nuevo proyecto",
       "createDesc": "Empezar desde una página en blanco",
@@ -430,7 +444,7 @@
     "item": {
       "posterAlt": "Póster de la película",
       "localOnly": "Solo local",
-      "syncedToCloud": "Sincronizado en la nube"
+      "cloud": "Nube"
     },
     "form": {
       "formTitle": "Crear proyecto",
@@ -550,7 +564,14 @@
     "cloudRequired": "A Cloud subscription is required to invite collaborators.",
     "cloudRequiredInvite": "Upgrade to Cloud to invite collaborators",
     "upgrade": "Upgrade",
-    "localProjectOnly": "Collaboration is not available for local projects. Upload your project to the cloud to invite collaborators."
+    "cloudGate": {
+        "title": "Escribid juntos",
+        "upgradeDesc": "Invita a colaboradores a trabajar contigo en este proyecto en tiempo real. La colaboración está incluida en la suscripción Cloud.",
+        "uploadDesc": "Este proyecto solo está guardado en este dispositivo. Súbelo a la nube para invitar a colaboradores y trabajar juntos en tiempo real.",
+        "upgrade": "Actualizar a Cloud",
+        "signInAndUpgrade": "Iniciar sesión y actualizar",
+        "upload": "Subir a la nube"
+    }
   },
   "export": {
     "importLabel": "Importar",
@@ -835,8 +856,7 @@
   "production": {
     "title": "Producción",
     "draftLocking": "Bloquear borrador",
-    "draftLockingHint": "Bloquear un borrador bloquea automáticamente las escenas y páginas actuales y pasa a la siguiente revisión. Abre la sección Avanzado para configurarlas manualmente.",
-    "advanced": "Avanzado",
+    "draftLockingHint": "Bloquear un borrador bloquea automáticamente las escenas y páginas actuales y pasa a la siguiente revisión. Usa los interruptores de abajo para bloquear escenas o páginas por separado.",
     "draftRelock": "Volver a bloquear",
     "settings": "Ajustes de producción",
     "unlockDraftTitle": "Desbloquear borrador",
@@ -1211,6 +1231,51 @@
       "pageOf": "Página {page} de {count}",
       "backToWall": "Todos los guiones"
     }
+  },
+  "help": {
+    "articlesTitle": "Guías y respuestas",
+    "articlesLoading": "Cargando artículos…",
+    "articlesOffline": "Los artículos de ayuda necesitan conexión a internet. Aun así puedes contactarnos abajo.",
+    "articlesUnavailable": "No se pudieron cargar los artículos de ayuda en este momento. Puedes consultarlos en la web o contactarnos abajo.",
+    "retry": "Reintentar",
+    "articlesSaved": "Estás sin conexión. Se muestran los artículos guardados en este dispositivo.",
+    "browseAll": "Ver todos los artículos en la web",
+    "searchPlaceholder": "Buscar en la ayuda…",
+    "searchClear": "Borrar búsqueda",
+    "searchResults": "Resultados de búsqueda",
+    "searchLoading": "Buscando…",
+    "searchFailed": "No se pudo cargar la búsqueda. Comprueba tu conexión e inténtalo de nuevo.",
+    "searchEmpty": "Ningún artículo coincide con «{query}». Prueba con otras palabras o contáctanos arriba.",
+    "searchCorrected": "Mostrando resultados para <strong>{query}</strong>.",
+    "back": "Todos los artículos",
+    "openInBrowser": "Abrir en el navegador",
+    "articleLoading": "Cargando artículo…",
+    "articleMissing": "Este artículo ya no está disponible.",
+    "articleOffline": "Este artículo necesita conexión a internet.",
+    "contactTitle": "Contactar con soporte",
+    "contactPromptTitle": "¿Necesitas más ayuda?",
+    "contactPromptText": "¿No encuentras una respuesta? Escríbenos y te responderemos por correo electrónico.",
+    "contactHelp": "Cuéntanos qué ha pasado o qué necesitas. Te responderemos por correo a {email}.",
+    "categoryLabel": "Tema",
+    "categories": {
+      "bug": "Informe de error",
+      "feature": "Sugerencia de función",
+      "account": "Cuenta",
+      "billing": "Facturación y suscripción",
+      "other": "Otro"
+    },
+    "messageLabel": "Mensaje",
+    "messagePlaceholder": "¿Qué estabas haciendo, qué esperabas y qué ocurrió en su lugar?",
+    "diagnosticsNote": "Se adjuntan la versión de la app, la plataforma y tu plan para ayudarnos a investigar.",
+    "send": "Enviar solicitud",
+    "sending": "Enviando…",
+    "sent": "Solicitud {reference} enviada. Te responderemos a {email}.",
+    "sendAnother": "Enviar otra solicitud",
+    "rateLimited": "Has enviado varias solicitudes en la última hora. Espera un poco antes de enviar otra.",
+    "sendFailed": "No se pudo enviar tu solicitud. Comprueba tu conexión e inténtalo de nuevo.",
+    "signedOutHelp": "Inicia sesión para enviar una solicitud con los datos de tu cuenta, o usa el formulario de contacto de nuestra web.",
+    "signIn": "Iniciar sesión",
+    "contactForm": "Formulario de contacto"
   },
   "updateRequired": {
     "title": "Actualización necesaria",

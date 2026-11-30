@@ -27,6 +27,7 @@ import autoAnimate from "@formkit/auto-animate";
 import Loading from "../utils/Loading";
 
 import LibrarySidebar from "./LibrarySidebar";
+import EmptyLibrary from "./EmptyLibrary";
 
 import page from "./ProjectPageContainer.module.css";
 
@@ -163,6 +164,21 @@ const ProjectPageContainer = ({ sidebarOpen, setSidebarOpen }: ProjectPageContai
         if (isCreating) {
             return <NewProjectPage setIsCreating={setIsCreating} />;
         }
+        // No column header over an empty library: the hero takes the whole
+        // main column, centred, on desktop and phone alike.
+        if (projects.length === 0) {
+            return (
+                <div className={page.hero}>
+                    <EmptyLibrary
+                        onCreate={startCreating}
+                        onImport={handleImportClick}
+                        isImporting={isImporting}
+                        // On desktop the sidebar already shows it, in plain sight.
+                        importError={isPhone ? importError : null}
+                    />
+                </div>
+            );
+        }
         return (
             <div className={page.list}>
                 <div className={page.list_header}>
@@ -172,20 +188,16 @@ const ProjectPageContainer = ({ sidebarOpen, setSidebarOpen }: ProjectPageContai
                     <span className={page.col_storage}>{t("columns.storage")}</span>
                 </div>
                 <div className={page.list_scroll}>
-                    {projects.length === 0 ? (
-                        <div className={page.empty}>{t("noProjects")}</div>
-                    ) : (
-                        <div ref={parent} className={page.rows}>
-                            {projects.map((membership: ExtendedProjectMembershipPayload) => (
-                                <ProjectItem
-                                    key={membership.project.id}
-                                    project={membership.project}
-                                    isLocalOnly={membership.isLocalOnly}
-                                    filePath={membership.filePath}
-                                />
-                            ))}
-                        </div>
-                    )}
+                    <div ref={parent} className={page.rows}>
+                        {projects.map((membership: ExtendedProjectMembershipPayload) => (
+                            <ProjectItem
+                                key={membership.project.id}
+                                project={membership.project}
+                                isLocalOnly={membership.isLocalOnly}
+                                filePath={membership.filePath}
+                            />
+                        ))}
+                    </div>
                 </div>
             </div>
         );
