@@ -289,15 +289,22 @@ jobs:
                   MAPPING=$(find src-tauri/gen/android/app/build/outputs/mapping -name 'mapping.txt' 2>/dev/null | head -n 1 || true)
                   echo "MAPPING_PATH=$MAPPING" >> "$GITHUB_ENV"
 
-            - name: Publish to Google Play (closed testing)
-              uses: r0adkll/upload-google-play@v1
+            - name: Set up Ruby & Fastlane
+              uses: ruby/setup-ruby@v1
               with:
-                  serviceAccountJsonPlainText: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
-                  packageName: com.scenarly
-                  releaseFiles: ${{ env.AAB_PATH }}
-                  mappingFile: ${{ env.MAPPING_PATH }}
-                  tracks: alpha
-                  status: completed
+                  ruby-version: "3.3"
+                  bundler-cache: true
+
+            - name: Validate store metadata limits
+              run: bundle exec fastlane validate_metadata
+
+            - name: Publish to Google Play (closed testing)
+              env:
+                  APP_VERSION: ${{ needs.prepare.outputs.short_version }}
+                  AAB_PATH: ${{ env.AAB_PATH }}
+                  MAPPING_PATH: ${{ env.MAPPING_PATH }}
+                  GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+              run: bundle exec fastlane android deploy
 
     publish-windows:
         runs-on: windows-latest
@@ -341,6 +348,40 @@ jobs:
 
             - name: Publish to Microsoft Store
               run: msstore publish "$env:APP_PATH" -id "9P7BZJP9746L"
+
+    publish-store-metadata:
+        runs-on: ubuntu-latest
+        needs: [prepare, publish-ios, publish-macos]
+        if: ${{ !cancelled() && (needs.publish-ios.result == 'success' || needs.publish-macos.result == 'success') }}
+        steps:
+            - uses: actions/checkout@v6
+
+            - name: Set up Ruby & Fastlane
+              uses: ruby/setup-ruby@v1
+              with:
+                  ruby-version: "3.3"
+                  bundler-cache: true
+
+            - name: Validate store metadata limits
+              run: bundle exec fastlane validate_metadata
+
+            - name: Sync App Store metadata (iOS)
+              if: ${{ needs.publish-ios.result == 'success' }}
+              env:
+                  APP_VERSION: ${{ needs.prepare.outputs.short_version }}
+                  APPSTORE_ISSUER_ID: ${{ secrets.APPSTORE_ISSUER_ID }}
+                  APPSTORE_KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
+                  APPSTORE_API_KEY_P8: ${{ secrets.APPSTORE_API_KEY_P8 }}
+              run: bundle exec fastlane ios sync_metadata
+
+            - name: Sync App Store metadata (macOS)
+              if: ${{ needs.publish-macos.result == 'success' }}
+              env:
+                  APP_VERSION: ${{ needs.prepare.outputs.short_version }}
+                  APPSTORE_ISSUER_ID: ${{ secrets.APPSTORE_ISSUER_ID }}
+                  APPSTORE_KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
+                  APPSTORE_API_KEY_P8: ${{ secrets.APPSTORE_API_KEY_P8 }}
+              run: bundle exec fastlane mac sync_metadata
 
     deploy-cloud:
         runs-on: ubuntu-latest

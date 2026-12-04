@@ -16,9 +16,24 @@ import koMessages from "../../../../../messages/ko.json";
 import jaMessages from "../../../../../messages/ja.json";
 import deMessages from "../../../../../messages/de.json";
 import plMessages from "../../../../../messages/pl.json";
+import itMessages from "../../../../../messages/it.json";
+import nlMessages from "../../../../../messages/nl.json";
+import ptMessages from "../../../../../messages/pt.json";
+import trMessages from "../../../../../messages/tr.json";
 
 const MESSAGES: Record<UserLanguage, typeof enMessages> = {
-    en: enMessages, es: esMessages, fr: frMessages, zh: zhMessages, ko: koMessages, ja: jaMessages, de: deMessages, pl: plMessages,
+    en: enMessages,
+    es: esMessages,
+    fr: frMessages,
+    de: deMessages,
+    it: itMessages,
+    nl: nlMessages,
+    pt: ptMessages,
+    pl: plMessages,
+    tr: trMessages,
+    zh: zhMessages,
+    ko: koMessages,
+    ja: jaMessages,
 };
 
 const TERMS_URL = `${process.env.NEXT_PUBLIC_API_URL || "https://scenarly.com"}/terms`;

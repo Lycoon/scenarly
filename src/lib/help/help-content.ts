@@ -13,6 +13,19 @@ import z from "zod";
  * keeps answering at its old slug.
  */
 
+export const HELP_LOCALES = ["en", "fr", "es"] as const;
+export type HelpLocale = (typeof HELP_LOCALES)[number];
+
+export const HELP_LOCALE_LABELS: Record<HelpLocale, string> = {
+    en: "English",
+    fr: "Français",
+    es: "Español",
+};
+
+/** Closest supported Help language for an app locale, defaulting to English. */
+export const resolveHelpLocale = (locale: string): HelpLocale =>
+    (HELP_LOCALES as readonly string[]).includes(locale) ? (locale as HelpLocale) : "en";
+
 const ArticleSummarySchema = z.object({
     slug: z.string().regex(/^[a-z0-9-]+$/),
     title: z.string(),
@@ -47,7 +60,13 @@ const DEFAULT_HELP_URL =
 
 export const HELP_BASE_URL = (process.env.NEXT_PUBLIC_HELP_URL || DEFAULT_HELP_URL).replace(/\/+$/, "");
 
-export const helpPageUrl = (slug?: string) => (slug ? `${HELP_BASE_URL}/${slug}` : HELP_BASE_URL);
+export const helpLocaleBaseUrl = (locale: HelpLocale = "en") =>
+    locale === "en" ? HELP_BASE_URL : `${HELP_BASE_URL}/${locale}`;
+
+export const helpPageUrl = (slug?: string, locale: HelpLocale = "en") => {
+    const base = helpLocaleBaseUrl(locale);
+    return slug ? `${base}/${slug}` : base;
+};
 
 /**
  * A failed help request, shaped like the app's API errors (`status`,
@@ -86,11 +105,13 @@ export const fetchHelpJson = async (url: string) => {
     return res.json();
 };
 
-export const fetchHelpIndex = async (): Promise<HelpIndex> =>
-    IndexSchema.parse(await fetchHelpJson(`${HELP_BASE_URL}/index.json`));
+export const fetchHelpIndex = async (locale: HelpLocale = "en"): Promise<HelpIndex> =>
+    IndexSchema.parse(await fetchHelpJson(`${helpLocaleBaseUrl(locale)}/index.json`));
 
-export const fetchHelpArticle = async (slug: string): Promise<HelpArticle> =>
-    ArticleSchema.parse(await fetchHelpJson(`${HELP_BASE_URL}/articles/${encodeURIComponent(slug)}.json`));
+export const fetchHelpArticle = async (slug: string, locale: HelpLocale = "en"): Promise<HelpArticle> =>
+    ArticleSchema.parse(
+        await fetchHelpJson(`${helpLocaleBaseUrl(locale)}/articles/${encodeURIComponent(slug)}.json`),
+    );
 
 /*
  * Last copy of each file seen, so the tab opens at once and keeps showing what
@@ -100,8 +121,9 @@ export const fetchHelpArticle = async (slug: string): Promise<HelpArticle> =>
 
 const CACHE_PREFIX = "scenarly:help:";
 
-const INDEX_KEY = "index";
-const articleKey = (slug: string) => `article:${slug}`;
+const indexKey = (locale: HelpLocale = "en") => (locale === "en" ? "index" : `index:${locale}`);
+const articleKey = (slug: string, locale: HelpLocale = "en") =>
+    locale === "en" ? `article:${slug}` : `article:${locale}:${slug}`;
 
 export const readHelpCache = <T>(key: string, schema: z.ZodType<T>): T | undefined => {
     try {
@@ -130,12 +152,14 @@ const forgetCache = (key: string) => {
     }
 };
 
-export const readCachedIndex = () => readHelpCache(INDEX_KEY, IndexSchema);
-export const cacheIndex = (index: HelpIndex) => writeHelpCache(INDEX_KEY, index);
+export const readCachedIndex = (locale: HelpLocale = "en") => readHelpCache(indexKey(locale), IndexSchema);
+export const cacheIndex = (index: HelpIndex, locale: HelpLocale = "en") => writeHelpCache(indexKey(locale), index);
 
-export const readCachedArticle = (slug: string) => readHelpCache(articleKey(slug), ArticleSchema);
-export const cacheArticle = (article: HelpArticle) => writeHelpCache(articleKey(article.slug), article);
-export const forgetArticle = (slug: string) => forgetCache(articleKey(slug));
+export const readCachedArticle = (slug: string, locale: HelpLocale = "en") =>
+    readHelpCache(articleKey(slug, locale), ArticleSchema);
+export const cacheArticle = (article: HelpArticle, locale: HelpLocale = "en") =>
+    writeHelpCache(articleKey(article.slug, locale), article);
+export const forgetArticle = (slug: string, locale: HelpLocale = "en") => forgetCache(articleKey(slug, locale));
 
 /**
  * The article HTML, made safe to put in the app and pointed at the site: links
@@ -165,7 +189,9 @@ export const prepareArticleHtml = async (html: string): Promise<string> => {
         const url = new URL(raw, base);
         a.setAttribute("href", url.href);
         const sameSite = url.origin === new URL(base).origin && url.pathname.startsWith(articlePath);
-        const slug = sameSite ? url.pathname.slice(articlePath.length).replace(/\/+$/, "") : "";
+        const rawSlug = sameSite ? url.pathname.slice(articlePath.length).replace(/\/+$/, "") : "";
+        // Accept both `/help/<slug>` and `/help/<locale>/<slug>` as in-app article links.
+        const slug = rawSlug.replace(/^[a-z]{2}\//, "");
         if (sameSite && /^[a-z0-9-]+$/.test(slug)) {
             a.setAttribute("data-help-slug", slug);
         } else {

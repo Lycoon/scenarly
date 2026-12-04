@@ -55,7 +55,7 @@ export interface UserSettings {
     highlightOnHover: boolean;
 }
 
-export type UserLanguage = "en" | "es" | "fr" | "zh" | "ko" | "ja" | "de" | "pl";
+export type UserLanguage = "en" | "es" | "fr" | "de" | "it" | "nl" | "pt" | "pl" | "tr" | "zh" | "ko" | "ja";
 export type UserTheme = "light" | "dark" | "latte" | "wonka" | "mint" | "blossom" | "midnight";
 
 /* Dictionaries */
@@ -66,7 +66,7 @@ export type UserTheme = "light" | "dark" | "latte" | "wonka" | "mint" | "blossom
  */
 export type DictionaryLanguage =
     | UserLanguage
-    | "en-GB" | "it" | "pt" | "pt-PT" | "nl" | "ru" | "uk" | "sv" | "da";
+    | "en-GB" | "pt-PT" | "ru" | "uk" | "sv" | "da";
 
 /** A dictionary available for download. */
 export interface DictionaryInfo {

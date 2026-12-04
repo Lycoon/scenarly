@@ -1,0 +1,1 @@
+senaryo,hikaye,senarist,yazarlık,film,sinema,metin düzenleyici,kelime işlemci,dizi,tiyatro,diyalog

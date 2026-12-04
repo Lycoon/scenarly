@@ -21,6 +21,45 @@
     gap: 12px;
 }
 
+.articlesHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.langPickerWrap {
+    flex-shrink: 0;
+}
+
+.langBtn {
+    width: auto;
+    gap: 6px;
+    padding: 6px 10px;
+    background: var(--secondary);
+    border: 1px solid var(--separator);
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--primary-text);
+    transition: background-color 0.2s;
+}
+
+.langBtn:hover {
+    background-color: var(--secondary-hover);
+}
+
+.langTriggerLabel {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.langMenu {
+    left: auto;
+    right: 0;
+}
+
 .group {
     display: flex;
     flex-direction: column;
@@ -392,6 +431,13 @@ ul.card {
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
+    gap: 12px;
+}
+
+.articleBarActions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     gap: 12px;
 }
 

@@ -82,7 +82,7 @@
     "pageCount": "{count, plural, one {# strona} few {# strony} other {# stron}}",
     "targetLocal": "W aplikacji",
     "targetLocalSaved": "Zapisano",
-    "targetCloud": "Chmura",
+    "targetCloud": "Cloud",
     "targetFile": "Plik",
     "fileUnbound": "Brak powiązanego pliku",
     "fileSaving": "Zapisywanie…",
@@ -444,7 +444,7 @@
     "item": {
       "posterAlt": "Plakat filmowy",
       "localOnly": "Tylko lokalnie",
-      "cloud": "Chmura"
+      "cloud": "Cloud"
     },
     "form": {
       "formTitle": "Utwórz projekt",

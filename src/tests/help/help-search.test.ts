@@ -63,6 +63,19 @@ describe("searchHelp", () => {
         expect(results[0].entry.slug).toBe("export-your-screenplay");
     });
 
+    it("corrects typos across non-ASCII Unicode letters", () => {
+        const unicodeIndex: HelpSearchEntry[] = [
+            entry({
+                slug: "turkish-guide",
+                title: "Yazım kılavuz",
+                text: "Senaryo yazım kuralları ve başlıklar.",
+            }),
+        ];
+        const { results, correctedTo } = searchHelp(unicodeIndex, "kılavz");
+        expect(correctedTo).toBe("kılavuz");
+        expect(results[0].entry.slug).toBe("turkish-guide");
+    });
+
     it("returns nothing for an empty query", () => {
         expect(searchHelp(index, "   ").results).toEqual([]);
     });

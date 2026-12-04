@@ -82,7 +82,7 @@
     "pageCount": "{count}ページ",
     "targetLocal": "アプリ内",
     "targetLocalSaved": "保存済み",
-    "targetCloud": "クラウド",
+    "targetCloud": "Cloud",
     "targetFile": "ファイル",
     "fileUnbound": "ファイル未設定",
     "fileSaving": "保存中…",
@@ -444,7 +444,7 @@
     "item": {
       "posterAlt": "映画ポスター",
       "localOnly": "ローカル専用",
-      "cloud": "クラウド"
+      "cloud": "Cloud"
     },
     "form": {
       "formTitle": "プロジェクトを作成",

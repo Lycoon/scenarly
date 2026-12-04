@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import { Search, X } from "lucide-react";
 
 import type { HelpSearchEntry } from "@lib/help";
+import { helpBasePath, helpPagePath, type HelpLocale } from "@lib/help-locales";
+import { HELP_UI } from "@lib/help-ui";
 import styles from "./Help.module.css";
 
 /*
@@ -18,16 +20,20 @@ import styles from "./Help.module.css";
  * (src/lib/help/help-search.ts, which can't import this): change both together.
  */
 
-let indexPromise: Promise<HelpSearchEntry[]> | null = null;
+const indexPromises = new Map<HelpLocale, Promise<HelpSearchEntry[]>>();
 
-const loadIndex = () => {
-    indexPromise ??= fetch("/help/search-index.json")
-        .then((res) => (res.ok ? res.json() : Promise.reject(new Error(String(res.status)))))
-        .catch((err) => {
-            indexPromise = null; // let the next attempt try again
-            throw err;
-        });
-    return indexPromise;
+const loadIndex = (locale: HelpLocale) => {
+    let promise = indexPromises.get(locale);
+    if (!promise) {
+        promise = fetch(`${helpBasePath(locale)}/search-index.json`)
+            .then((res) => (res.ok ? res.json() : Promise.reject(new Error(String(res.status)))))
+            .catch((err) => {
+                indexPromises.delete(locale); // let the next attempt try again
+                throw err;
+            });
+        indexPromises.set(locale, promise);
+    }
+    return promise;
 };
 
 /**
@@ -74,7 +80,7 @@ const snippetAround = (text: string, tokens: string[]) => {
  * the summary, the section name and finally the body. A word that starts the
  * title, or a heading, scores a little more than one inside it.
  */
-const search = (index: HelpSearchEntry[], query: string): Result[] => {
+const search = (index: HelpSearchEntry[], query: string, locale: HelpLocale): Result[] => {
     const tokens = normalize(query).split(/\s+/).filter(Boolean);
     if (tokens.length === 0) return [];
 
@@ -116,7 +122,7 @@ const search = (index: HelpSearchEntry[], query: string): Result[] => {
 
         results.push({
             entry,
-            href: `/help/${entry.slug}${useHeading ? `#${bestHeading.h.id}` : ""}`,
+            href: `${helpPagePath(locale, entry.slug)}${useHeading ? `#${bestHeading.h.id}` : ""}`,
             section: useHeading ? bestHeading.h.text : undefined,
             snippet: snippetAround(entry.text, tokens),
             score,
@@ -142,7 +148,7 @@ const vocabularyOf = (index: HelpSearchEntry[]) => {
         vocab = new Map();
         for (const entry of index) {
             const all = [entry.title, entry.summary, entry.category, entry.text, ...entry.headings.map((h) => h.text)].join(" ");
-            for (const word of normalize(all).split(/[^a-z0-9']+/)) {
+            for (const word of normalize(all).split(/[^\p{L}\p{N}']+/u)) {
                 if (word.length > 2) vocab.set(word, (vocab.get(word) ?? 0) + 1);
             }
         }
@@ -190,12 +196,16 @@ const correctQuery = (index: HelpSearchEntry[], query: string): string | null =>
 };
 
 /** Results for `query`, falling back to a typo-corrected query when it finds nothing. */
-const searchWithCorrection = (index: HelpSearchEntry[], query: string): { results: Result[]; correctedTo?: string } => {
-    const results = search(index, query);
+const searchWithCorrection = (
+    index: HelpSearchEntry[],
+    query: string,
+    locale: HelpLocale,
+): { results: Result[]; correctedTo?: string } => {
+    const results = search(index, query, locale);
     if (results.length > 0) return { results };
     const corrected = correctQuery(index, query);
     if (!corrected) return { results };
-    const retried = search(index, corrected);
+    const retried = search(index, corrected, locale);
     return retried.length > 0 ? { results: retried, correctedTo: corrected } : { results };
 };
 
@@ -228,9 +238,11 @@ const highlight = (text: string, query: string): ReactNode => {
 type Props = {
     /** `hero`: the large box on the /help index. `compact`: the sidebar and phone box. */
     variant?: "hero" | "compact";
+    locale?: HelpLocale;
 };
 
-export default function HelpSearch({ variant = "compact" }: Props) {
+export default function HelpSearch({ variant = "compact", locale = "en" }: Props) {
+    const ui = HELP_UI[locale];
     const router = useRouter();
     const inputRef = useRef<HTMLInputElement>(null);
     const listId = useId();
@@ -241,17 +253,17 @@ export default function HelpSearch({ variant = "compact" }: Props) {
 
     const ensureIndex = useCallback(() => {
         if (index) return;
-        loadIndex()
+        loadIndex(locale)
             .then((data) => {
                 setIndex(data);
                 setFailed(false);
             })
             .catch(() => setFailed(true));
-    }, [index]);
+    }, [index, locale]);
 
     const { results, correctedTo } = useMemo(
-        () => (index ? searchWithCorrection(index, query) : { results: [] as Result[], correctedTo: undefined }),
-        [index, query],
+        () => (index ? searchWithCorrection(index, query, locale) : { results: [] as Result[], correctedTo: undefined }),
+        [index, query, locale],
     );
     // What the results actually matched, for highlighting.
     const matched = correctedTo ?? query;
@@ -309,8 +321,8 @@ export default function HelpSearch({ variant = "compact" }: Props) {
                     ref={inputRef}
                     type="search"
                     className={styles.searchInput}
-                    placeholder={variant === "hero" ? "Search help articles…" : "Search help"}
-                    aria-label="Search help articles"
+                    placeholder={variant === "hero" ? ui.searchPlaceholderHero : ui.searchPlaceholderCompact}
+                    aria-label={ui.searchAriaLabel}
                     role="combobox"
                     aria-expanded={searching}
                     aria-controls={listId}
@@ -328,7 +340,7 @@ export default function HelpSearch({ variant = "compact" }: Props) {
                     spellCheck={false}
                 />
                 {query ? (
-                    <button type="button" className={styles.searchClear} onClick={clear} aria-label="Clear search">
+                    <button type="button" className={styles.searchClear} onClick={clear} aria-label={ui.searchClear}>
                         <X size={14} />
                     </button>
                 ) : (
@@ -341,22 +353,24 @@ export default function HelpSearch({ variant = "compact" }: Props) {
             {searching && (
                 <div className={styles.searchResults}>
                     {failed ? (
-                        <p className={styles.searchEmpty}>Search couldn&apos;t load. Check your connection and try again.</p>
+                        <p className={styles.searchEmpty}>{ui.searchFailed}</p>
                     ) : !index ? (
-                        <p className={styles.searchEmpty}>Searching…</p>
+                        <p className={styles.searchEmpty}>{ui.searching}</p>
                     ) : results.length === 0 ? (
                         <p className={styles.searchEmpty}>
-                            No articles match &ldquo;{query.trim()}&rdquo;. Try other words, or{" "}
-                            <Link href="/help/contact-support">contact support</Link>.
+                            {ui.searchEmptyBeforeQuery}
+                            {query.trim()}
+                            {ui.searchEmptyAfterQuery}
+                            <Link href={helpPagePath(locale, "contact-support")}>{ui.contactSupport}</Link>.
                         </p>
                     ) : (
                         <>
                         {correctedTo && (
                             <p className={styles.searchEmpty}>
-                                Showing results for <strong>{correctedTo}</strong>.
+                                {ui.showingResultsFor} <strong>{correctedTo}</strong>.
                             </p>
                         )}
-                        <ul id={listId} role="listbox" aria-label="Search results" className={styles.searchList}>
+                        <ul id={listId} role="listbox" aria-label={ui.searchResultsAriaLabel} className={styles.searchList}>
                             {results.map((result, i) => (
                                 <li key={result.href} id={`${listId}-${i}`} role="option" aria-selected={i === active}>
                                     <Link
