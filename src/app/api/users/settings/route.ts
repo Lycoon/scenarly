@@ -10,13 +10,14 @@ import {
 } from "@src/lib/utils/api-utils";
 
 import * as UserService from "@src/server/service/user-service";
+import { UI_LANGUAGES } from "@src/lib/utils/api-bodies";
 import z from "zod";
 import { NextRequest } from "next/server";
 
 const UpdateSettingsBodySchema = z.object({
     keybinds: z.record(z.string(), z.string()).optional(),
     theme: z.enum(["light", "dark", "latte", "wonka", "mint", "blossom", "midnight"]).optional(),
-    language: z.enum(["en", "es", "fr", "zh", "ko", "ja", "de", "pl"]).optional(),
+    language: z.enum(UI_LANGUAGES).optional(),
     themedEditor: z.boolean().optional(),
     highlightOnHover: z.boolean().optional(),
 });

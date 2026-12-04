@@ -173,6 +173,7 @@
             "mysql2": "^3.24.5"
         },
         "sharp": "$sharp",
+        "tar": ">=8.0.2",
         "wrangler": {
             "@cloudflare/workers-types": "$@cloudflare/workers-types"
         }

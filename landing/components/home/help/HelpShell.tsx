@@ -4,12 +4,16 @@ import { ChevronDown, ChevronRight } from "lucide-react";
 
 import Footer from "@components/home/Footer";
 import landing from "@components/home/Landing.module.css";
-import { getHelpGroups, type HelpHeading } from "@lib/help";
+import { getHelpGroups, helpBasePath, helpPagePath, type HelpHeading, type HelpLocale } from "@lib/help";
+import { HELP_UI } from "@lib/help-ui";
+import HelpLanguageSwitcher from "./HelpLanguageSwitcher";
 import HelpNavTracker from "./HelpNavTracker";
 import HelpSearch from "./HelpSearch";
 import styles from "./Help.module.css";
 
 type Props = {
+    /** Language of the rendered help page. */
+    locale?: HelpLocale;
     /** The article being read, highlighted in the list; none on the /help index. */
     currentSlug?: string;
     /** The current article's sections, for the "On this page" outline. */
@@ -28,45 +32,51 @@ type Props = {
  * Rendered twice by HelpShell, once as the pinned desktop sidebar and once
  * inside the phone disclosure, so both stay the same list.
  */
-const HelpNav = ({ currentSlug }: { currentSlug?: string }) => (
-    <nav aria-label="Help topics" className={styles.nav}>
-        <Link href="/help" className={`${styles.navHome} ${currentSlug ? "" : styles.navActive}`}>
-            All topics
-        </Link>
-        {getHelpGroups().map(([category, articles]) => {
-            const holdsCurrent = articles.some((a) => a.slug === currentSlug);
-            return (
-                <details key={category} className={styles.navGroup} open={holdsCurrent}>
-                    <summary className={`${styles.navGroupLabel} ${holdsCurrent ? styles.navGroupCurrent : ""}`}>
-                        <ChevronRight size={14} className={styles.navGroupChevron} aria-hidden />
-                        {category}
-                    </summary>
-                    <ul className={styles.navList}>
-                        {articles.map((article) => {
-                            const isCurrent = article.slug === currentSlug;
-                            return (
-                                <li key={article.slug}>
-                                    <Link
-                                        href={`/help/${article.slug}`}
-                                        className={`${styles.navLink} ${isCurrent ? styles.navActive : ""}`}
-                                        aria-current={isCurrent ? "page" : undefined}
-                                    >
-                                        {article.title}
-                                    </Link>
-                                </li>
-                            );
-                        })}
-                    </ul>
-                </details>
-            );
-        })}
-    </nav>
-);
+const HelpNav = ({ locale, currentSlug }: { locale: HelpLocale; currentSlug?: string }) => {
+    const ui = HELP_UI[locale];
+    return (
+        <nav aria-label={ui.pageTitle} className={styles.nav}>
+            <Link
+                href={helpBasePath(locale)}
+                className={`${styles.navHome} ${currentSlug ? "" : styles.navActive}`}
+            >
+                {ui.allTopics}
+            </Link>
+            {getHelpGroups(locale).map(([category, articles]) => {
+                const holdsCurrent = articles.some((a) => a.slug === currentSlug);
+                return (
+                    <details key={category} className={styles.navGroup} open={holdsCurrent}>
+                        <summary className={`${styles.navGroupLabel} ${holdsCurrent ? styles.navGroupCurrent : ""}`}>
+                            <ChevronRight size={14} className={styles.navGroupChevron} aria-hidden />
+                            {category}
+                        </summary>
+                        <ul className={styles.navList}>
+                            {articles.map((article) => {
+                                const isCurrent = article.slug === currentSlug;
+                                return (
+                                    <li key={article.slug}>
+                                        <Link
+                                            href={helpPagePath(locale, article.slug)}
+                                            className={`${styles.navLink} ${isCurrent ? styles.navActive : ""}`}
+                                            aria-current={isCurrent ? "page" : undefined}
+                                        >
+                                            {article.title}
+                                        </Link>
+                                    </li>
+                                );
+                            })}
+                        </ul>
+                    </details>
+                );
+            })}
+        </nav>
+    );
+};
 
 /** The current article's sections, beside the article on wide screens. */
-const HelpOutline = ({ headings }: { headings: HelpHeading[] }) => (
-    <nav aria-label="On this page" className={styles.outline} data-help-outline>
-        <p className={styles.outlineLabel}>On this page</p>
+const HelpOutline = ({ headings, label }: { headings: HelpHeading[]; label: string }) => (
+    <nav aria-label={label} className={styles.outline} data-help-outline>
+        <p className={styles.outlineLabel}>{label}</p>
         <ul className={styles.outlineList}>
             {headings.map((heading) => (
                 <li key={heading.id}>
@@ -86,36 +96,47 @@ const HelpOutline = ({ headings }: { headings: HelpHeading[] }) => (
  * topic list folds into a "Browse help" disclosure above the content, and the
  * outline is left out: the headings are right there as you scroll.
  */
-export default function HelpShell({ currentSlug, headings = [], sidebarSearch = true, children }: Props) {
+export default function HelpShell({
+    locale = "en",
+    currentSlug,
+    headings = [],
+    sidebarSearch = true,
+    children,
+}: Props) {
     const hasOutline = headings.length > 1;
+    const ui = HELP_UI[locale];
+
     return (
         <div className={`${landing.pageWrapper} ${landing.scrollable}`}>
             <div className={landing.gradientBackground}></div>
             <div className={styles.shell}>
                 <aside className={styles.sidebar} data-help-sidebar>
-                    {sidebarSearch && <HelpSearch />}
-                    <HelpNav currentSlug={currentSlug} />
+                    {sidebarSearch && <HelpSearch locale={locale} />}
+                    <HelpNav locale={locale} currentSlug={currentSlug} />
                 </aside>
 
                 <div className={styles.content}>
+                    <div className={styles.contentTopBar}>
+                        <HelpLanguageSwitcher locale={locale} currentSlug={currentSlug} />
+                    </div>
                     {sidebarSearch && (
                         <div className={styles.mobileSearch}>
-                            <HelpSearch />
+                            <HelpSearch locale={locale} />
                         </div>
                     )}
                     <details className={styles.mobileNav}>
                         <summary className={styles.mobileNavToggle}>
-                            Browse help
+                            {ui.browseHelp}
                             <ChevronDown size={18} className={styles.mobileNavChevron} />
                         </summary>
-                        <HelpNav currentSlug={currentSlug} />
+                        <HelpNav locale={locale} currentSlug={currentSlug} />
                     </details>
                     {children}
                 </div>
 
                 {hasOutline && (
                     <aside className={styles.outlineRail}>
-                        <HelpOutline headings={headings} />
+                        <HelpOutline headings={headings} label={ui.onThisPage} />
                     </aside>
                 )}
                 <HelpNavTracker

@@ -82,7 +82,7 @@
     "pageCount": "{count}페이지",
     "targetLocal": "앱 내",
     "targetLocalSaved": "저장됨",
-    "targetCloud": "클라우드",
+    "targetCloud": "Cloud",
     "targetFile": "파일",
     "fileUnbound": "연결된 파일 없음",
     "fileSaving": "저장 중…",
@@ -444,7 +444,7 @@
     "item": {
       "posterAlt": "영화 포스터",
       "localOnly": "로컬 전용",
-      "cloud": "클라우드"
+      "cloud": "Cloud"
     },
     "form": {
       "formTitle": "프로젝트 생성",

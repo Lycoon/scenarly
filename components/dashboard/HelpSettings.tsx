@@ -20,6 +20,7 @@ import {
     ChevronRight,
     CircleAlert,
     ExternalLink,
+    Globe,
     Loader2,
     LogIn,
     MessageCircle,
@@ -44,13 +45,17 @@ import {
     fetchHelpArticle,
     fetchHelpIndex,
     forgetArticle,
+    HELP_LOCALES,
+    HELP_LOCALE_LABELS,
     HelpArticleMissingError,
     HelpArticleSummary,
     HelpIndex,
+    HelpLocale,
     helpPageUrl,
     prepareArticleHtml,
     readCachedArticle,
     readCachedIndex,
+    resolveHelpLocale,
 } from "@src/lib/help/help-content";
 import {
     cacheSearchIndex,
@@ -92,6 +97,36 @@ const Highlight = ({ text, query }: { text: string; query: string }) => (
     </>
 );
 
+const HELP_LANGUAGE_OPTIONS = HELP_LOCALES.map((code) => ({
+    value: code,
+    label: HELP_LOCALE_LABELS[code],
+    triggerLabel: (
+        <span className={styles.langTriggerLabel}>
+            <Globe size={14} aria-hidden />
+            <span>{HELP_LOCALE_LABELS[code]}</span>
+        </span>
+    ),
+}));
+
+const HelpLanguagePicker = ({
+    locale,
+    onChange,
+}: {
+    locale: HelpLocale;
+    onChange: (next: HelpLocale) => void;
+}) => (
+    <div className={styles.langPickerWrap}>
+        <Dropdown
+            value={locale}
+            onChange={(value) => onChange(value as HelpLocale)}
+            options={HELP_LANGUAGE_OPTIONS}
+            className={styles.langBtn}
+            menuClassName={styles.langMenu}
+            fitContent
+        />
+    </div>
+);
+
 /**
  * The search box over the article list, the same search as on scenarly.com/help
  * (see help-search.ts). Its index is fetched the first time the box is used and
@@ -99,11 +134,13 @@ const Highlight = ({ text, query }: { text: string; query: string }) => (
  * from the article list. While a query is typed, the results replace the list.
  */
 const HelpSearch = ({
+    locale,
     list,
     query,
     onQueryChange,
     onOpen,
 }: {
+    locale: HelpLocale;
     list: HelpIndex | undefined;
     query: string;
     onQueryChange: (query: string) => void;
@@ -115,16 +152,16 @@ const HelpSearch = ({
     const [active, setActive] = useState(0);
     // Nothing is fetched until the box is focused or typed in.
     const [wanted, setWanted] = useState(false);
-    const [cached] = useState(readCachedSearchIndex);
+    const cached = useMemo(() => readCachedSearchIndex(locale), [locale]);
     const {
         data: fullIndex,
         error,
         isValidating,
         mutate,
-    } = useSWR(wanted ? "help:search-index" : null, fetchHelpSearchIndex, {
+    } = useSWR(wanted ? ["help:search-index", locale] : null, () => fetchHelpSearchIndex(locale), {
         fallbackData: cached,
         revalidateOnFocus: false,
-        onSuccess: cacheSearchIndex,
+        onSuccess: (data) => cacheSearchIndex(data, locale),
     });
 
     const fallbackIndex = useMemo(() => (list ? searchIndexFromList(list) : undefined), [list]);
@@ -294,22 +331,30 @@ const HelpSearch = ({
     );
 };
 
-const ArticleList = ({ onOpen }: { onOpen: OpenArticle }) => {
+const ArticleList = ({
+    locale,
+    onLocaleChange,
+    onOpen,
+}: {
+    locale: HelpLocale;
+    onLocaleChange: (next: HelpLocale) => void;
+    onOpen: OpenArticle;
+}) => {
     const t = useTranslations("help");
     // Kept while an article is open (the list stays mounted), so "back" returns to the results.
     const [query, setQuery] = useState("");
-    // Read once per mount: SWR shows it straight away and revalidates behind it.
-    const [cached] = useState(readCachedIndex);
+    // Read whenever the selected Help locale changes: SWR shows it straight away and revalidates behind it.
+    const cached = useMemo(() => readCachedIndex(locale), [locale]);
     const {
         data: index,
         error,
         isLoading,
         isValidating,
         mutate,
-    } = useSWR("help:index", fetchHelpIndex, {
+    } = useSWR(["help:index", locale], () => fetchHelpIndex(locale), {
         fallbackData: cached,
         revalidateOnFocus: false,
-        onSuccess: cacheIndex,
+        onSuccess: (data) => cacheIndex(data, locale),
     });
 
     let body;
@@ -376,11 +421,14 @@ const ArticleList = ({ onOpen }: { onOpen: OpenArticle }) => {
 
     return (
         <section className={styles.section}>
-            <span className={shared.sectionTitle}>{t("articlesTitle")}</span>
-            <HelpSearch list={index} query={query} onQueryChange={setQuery} onOpen={onOpen} />
+            <div className={styles.articlesHeader}>
+                <span className={shared.sectionTitle}>{t("articlesTitle")}</span>
+                <HelpLanguagePicker locale={locale} onChange={onLocaleChange} />
+            </div>
+            <HelpSearch locale={locale} list={index} query={query} onQueryChange={setQuery} onOpen={onOpen} />
             {body}
             <div className={styles.card}>
-                <ExternalAnchor href={helpPageUrl()} className={styles.linkRow}>
+                <ExternalAnchor href={helpPageUrl(undefined, locale)} className={styles.linkRow}>
                     <span className={styles.linkLabel}>
                         <BookOpen size={18} className={styles.muted} />
                         {t("browseAll")}
@@ -393,11 +441,15 @@ const ArticleList = ({ onOpen }: { onOpen: OpenArticle }) => {
 };
 
 const ArticleView = ({
+    locale,
+    onLocaleChange,
     slug,
     anchor,
     onOpen,
     onBack,
 }: {
+    locale: HelpLocale;
+    onLocaleChange: (next: HelpLocale) => void;
     slug: string;
     /** A section to scroll to once the article is shown (a search result's heading). */
     anchor?: string;
@@ -407,15 +459,19 @@ const ArticleView = ({
     const t = useTranslations("help");
     const proseRef = useRef<HTMLDivElement>(null);
     const scrolledToAnchor = useRef(false);
-    const cached = useMemo(() => readCachedArticle(slug), [slug]);
-    const { data: article, error, isLoading } = useSWR(`help:article:${slug}`, () => fetchHelpArticle(slug), {
-        fallbackData: cached,
-        revalidateOnFocus: false,
-        onSuccess: cacheArticle,
-        onError: (err) => {
-            if (err instanceof HelpArticleMissingError) forgetArticle(slug);
+    const cached = useMemo(() => readCachedArticle(slug, locale), [slug, locale]);
+    const { data: article, error, isLoading } = useSWR(
+        ["help:article", locale, slug],
+        () => fetchHelpArticle(slug, locale),
+        {
+            fallbackData: cached,
+            revalidateOnFocus: false,
+            onSuccess: (data) => cacheArticle(data, locale),
+            onError: (err) => {
+                if (err instanceof HelpArticleMissingError) forgetArticle(slug, locale);
+            },
         },
-    });
+    );
     const missing = error instanceof HelpArticleMissingError;
 
     // Sanitizing is async (DOMPurify loads on demand), so it runs through SWR as
@@ -475,12 +531,15 @@ const ArticleView = ({
                     <ArrowLeft size={16} />
                     {t("back")}
                 </button>
-                {!missing && (
-                    <ExternalAnchor href={helpPageUrl(slug)} className={styles.externalLink}>
-                        {t("openInBrowser")}
-                        <ExternalLink size={14} />
-                    </ExternalAnchor>
-                )}
+                <div className={styles.articleBarActions}>
+                    <HelpLanguagePicker locale={locale} onChange={onLocaleChange} />
+                    {!missing && (
+                        <ExternalAnchor href={helpPageUrl(slug, locale)} className={styles.externalLink}>
+                            {t("openInBrowser")}
+                            <ExternalLink size={14} />
+                        </ExternalAnchor>
+                    )}
+                </div>
             </div>
             {body}
         </section>
@@ -634,6 +693,9 @@ type HelpView = { kind: "home" } | { kind: "contact" } | { kind: "article"; slug
  */
 const HelpSettings = () => {
     const t = useTranslations("help");
+    const appLocale = useLocale();
+    const [overrideLocale, setOverrideLocale] = useState<HelpLocale | null>(null);
+    const helpLocale = overrideLocale ?? resolveHelpLocale(appLocale);
     const [view, setView] = useState<HelpView>({ kind: "home" });
     const topRef = useRef<HTMLDivElement>(null);
 
@@ -648,7 +710,9 @@ const HelpSettings = () => {
         <div ref={topRef} className={styles.container}>
             {view.kind === "article" && (
                 <ArticleView
-                    key={`${view.slug}#${view.anchor ?? ""}`}
+                    key={`${helpLocale}:${view.slug}#${view.anchor ?? ""}`}
+                    locale={helpLocale}
+                    onLocaleChange={setOverrideLocale}
                     slug={view.slug}
                     anchor={view.anchor}
                     onOpen={openArticle}
@@ -660,7 +724,7 @@ const HelpSettings = () => {
                 read an article. */}
             <div className={styles.home} hidden={view.kind !== "home"}>
                 <ContactCard onContact={() => show({ kind: "contact" })} />
-                <ArticleList onOpen={openArticle} />
+                <ArticleList locale={helpLocale} onLocaleChange={setOverrideLocale} onOpen={openArticle} />
             </div>
             <div className={styles.contactView} hidden={view.kind !== "contact"}>
                 <div className={styles.articleBar}>

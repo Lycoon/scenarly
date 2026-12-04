@@ -79,7 +79,20 @@ export const GrantPlanBodySchema = PlanBodySchema.extend({
 });
 export type GrantPlanBody = z.infer<typeof GrantPlanBodySchema>;
 
-const UI_LANGUAGES = ["en", "es", "fr", "zh", "ko", "ja", "de", "pl"] as const satisfies readonly UserLanguage[];
+export const UI_LANGUAGES = [
+    "en",
+    "es",
+    "fr",
+    "de",
+    "it",
+    "nl",
+    "pt",
+    "pl",
+    "tr",
+    "zh",
+    "ko",
+    "ja",
+] as const satisfies readonly UserLanguage[];
 
 export const CheckoutBodySchema = PlanBodySchema.extend({
     period: z.enum(PERIODS),

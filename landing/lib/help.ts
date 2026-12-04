@@ -4,8 +4,9 @@ import { Marked, type Tokens } from "marked";
 
 /**
  * The knowledge base: Markdown files in `content/help/<locale>/<slug>.md`, read
- * at build time. They become the /help pages and, for the app's Help tab,
- * `/help/index.json` and `/help/articles/<slug>.json`.
+ * at build time. They become the /help (English) and /help/<locale> pages and,
+ * for the app's Help tab, `/help[/<locale>]/index.json`,
+ * `/help[/<locale>]/search-index.json`, and `/help[/<locale>]/articles/<slug>.json`.
  *
  * The JSON shape is a contract with the app's `src/lib/help/help-content.ts`,
  * which validates it on arrival. Change both together; CI checks that this
@@ -21,14 +22,26 @@ import { Marked, type Tokens } from "marked";
  *   order:    sort key across the whole list (lower first)
  */
 
+import {
+    HELP_LOCALES,
+    HELP_LOCALE_LABELS,
+    helpBasePath,
+    helpPagePath,
+    isHelpLocale,
+    type HelpLocale,
+} from "./help-locales";
+
+export { HELP_LOCALES, HELP_LOCALE_LABELS, helpBasePath, helpPagePath, isHelpLocale, type HelpLocale };
+
 export type HelpArticleSummary = { slug: string; title: string; summary: string; category: string };
 export type HelpArticle = HelpArticleSummary & { html: string };
 export type HelpIndex = { version: 1; articles: HelpArticleSummary[] };
 
-const CONTENT_DIR = path.join(process.cwd(), "content", "help", "en");
+const HELP_ROOT = path.join(process.cwd(), "content", "help");
+const contentDir = (locale: HelpLocale) => path.join(HELP_ROOT, locale);
 
-// Folders that sit next to the article pages under /help and so cannot be slugs.
-const RESERVED_SLUGS = new Set(["articles", "images", "index", "search-index"]);
+// Folders (and locale prefixes) that sit next to the article pages under /help and so cannot be slugs.
+const RESERVED_SLUGS = new Set<string>(["articles", "images", "index", "search-index", ...HELP_LOCALES]);
 const SLUG = /^[a-z0-9-]+$/;
 
 /** A section heading of an article, for the sidebar's "on this page" links. */
@@ -47,8 +60,8 @@ const slugify = (text: string) =>
     text
         .toLowerCase()
         .normalize("NFKD")
-        .replace(/[̀-ͯ]/g, "")
-        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^\p{L}\p{N}]+/gu, "-")
         .replace(/^-+|-+$/g, "") || "section";
 
 /**
@@ -57,7 +70,7 @@ const slugify = (text: string) =>
  * the `##` headings as the article's outline. Ids are unique within the
  * article; a repeated heading gets `-2`, `-3`…
  */
-const renderArticle = (markdown: string): { html: string; headings: HelpHeading[] } => {
+const renderArticle = (markdown: string, locale: HelpLocale): { html: string; headings: HelpHeading[] } => {
     const headings: HelpHeading[] = [];
     const used = new Map<string, number>();
     const renderer = new Marked({ gfm: true, async: false });
@@ -74,7 +87,20 @@ const renderArticle = (markdown: string): { html: string; headings: HelpHeading[
             },
         },
     });
-    const html = renderer.parse(markdown) as string;
+    let html = renderer.parse(markdown) as string;
+
+    // Localized articles use the same `/help/<slug>` links as English; point
+    // internal article links at `/help/<locale>/<slug>` when rendering non-English.
+    if (locale !== "en") {
+        html = html.replace(
+            /href="\/help\/(?!images\/|articles\/)([a-z0-9-]+)((?:#[^"]*)?)"/g,
+            (_match, targetSlug: string, hash: string) =>
+                RESERVED_SLUGS.has(targetSlug)
+                    ? `href="/help/${targetSlug}${hash}"`
+                    : `href="/help/${locale}/${targetSlug}${hash}"`,
+        );
+    }
+
     return { html, headings };
 };
 
@@ -91,17 +117,17 @@ const parseFrontMatter = (raw: string, file: string) => {
     return { fields, body: raw.slice(match[0].length) };
 };
 
-const parseArticle = (file: string): Parsed => {
+const parseArticleFile = (dir: string, file: string, locale: HelpLocale): Parsed => {
     const slug = path.basename(file, ".md");
     if (!SLUG.test(slug) || RESERVED_SLUGS.has(slug)) throw new Error(`${file}: "${slug}" is not a valid slug`);
 
-    const { fields, body } = parseFrontMatter(fs.readFileSync(path.join(CONTENT_DIR, file), "utf8"), file);
+    const { fields, body } = parseFrontMatter(fs.readFileSync(path.join(dir, file), "utf8"), file);
     for (const key of ["title", "category"]) {
         if (!fields[key]) throw new Error(`${file}: front matter needs a "${key}"`);
     }
 
     // Content is ours and trusted at build time; the app sanitizes it again on arrival.
-    const { html, headings } = renderArticle(body);
+    const { html, headings } = renderArticle(body, locale);
 
     return {
         slug,
@@ -114,24 +140,47 @@ const parseArticle = (file: string): Parsed => {
     };
 };
 
-let cache: Parsed[] | null = null;
+const cache = new Map<HelpLocale, Parsed[]>();
 
-/** Every article, in display order. Read once per build. */
-const loadAll = (): Parsed[] => {
-    if (cache) return cache;
-    const files = fs.existsSync(CONTENT_DIR) ? fs.readdirSync(CONTENT_DIR).filter((f) => f.endsWith(".md")) : [];
-    cache = files.map(parseArticle).sort((a, b) => a.order - b.order || a.title.localeCompare(b.title));
-    return cache;
+/** Every article for `locale`, in display order, falling back to English if any slug isn't translated yet. Read once per build. */
+const loadAll = (locale: HelpLocale = "en"): Parsed[] => {
+    const existing = cache.get(locale);
+    if (existing) return existing;
+
+    const dir = contentDir(locale);
+    const files = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith(".md")) : [];
+    const parsedBySlug = new Map<string, Parsed>();
+    for (const file of files) {
+        const parsed = parseArticleFile(dir, file, locale);
+        parsedBySlug.set(parsed.slug, parsed);
+    }
+
+    if (locale !== "en") {
+        for (const fallback of loadAll("en")) {
+            if (!parsedBySlug.has(fallback.slug)) {
+                parsedBySlug.set(fallback.slug, fallback);
+            }
+        }
+    }
+
+    const sorted = [...parsedBySlug.values()].sort(
+        (a, b) => a.order - b.order || a.title.localeCompare(b.title, locale),
+    );
+    cache.set(locale, sorted);
+    return sorted;
 };
 
 const summarize = ({ slug, title, summary, category }: Parsed): HelpArticleSummary => ({ slug, title, summary, category });
 
-export const getHelpIndex = (): HelpIndex => ({ version: 1, articles: loadAll().map(summarize) });
+export const getHelpIndex = (locale: HelpLocale = "en"): HelpIndex => ({
+    version: 1,
+    articles: loadAll(locale).map(summarize),
+});
 
-export const getHelpSlugs = () => loadAll().map((a) => a.slug);
+export const getHelpSlugs = (locale: HelpLocale = "en") => loadAll(locale).map((a) => a.slug);
 
-export const getHelpArticle = (slug: string): HelpArticle | null => {
-    const found = loadAll().find((a) => a.slug === slug);
+export const getHelpArticle = (slug: string, locale: HelpLocale = "en"): HelpArticle | null => {
+    const found = loadAll(locale).find((a) => a.slug === slug);
     if (!found) return null;
     // The JSON contract with the app is exactly HelpArticle: the build-only
     // fields stay here.
@@ -170,11 +219,11 @@ const htmlToText = (html: string) =>
 
 /**
  * Everything the search needs, for every article. Served as
- * /help/search-index.json and fetched the first time someone uses the search,
- * so the pages themselves don't carry it.
+ * /help[/<locale>]/search-index.json and fetched the first time someone uses
+ * the search, so the pages themselves don't carry it.
  */
-export const getHelpSearchIndex = (): HelpSearchEntry[] =>
-    loadAll().map(({ slug, title, summary, category, headings, html }) => ({
+export const getHelpSearchIndex = (locale: HelpLocale = "en"): HelpSearchEntry[] =>
+    loadAll(locale).map(({ slug, title, summary, category, headings, html }) => ({
         slug,
         title,
         summary,
@@ -184,12 +233,13 @@ export const getHelpSearchIndex = (): HelpSearchEntry[] =>
     }));
 
 /** The `##` sections of an article, in order, for its outline in the sidebar. */
-export const getHelpHeadings = (slug: string): HelpHeading[] => loadAll().find((a) => a.slug === slug)?.headings ?? [];
+export const getHelpHeadings = (slug: string, locale: HelpLocale = "en"): HelpHeading[] =>
+    loadAll(locale).find((a) => a.slug === slug)?.headings ?? [];
 
 /** Articles grouped by category, in order of each category's first article. */
-export const getHelpGroups = () => {
+export const getHelpGroups = (locale: HelpLocale = "en") => {
     const groups = new Map<string, HelpArticleSummary[]>();
-    for (const article of getHelpIndex().articles) {
+    for (const article of getHelpIndex(locale).articles) {
         groups.set(article.category, [...(groups.get(article.category) ?? []), article]);
     }
     return [...groups];

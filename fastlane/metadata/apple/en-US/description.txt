@@ -1,0 +1,74 @@
+Write screenplays effortlessly with Scenarly® — a modern, elegant, and cross-platform screenwriting app designed for amateur and professional writers who refuse to compromise.
+
+▸ WRITE screenplays in an editor designed for fluid, uninterrupted creative flow that automatically handles all industry-standard formatting as you type.
+▸ PLAN your story research with total visual freedom by connecting cards, dropping in voice notes, and grouping images on a flexible canvas.
+▸ TWEAK the workspace to make it truly yours by customizing visual themes, multi-language support, and screenplay layouts to match your workflow.
+▸ MASTER production-ready scripts with locked scenes, frozen pages, and revision tracking to keep your entire crew aligned through every rewrite.
+▸ FIND any scene effortlessly using the built-in sidebar and powerful script-wide search features that let you make updates in seconds.
+▸ SYNC your writers' room online by collaborating live with co-writers and backing up every edit safely to the cloud in real time.
+
+———   COMING FROM FINAL DRAFT?   ———
+
+▸ SEAMLESS TRANSITION: Import your existing .fdx, .fadein, or .wdz files instantly and keep writing without breaking your stride.
+▸ BUILT FOR TODAY: Enjoy a modern interface, real-time collaboration and full feature parity on every device.
+▸ NO ACCOUNTS, NO RESTRICTIONS: Create unlimited projects and export clean, watermark-free scripts without forcing account registration.
+▸ SOURCE-AVAILABLE CODE: Complete code transparency and open development vs. opaque legacy software.
+▸ FREE TO USE: Professional-grade scriptwriting without steep legacy price tags or costly upgrade cycles.
+
+———————  KEY FEATURES  ———————
+
+▸ CROSS-PLATFORM
+Access and edit your projects seamlessly on desktop (Windows & macOS), phone (iOS & Android), or directly inside your browser.
+
+▸ OFFLINE-FIRST
+Work anywhere with complete core functionality without needing an account or active internet connection.
+
+▸ CLOUD SAVE
+Keep your work seamlessly updated and backed up across all your devices.
+
+▸ REAL-TIME COLLABORATION
+Invite teammates to co-write, review, and edit documents together simultaneously.
+
+▸ INDUSTRY FORMATTING
+Maintain professional standards with fully customizable layouts, standard screenplay page breaks, and dual dialogue positioning.
+
+▸ LOCKING & REVISION MODE
+Prepare scripts for shooting using color-coded revision tracking and strict scene or page locking features.
+
+▸ SCENE MANAGEMENT
+Organize your project effortlessly using easy outline navigation and drag-and-drop scene reordering.
+
+▸ CHARACTER TRACKING
+Keep track of every character with custom color highlighting and dedicated profile synopses.
+
+▸ BOARDS
+Brainstorm and structure your plot visually using flexible story cards, outlines, and recorded voice notes.
+
+▸ FOLDERS
+Keep your workspace organized using structured folders, revision drafts, and visual mood boards.
+
+▸ SMART EDITOR
+Speed up your writing flow with context-aware auto-completion and an integrated spellchecker.
+
+▸ CUSTOMIZATION
+Personalize your editing space using visual color themes and fully custom keybinds.
+
+▸ STATISTICS
+Gain deep insights into your script with visual charts for dialogue distribution and character frequency.
+
+▸ THE SHELF
+Keep alternate scenes, dialogue lines, and extra drafts organized without cluttering your active script.
+
+▸ SEARCH & REPLACE
+Locate and edit specific script elements, names, or terms instantly using advanced filtering tools.
+
+▸ INLINE COMMENTS
+Collaborate smoothly by leaving inline discussion threads and targeted feedback directly on the text.
+
+▸ TIME TRACKING
+Build consistent habits and monitor your output using dedicated timed writing sessions.
+
+▸ AND MANY MORE...
+
+Terms of Use (EULA): https://scenarly.com/terms
+Privacy Policy: https://scenarly.com/privacy

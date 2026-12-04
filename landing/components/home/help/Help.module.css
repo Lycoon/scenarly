@@ -39,6 +39,90 @@
     max-width: 760px;
 }
 
+/* ── Language switcher ───────────────────────────────────────────────────── */
+
+.contentTopBar {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 0.75rem;
+}
+
+.langSwitcher {
+    position: relative;
+}
+
+.langBtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.38rem 0.7rem;
+    font-size: 0.82rem;
+    font-weight: 500;
+    font-family: inherit;
+    color: var(--secondary-text);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 8px;
+    cursor: pointer;
+    transition:
+        color 0.15s,
+        border-color 0.15s,
+        background-color 0.15s;
+}
+
+.langBtn:hover {
+    color: var(--primary-text);
+    border-color: rgba(255, 255, 255, 0.24);
+    background: rgba(255, 255, 255, 0.07);
+}
+
+.langChevronOpen {
+    transform: rotate(180deg);
+}
+
+.langMenu {
+    position: absolute;
+    top: calc(100% + 0.35rem);
+    right: 0;
+    z-index: 20;
+    min-width: 150px;
+    padding: 0.3rem;
+    background: rgba(20, 22, 28, 0.96);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 10px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+}
+
+.langOption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.45rem 0.65rem;
+    border-radius: 7px;
+    font-size: 0.85rem;
+    color: var(--secondary-text);
+    text-decoration: none;
+    transition:
+        color 0.15s,
+        background-color 0.15s;
+}
+
+.langOption:hover {
+    color: var(--primary-text);
+    background: rgba(255, 255, 255, 0.07);
+}
+
+.langOptionActive {
+    color: var(--primary-text);
+    font-weight: 600;
+    background: rgba(255, 255, 255, 0.08);
+}
+
 /* The article's outline gets a third column only where there's room for one
    beside a full reading width; narrower, it's left out (see HelpShell).
 

@@ -1,0 +1,5 @@
+New
+- 4 New App Languages: Scenarly is now available in Italian, Dutch, Portuguese, and Turkish — bringing the interface to 12 languages total, complete with voice dictation support in each new language.
+- Multilingual Help & Knowledge Base: Help documentation is now available in French and Spanish alongside English, with a language picker inside the Help section and automatic matching to your app language.
+- Smarter Help Search: Improved typo tolerance across accented and non-English characters when searching help articles.
+- Translation Refinements: Updated terminology consistency across existing localized interfaces.

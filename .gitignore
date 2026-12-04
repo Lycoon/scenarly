@@ -56,3 +56,10 @@ yarn-error.log*
 
 # remotion promo video (local only)
 /video
+
+# fastlane
+/vendor/bundle
+/fastlane/report.xml
+/fastlane/Preview.html
+/fastlane/test_output
+/fastlane/*.p8
