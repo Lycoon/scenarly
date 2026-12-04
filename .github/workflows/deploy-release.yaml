@@ -234,6 +234,15 @@ jobs:
         steps:
             - uses: actions/checkout@v6
 
+            - name: Set up Ruby & Fastlane
+              uses: ruby/setup-ruby@v1
+              with:
+                  ruby-version: "3.3"
+                  bundler-cache: true
+
+            - name: Validate Google Play metadata limits
+              run: bundle exec fastlane validate_metadata store:android
+
             - name: Setup Android build toolchain
               uses: ./.github/actions/setup-desktop-build
               with:
@@ -289,15 +298,6 @@ jobs:
                   MAPPING=$(find src-tauri/gen/android/app/build/outputs/mapping -name 'mapping.txt' 2>/dev/null | head -n 1 || true)
                   echo "MAPPING_PATH=$MAPPING" >> "$GITHUB_ENV"
 
-            - name: Set up Ruby & Fastlane
-              uses: ruby/setup-ruby@v1
-              with:
-                  ruby-version: "3.3"
-                  bundler-cache: true
-
-            - name: Validate store metadata limits
-              run: bundle exec fastlane validate_metadata
-
             - name: Publish to Google Play (closed testing)
               env:
                   APP_VERSION: ${{ needs.prepare.outputs.short_version }}
@@ -349,7 +349,7 @@ jobs:
             - name: Publish to Microsoft Store
               run: msstore publish "$env:APP_PATH" -id "9P7BZJP9746L"
 
-    publish-store-metadata:
+    publish-app-store-metadata:
         runs-on: ubuntu-latest
         needs: [prepare, publish-ios, publish-macos]
         if: ${{ !cancelled() && (needs.publish-ios.result == 'success' || needs.publish-macos.result == 'success') }}
@@ -362,8 +362,8 @@ jobs:
                   ruby-version: "3.3"
                   bundler-cache: true
 
-            - name: Validate store metadata limits
-              run: bundle exec fastlane validate_metadata
+            - name: Validate App Store metadata limits
+              run: bundle exec fastlane validate_metadata store:apple
 
             - name: Sync App Store metadata (iOS)
               if: ${{ needs.publish-ios.result == 'success' }}

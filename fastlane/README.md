@@ -2,7 +2,7 @@
 
 On every push to `release`, `.github/workflows/deploy-release.yaml` uses the computed `short_version` (e.g. `2.3.1`):
 
-- **App Store Connect (iOS & macOS, `com.scenarly`)**: `publish-store-metadata` creates/updates the new App Store version (`short_version`, leaving review submission manual) and uploads non-empty metadata from `fastlane/metadata/apple/<locale>/`.
+- **App Store Connect (iOS & macOS, `com.scenarly`)**: `publish-app-store-metadata` creates/updates the new App Store version (`short_version`, leaving review submission manual) and uploads non-empty metadata from `fastlane/metadata/apple/<locale>/`.
 - **Google Play (`com.scenarly`)**: `publish-android` uploads the `.aab`, `mapping.txt`, `version_name` (`short_version`), and non-empty metadata from `fastlane/metadata/android/<locale>/` to the `alpha` track.
 
 > **Empty files are safely ignored.** Any `.txt` file left empty will not overwrite or clear the existing value in App Store Connect or Google Play.
