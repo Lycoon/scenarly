@@ -82,7 +82,7 @@
     "pageCount": "{count, plural, one {# página} other {# páginas}}",
     "targetLocal": "En la app",
     "targetLocalSaved": "Guardado",
-    "targetCloud": "Nube",
+    "targetCloud": "Cloud",
     "targetFile": "Archivo",
     "fileUnbound": "Sin archivo vinculado",
     "fileSaving": "Guardando…",
@@ -444,7 +444,7 @@
     "item": {
       "posterAlt": "Póster de la película",
       "localOnly": "Solo local",
-      "cloud": "Nube"
+      "cloud": "Cloud"
     },
     "form": {
       "formTitle": "Crear proyecto",

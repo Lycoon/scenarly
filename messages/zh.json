@@ -82,7 +82,7 @@
     "pageCount": "{count} 页",
     "targetLocal": "应用内",
     "targetLocalSaved": "已保存",
-    "targetCloud": "云端",
+    "targetCloud": "Cloud",
     "targetFile": "文件",
     "fileUnbound": "未关联文件",
     "fileSaving": "正在保存…",
@@ -444,7 +444,7 @@
     "item": {
       "posterAlt": "电影海报",
       "localOnly": "仅本地",
-      "cloud": "云端"
+      "cloud": "Cloud"
     },
     "form": {
       "formTitle": "创建项目",

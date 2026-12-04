@@ -1,0 +1,289 @@
+require "fileutils"
+require "tmpdir"
+
+APPLE_METADATA_DIR = File.expand_path("metadata/apple", __dir__)
+ANDROID_METADATA_DIR = File.expand_path("metadata/android", __dir__)
+APPLE_CHANGELOG_PATH = File.expand_path("changelog.apple.txt", __dir__)
+ANDROID_CHANGELOG_PATH = File.expand_path("changelog.android.txt", __dir__)
+
+METADATA_LIMITS = {
+  apple: {
+    "name.txt" => 30,
+    "subtitle.txt" => 30,
+    "keywords.txt" => 100,
+    "promotional_text.txt" => 170,
+    "description.txt" => 4000,
+    "release_notes.txt" => 4000,
+  },
+  android: {
+    "title.txt" => 30,
+    "short_description.txt" => 80,
+    "full_description.txt" => 4000,
+  },
+}.freeze
+
+APPLE_CHANGELOG_LIMIT = 4000
+GOOGLE_PLAY_CHANGELOG_LIMIT = 500
+
+def read_non_empty_file(path)
+  return nil unless File.exist?(path)
+
+  content = File.read(path, encoding: "UTF-8").strip
+  content.empty? ? nil : content
+end
+
+def stage_non_empty_metadata(source_dir)
+  staged_dir = Dir.mktmpdir("fastlane-metadata-")
+  copied = 0
+  locales = []
+
+  if Dir.exist?(source_dir)
+    Dir.children(source_dir).sort.each do |locale|
+      locale_dir = File.join(source_dir, locale)
+      next unless File.directory?(locale_dir)
+
+      locales << locale
+      Dir.glob(File.join(locale_dir, "*.txt")).sort.each do |file_path|
+        content = File.read(file_path, encoding: "UTF-8")
+        if content.strip.empty?
+          UI.message("Skipping empty metadata file: #{locale}/#{File.basename(file_path)}")
+          next
+        end
+
+        target_locale_dir = File.join(staged_dir, locale)
+        FileUtils.mkdir_p(target_locale_dir)
+        File.write(File.join(target_locale_dir, File.basename(file_path)), content, encoding: "UTF-8")
+        copied += 1
+      end
+    end
+  end
+
+  [staged_dir, copied, locales]
+end
+
+def stage_apple_metadata
+  staged_dir, copied, locales = stage_non_empty_metadata(APPLE_METADATA_DIR)
+  apple_changelog = read_non_empty_file(APPLE_CHANGELOG_PATH)
+
+  if apple_changelog
+    locales.each do |locale|
+      target_locale_dir = File.join(staged_dir, locale)
+      release_notes_path = File.join(target_locale_dir, "release_notes.txt")
+      next if File.exist?(release_notes_path)
+
+      FileUtils.mkdir_p(target_locale_dir)
+      File.write(release_notes_path, "#{apple_changelog}\n", encoding: "UTF-8")
+      copied += 1
+    end
+  end
+
+  [staged_dir, copied]
+end
+
+def stage_android_metadata
+  staged_dir, copied, locales = stage_non_empty_metadata(ANDROID_METADATA_DIR)
+  has_changelogs = false
+
+  # Preserve any per-locale Android changelogs if present
+  locales.each do |locale|
+    changelogs_dir = File.join(ANDROID_METADATA_DIR, locale, "changelogs")
+    next unless Dir.exist?(changelogs_dir)
+
+    Dir.glob(File.join(changelogs_dir, "*.txt")).sort.each do |file_path|
+      content = File.read(file_path, encoding: "UTF-8")
+      next if content.strip.empty?
+
+      target_dir = File.join(staged_dir, locale, "changelogs")
+      FileUtils.mkdir_p(target_dir)
+      File.write(File.join(target_dir, File.basename(file_path)), content, encoding: "UTF-8")
+      has_changelogs = true
+      copied += 1
+    end
+  end
+
+  android_changelog = read_non_empty_file(ANDROID_CHANGELOG_PATH)
+  if android_changelog
+    locales.each do |locale|
+      target_dir = File.join(staged_dir, locale, "changelogs")
+      default_changelog_path = File.join(target_dir, "default.txt")
+      next if File.exist?(default_changelog_path)
+
+      FileUtils.mkdir_p(target_dir)
+      File.write(default_changelog_path, "#{android_changelog}\n", encoding: "UTF-8")
+      has_changelogs = true
+      copied += 1
+    end
+  end
+
+  [staged_dir, copied, has_changelogs]
+end
+
+def resolve_version!(options)
+  version = (options[:version] || ENV["APP_VERSION"]).to_s.strip
+  UI.user_error!("Missing version: pass version:x.y.z or set APP_VERSION") if version.empty?
+  version
+end
+
+def asc_api_key
+  app_store_connect_api_key(
+    key_id: ENV.fetch("APPSTORE_KEY_ID"),
+    issuer_id: ENV.fetch("APPSTORE_ISSUER_ID"),
+    key_content: ENV.fetch("APPSTORE_API_KEY_P8"),
+    in_house: false
+  )
+end
+
+def deliver_apple_metadata(platform:, version:)
+  api_key = asc_api_key
+  staged_dir, copied = stage_apple_metadata
+  UI.message("Staged #{copied} non-empty Apple metadata file(s) for #{platform} (version #{version}).")
+
+  begin
+    deliver(
+      api_key: api_key,
+      app_identifier: "com.scenarly",
+      platform: platform,
+      app_version: version,
+      metadata_path: staged_dir,
+      skip_binary_upload: true,
+      skip_screenshots: true,
+      skip_metadata: false,
+      submit_for_review: false,
+      run_precheck_before_submit: false,
+      force: true
+    )
+  ensure
+    FileUtils.rm_rf(staged_dir)
+  end
+end
+
+desc "Validate character limits for all non-empty Apple and Google Play metadata and changelog files"
+lane :validate_metadata do
+  errors = []
+
+  apple_changelog = read_non_empty_file(APPLE_CHANGELOG_PATH)
+  if apple_changelog && apple_changelog.length > APPLE_CHANGELOG_LIMIT
+    errors << "fastlane/changelog.apple.txt: #{apple_changelog.length} chars (max #{APPLE_CHANGELOG_LIMIT})"
+  end
+
+  android_changelog = read_non_empty_file(ANDROID_CHANGELOG_PATH)
+  if android_changelog && android_changelog.length > GOOGLE_PLAY_CHANGELOG_LIMIT
+    errors << "fastlane/changelog.android.txt: #{android_changelog.length} chars (max #{GOOGLE_PLAY_CHANGELOG_LIMIT})"
+  end
+
+  { apple: APPLE_METADATA_DIR, android: ANDROID_METADATA_DIR }.each do |store, root_dir|
+    next unless Dir.exist?(root_dir)
+
+    limits = METADATA_LIMITS[store]
+    Dir.children(root_dir).sort.each do |locale|
+      locale_dir = File.join(root_dir, locale)
+      next unless File.directory?(locale_dir)
+
+      Dir.glob(File.join(locale_dir, "*.txt")).sort.each do |file_path|
+        filename = File.basename(file_path)
+        limit = limits[filename]
+        next unless limit
+
+        content = File.read(file_path, encoding: "UTF-8").strip
+        next if content.empty?
+
+        if content.length > limit
+          errors << "#{store}/#{locale}/#{filename}: #{content.length} chars (max #{limit})"
+        end
+      end
+
+      if store == :android && Dir.exist?(File.join(locale_dir, "changelogs"))
+        Dir.glob(File.join(locale_dir, "changelogs", "*.txt")).sort.each do |file_path|
+          content = File.read(file_path, encoding: "UTF-8").strip
+          next if content.empty?
+
+          if content.length > GOOGLE_PLAY_CHANGELOG_LIMIT
+            errors << "android/#{locale}/changelogs/#{File.basename(file_path)}: #{content.length} chars (max #{GOOGLE_PLAY_CHANGELOG_LIMIT})"
+          end
+        end
+      end
+    end
+  end
+
+  unless errors.empty?
+    UI.user_error!("Store metadata exceeds character limits:\n  - #{errors.join("\n  - ")}")
+  end
+
+  UI.success("All non-empty store metadata files are within platform character limits.")
+end
+
+platform :ios do
+  desc "Create/update iOS App Store version and upload non-empty metadata"
+  lane :sync_metadata do |options|
+    version = resolve_version!(options)
+    deliver_apple_metadata(platform: "ios", version: version)
+  end
+end
+
+platform :mac do
+  desc "Create/update macOS App Store version and upload non-empty metadata"
+  lane :sync_metadata do |options|
+    version = resolve_version!(options)
+    deliver_apple_metadata(platform: "osx", version: version)
+  end
+end
+
+platform :android do
+  desc "Upload AAB, mapping, version name, metadata, and changelogs to Google Play (alpha)"
+  lane :deploy do |options|
+    version = resolve_version!(options)
+    aab_path = ENV.fetch("AAB_PATH")
+    mapping_path = ENV["MAPPING_PATH"].to_s.strip
+    staged_dir, copied, has_changelogs = stage_android_metadata
+
+    begin
+      UI.message("Deploying Android #{version} to alpha with #{copied} staged metadata/changelog file(s).")
+      params = {
+        package_name: "com.scenarly",
+        json_key_data: ENV.fetch("GOOGLE_SERVICE_ACCOUNT_JSON"),
+        aab: aab_path,
+        track: "alpha",
+        release_status: "completed",
+        version_name: version,
+        metadata_path: staged_dir,
+        skip_upload_apk: true,
+        skip_upload_images: true,
+        skip_upload_screenshots: true,
+        skip_upload_changelogs: !has_changelogs,
+        rescue_changes_not_sent_for_review: true,
+      }
+      params[:mapping] = mapping_path if !mapping_path.empty? && File.exist?(mapping_path)
+
+      upload_to_play_store(params)
+    ensure
+      FileUtils.rm_rf(staged_dir)
+    end
+  end
+
+  desc "Upload non-empty Google Play store listing metadata only"
+  lane :sync_metadata do
+    staged_dir, copied, has_changelogs = stage_android_metadata
+
+    begin
+      if copied.zero?
+        UI.message("No non-empty Android metadata files found; skipping Google Play metadata upload.")
+        next
+      end
+
+      UI.message("Uploading #{copied} non-empty Google Play metadata file(s).")
+      upload_to_play_store(
+        package_name: "com.scenarly",
+        json_key_data: ENV.fetch("GOOGLE_SERVICE_ACCOUNT_JSON"),
+        metadata_path: staged_dir,
+        skip_upload_aab: true,
+        skip_upload_apk: true,
+        skip_upload_images: true,
+        skip_upload_screenshots: true,
+        skip_upload_changelogs: !has_changelogs,
+        rescue_changes_not_sent_for_review: true
+      )
+    ensure
+      FileUtils.rm_rf(staged_dir)
+    end
+  end
+end

@@ -1,6 +1,13 @@
 import z from "zod";
 
-import { HELP_BASE_URL, HelpIndex, fetchHelpJson, readHelpCache, writeHelpCache } from "./help-content";
+import {
+    HelpIndex,
+    HelpLocale,
+    fetchHelpJson,
+    helpLocaleBaseUrl,
+    readHelpCache,
+    writeHelpCache,
+} from "./help-content";
 
 /**
  * Search over the knowledge base for the dashboard's Help tab, the same search
@@ -27,12 +34,14 @@ const SearchIndexSchema = z.array(SearchEntrySchema);
 
 export type HelpSearchEntry = z.infer<typeof SearchEntrySchema>;
 
-export const fetchHelpSearchIndex = async (): Promise<HelpSearchEntry[]> =>
-    SearchIndexSchema.parse(await fetchHelpJson(`${HELP_BASE_URL}/search-index.json`));
+export const fetchHelpSearchIndex = async (locale: HelpLocale = "en"): Promise<HelpSearchEntry[]> =>
+    SearchIndexSchema.parse(await fetchHelpJson(`${helpLocaleBaseUrl(locale)}/search-index.json`));
 
-const SEARCH_INDEX_KEY = "search-index";
-export const readCachedSearchIndex = () => readHelpCache(SEARCH_INDEX_KEY, SearchIndexSchema);
-export const cacheSearchIndex = (index: HelpSearchEntry[]) => writeHelpCache(SEARCH_INDEX_KEY, index);
+const searchIndexKey = (locale: HelpLocale = "en") => (locale === "en" ? "search-index" : `search-index:${locale}`);
+export const readCachedSearchIndex = (locale: HelpLocale = "en") =>
+    readHelpCache(searchIndexKey(locale), SearchIndexSchema);
+export const cacheSearchIndex = (index: HelpSearchEntry[], locale: HelpLocale = "en") =>
+    writeHelpCache(searchIndexKey(locale), index);
 
 /**
  * A search index made from the article list alone (titles, summaries,
@@ -174,7 +183,7 @@ const vocabularyOf = (index: HelpSearchEntry[]) => {
                 entry.text,
                 ...entry.headings.map((h) => h.text),
             ].join(" ");
-            for (const word of normalize(all).split(/[^a-z0-9']+/)) {
+            for (const word of normalize(all).split(/[^\p{L}\p{N}']+/u)) {
                 if (word.length > 2) vocab.set(word, (vocab.get(word) ?? 0) + 1);
             }
         }

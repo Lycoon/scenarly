@@ -1,0 +1,74 @@
+Pisz scenariusze z Scenarly® — nowoczesną, elegancką i wieloplatformową aplikacją dla początkujących i profesjonalnych scenarzystów.
+
+▸ PISZ w płynnym edytorze, który automatycznie stosuje branżowe standardy formatowania.
+▸ PLANUJ swoje historie na elastycznej tablicy z kartami, obrazami i notatkami głosowymi.
+▸ DOSTOSUJ przestrzeń roboczą dzięki motywom, językom i konfigurowalnym układom.
+▸ PRZYGOTUJ produkcję za pomocą blokowania scen, blokowania stron i śledzenia zmian.
+▸ ZNAJDŹ dowolną scenę natychmiast dzięki wbudowanej wyszukiwarce.
+▸ WSPÓŁPRACUJ w czasie rzeczywistym z innymi autorami i synchronizuj swoją pracę w chmurze.
+
+——— KORZYSTASZ Z FINAL DRAFT? ———
+
+▸ ŁATWE PRZEJŚCIE: Importuj pliki .fdx, .fadein lub .wdz i od razu kontynuuj pisanie.
+▸ STWORZONE NA DZISIAJ: Nowoczesny interfejs, współpraca w czasie rzeczywistym i spójne doświadczenie na wszystkich urządzeniach.
+▸ BEZ KONTA: Twórz nieograniczoną liczbę projektów i eksportuj scenariusze bez znaków wodnych.
+▸ DOSTĘPNY KOD ŹRÓDŁOWY: Otwarty rozwój i pełna przejrzystość.
+▸ BEZPŁATNE: Profesjonalne narzędzia bez kosztownych subskrypcji.
+
+——————— GŁÓWNE FUNKCJE ———————
+
+▸ WIELOPLATFORMOWOŚĆ
+Uzyskaj dostęp do swoich projektów na Windows, macOS, iOS, Androidzie i w przeglądarce.
+
+▸ PRACA OFFLINE
+Pracuj bez konta i bez połączenia z Internetem.
+
+▸ ZAPIS W CHMURZE
+Synchronizuj i zabezpieczaj swoje projekty na wszystkich urządzeniach.
+
+▸ WSPÓŁPRACA W CZASIE RZECZYWISTYM
+Pisz, recenzuj i edytuj dokumenty razem z innymi użytkownikami.
+
+▸ PROFESJONALNE FORMATOWANIE
+Konfigurowalne układy, standardowe podziały stron oraz podwójne dialogi.
+
+▸ BLOKADY I WERSJE
+Przygotuj scenariusze do produkcji dzięki śledzeniu zmian i blokowaniu scen lub stron.
+
+▸ ZARZĄDZANIE SCENAMI
+Łatwo poruszaj się po strukturze i zmieniaj kolejność scen metodą przeciągnij i upuść.
+
+▸ ZARZĄDZANIE POSTACIAMI
+Organizuj bohaterów za pomocą kolorów i dedykowanych profili.
+
+▸ TABLICE
+Twórz historię wizualnie za pomocą kart, konspektów i notatek głosowych.
+
+▸ FOLDERY
+Porządkuj dokumenty, wersje robocze i tablice inspiracji.
+
+▸ INTELIGENTNY EDYTOR
+Kontekstowe autouzupełnianie i wbudowana kontrola pisowni.
+
+▸ PERSONALIZACJA
+Dostosuj przestrzeń pracy za pomocą motywów i konfigurowalnych skrótów klawiszowych.
+
+▸ STATYSTYKI
+Analizuj dialogi i występowanie postaci za pomocą szczegółowych wykresów.
+
+▸ PÓŁKA
+Przechowuj alternatywne sceny, dialogi i dodatkowe wersje bez zaśmiecania głównego scenariusza.
+
+▸ ZNAJDŹ I ZASTĄP
+Szybko wyszukuj i edytuj dowolne elementy scenariusza.
+
+▸ KOMENTARZE W TEKŚCIE
+Dodawaj komentarze i uwagi bezpośrednio w treści dokumentu.
+
+▸ ŚLEDZENIE CZASU
+Monitoruj swoją produktywność dzięki sesjom pisania z licznikiem czasu.
+
+▸ I WIELE WIĘCEJ...
+
+Warunki użytkowania (EULA): https://scenarly.com/terms
+Polityka prywatności: https://scenarly.com/privacy
