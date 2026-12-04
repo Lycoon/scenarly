@@ -157,22 +157,25 @@ def deliver_apple_metadata(platform:, version:)
   end
 end
 
-desc "Validate character limits for all non-empty Apple and Google Play metadata and changelog files"
-lane :validate_metadata do
+def validate_store_metadata!(stores)
   errors = []
 
-  apple_changelog = read_non_empty_file(APPLE_CHANGELOG_PATH)
-  if apple_changelog && apple_changelog.length > APPLE_CHANGELOG_LIMIT
-    errors << "fastlane/changelog.apple.txt: #{apple_changelog.length} chars (max #{APPLE_CHANGELOG_LIMIT})"
+  if stores.include?(:apple)
+    apple_changelog = read_non_empty_file(APPLE_CHANGELOG_PATH)
+    if apple_changelog && apple_changelog.length > APPLE_CHANGELOG_LIMIT
+      errors << "fastlane/changelog.apple.txt: #{apple_changelog.length} chars (max #{APPLE_CHANGELOG_LIMIT})"
+    end
   end
 
-  android_changelog = read_non_empty_file(ANDROID_CHANGELOG_PATH)
-  if android_changelog && android_changelog.length > GOOGLE_PLAY_CHANGELOG_LIMIT
-    errors << "fastlane/changelog.android.txt: #{android_changelog.length} chars (max #{GOOGLE_PLAY_CHANGELOG_LIMIT})"
+  if stores.include?(:android)
+    android_changelog = read_non_empty_file(ANDROID_CHANGELOG_PATH)
+    if android_changelog && android_changelog.length > GOOGLE_PLAY_CHANGELOG_LIMIT
+      errors << "fastlane/changelog.android.txt: #{android_changelog.length} chars (max #{GOOGLE_PLAY_CHANGELOG_LIMIT})"
+    end
   end
 
   { apple: APPLE_METADATA_DIR, android: ANDROID_METADATA_DIR }.each do |store, root_dir|
-    next unless Dir.exist?(root_dir)
+    next unless stores.include?(store) && Dir.exist?(root_dir)
 
     limits = METADATA_LIMITS[store]
     Dir.children(root_dir).sort.each do |locale|
@@ -209,7 +212,23 @@ lane :validate_metadata do
     UI.user_error!("Store metadata exceeds character limits:\n  - #{errors.join("\n  - ")}")
   end
 
-  UI.success("All non-empty store metadata files are within platform character limits.")
+  UI.success("All non-empty store metadata files (#{stores.join(', ')}) are within platform character limits.")
+end
+
+desc "Validate character limits for non-empty Apple and/or Google Play metadata and changelog files (optional store:apple|android)"
+lane :validate_metadata do |options|
+  raw_store = options[:store]&.to_s&.strip
+  stores = if raw_store.nil? || raw_store.empty?
+    [:apple, :android]
+  else
+    store = raw_store.to_sym
+    unless [:apple, :android].include?(store)
+      UI.user_error!("Unknown store '#{raw_store}'. Expected 'apple' or 'android'.")
+    end
+    [store]
+  end
+
+  validate_store_metadata!(stores)
 end
 
 platform :ios do
