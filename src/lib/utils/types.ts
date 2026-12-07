@@ -55,7 +55,7 @@ export interface UserSettings {
     highlightOnHover: boolean;
 }
 
-export type UserLanguage = "en" | "es" | "fr" | "de" | "it" | "nl" | "pt" | "pl" | "tr" | "zh" | "ko" | "ja";
+export type UserLanguage = "en" | "es" | "fr" | "de" | "it" | "nl" | "pt" | "pl" | "tr" | "zh" | "zh-TW" | "ko" | "ja" | "hi";
 export type UserTheme = "light" | "dark" | "latte" | "wonka" | "mint" | "blossom" | "midnight";
 
 /* Dictionaries */

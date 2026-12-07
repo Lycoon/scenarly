@@ -1,23 +1,13 @@
-.styleOptions {
-    display: grid;
-    /* minmax(0, 1fr) lets the tracks shrink below the cards' content width so
-     * the grid never forces horizontal overflow on a narrow screen. */
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-    margin-top: 10px;
-}
-
-/* Phone: the two style cards carry a label + example each, too wide to sit
- * side by side — stack them. */
-@media (max-width: 767px) {
-    .styleOptions {
-        grid-template-columns: 1fr;
-    }
+.styleBtnContent {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 4px 10px;
 }
 
 .styleName {
     font-size: 0.85rem;
-    color: var(--secondary-text);
     text-transform: uppercase;
     letter-spacing: 0.06em;
     font-weight: 600;
@@ -27,10 +17,8 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    margin-left: auto;
     font-size: 0.9rem;
     font-weight: 600;
-    color: var(--primary-text);
 }
 
 .styleExample span {

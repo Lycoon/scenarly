@@ -228,11 +228,11 @@ const SavesPanel = ({ projectId, isOpen, onClose, hasCloudPlan, triggerRef }: Sa
             {/* Create manual save */}
             <div className={styles.create_section}>
                 {showNameInput ? (
-                    <div className={styles.name_input_row}>
+                    <div className={styles.create_input_wrap}>
                         <input
                             ref={nameInputRef}
                             type="text"
-                            className={styles.name_input}
+                            className={styles.create_input}
                             placeholder={t("namePlaceholder")}
                             value={saveName}
                             onChange={(e) => setSaveName(e.target.value)}
@@ -406,13 +406,15 @@ const SavesPanel = ({ projectId, isOpen, onClose, hasCloudPlan, triggerRef }: Sa
                                                         {formatDate(save.date)}
                                                     </span>
                                                 </div>
-                                                <button
-                                                    className={styles.action_btn}
-                                                    onClick={() => setConfirmRestoreKey(save.key)}
-                                                    title={t("restore")}
-                                                >
-                                                    <RotateCcw size={14} />
-                                                </button>
+                                                <div className={styles.item_actions}>
+                                                    <button
+                                                        className={styles.action_btn}
+                                                        onClick={() => setConfirmRestoreKey(save.key)}
+                                                        title={t("restore")}
+                                                    >
+                                                        <RotateCcw size={14} />
+                                                    </button>
+                                                </div>
                                             </>
                                         )}
                                     </div>

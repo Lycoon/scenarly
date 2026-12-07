@@ -3,6 +3,7 @@ import { BaseExportOptions, ProjectAdapter } from "../screenplay-adapter";
 import { ProjectData, ProjectState } from "@src/lib/project/project-state";
 import { ExportFormat, PageFormat } from "@src/lib/utils/enums";
 import { getFontForCodePoint, ScriptFont } from "./pdf-utils";
+import { hasCjkCharacters, loadCjkFontBuffers } from "@src/lib/fonts/cjk-fonts";
 import type { TextRun } from "./pdf.worker";
 import { BASE_URL } from "@src/lib/utils/constants";
 import { PAGE_SIZES, type PageChromeResolver } from "@src/lib/screenplay/extensions/pagination-extension";
@@ -210,6 +211,13 @@ export class PDFAdapter extends ProjectAdapter<PDFExportOptions> {
         }
         this.applyRevisionStyling(screenplayLines, options.revisionExport ?? "colored");
 
+        const needsCjk =
+            titlePageLines.some((l) => l.runs.some((r) => r.fontFamily === "SarasaMonoSC")) ||
+            screenplayLines.some((l) => l.runs.some((r) => r.fontFamily === "SarasaMonoSC")) ||
+            hasCjkCharacters(options.contdLabel ?? "") ||
+            hasCjkCharacters(options.moreLabel ?? "");
+        const cjkFonts = needsCjk ? ((await loadCjkFontBuffers()) ?? undefined) : undefined;
+
         return new Promise((resolve, reject) => {
             const worker = new Worker(new URL("./pdf.worker.ts", import.meta.url));
 
@@ -249,9 +257,11 @@ export class PDFAdapter extends ProjectAdapter<PDFExportOptions> {
                 contdLabel: options.contdLabel ?? "(CONT'D)",
                 moreLabel: options.moreLabel ?? "(MORE)",
                 showContdPageBreak: options.showContdPageBreak !== false,
+                cjkFonts,
             };
 
-            worker.postMessage({ type: "START", payload });
+            const transfer = cjkFonts ? Object.values(cjkFonts) : [];
+            worker.postMessage({ type: "START", payload }, transfer);
         });
     }
 

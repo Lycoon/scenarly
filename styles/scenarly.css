@@ -34,6 +34,15 @@
     initial-value: 0px;
 }
 
+@keyframes dialogue-tuner-veil-in {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 0.78;
+    }
+}
+
 .ProseMirror {
     --font-size: 12pt;
 
@@ -636,20 +645,52 @@
 
     /* Dialogue tuner: while a speech is selected in the tuner panel, the
        dialogue-tuner extension toggles .dialogue-tuner-active on the editor DOM
-       and marks that speech's lines .dialogue-tuner-current. Unlike the read-aloud
-       mask above this dims per line, not spatially: the point is to isolate one
-       speech from everything around it, so the whole page fades except those
-       lines. Dual-dialogue lines sit inside a column, hence the second selector. */
-    &.dialogue-tuner-active > p,
-    &.dialogue-tuner-active .dual_dialogue_column > p {
-        /* On every line, not just the dimmed ones: a transition only lives on
-           the state being left, so declared on the faded rule alone the step
-           to the next speech would fade the old one out but snap the new one in. */
-        transition: opacity 0.25s ease;
+       and marks that speech's lines .dialogue-tuner-current.
+
+       Dimming via a single ::after veil over .ProseMirror rather than setting
+       opacity + transition on every > p:not(.dialogue-tuner-current): on a long
+       script, per-paragraph opacity and transitions promote thousands of nodes
+       into compositing layers and freeze Safari. Raising only
+       .dialogue-tuner-current above the veil keeps the active speech crisp
+       with O(1) layer cost. */
+    &.dialogue-tuner-active {
+        position: relative;
     }
 
-    &.dialogue-tuner-active > p:not(.dialogue-tuner-current),
-    &.dialogue-tuner-active .dual_dialogue_column > p:not(.dialogue-tuner-current) {
+    &.dialogue-tuner-active::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-color: var(--editor-script-bg);
+        opacity: 0.78;
+        pointer-events: none;
+        z-index: 5;
+        animation: dialogue-tuner-veil-in 0.25s ease;
+    }
+
+    &.dialogue-tuner-active .dialogue-tuner-current {
+        position: relative;
+        z-index: 6;
+    }
+
+    /* Keep page breaks/headers/footers crisp above the veil (below revision
+       overlay at z-index 11), while dimming non-current spellcheck underlines
+       and revision markers along with the surrounding text. */
+    &.dialogue-tuner-active > .pagination-first-page,
+    &.dialogue-tuner-active > .pagination-page-break,
+    &.dialogue-tuner-active > .pagination-last-page {
+        z-index: 7;
+    }
+
+    &.dialogue-tuner-active .spellcheck-error {
+        z-index: 1;
+    }
+
+    &.dialogue-tuner-active .dialogue-tuner-current .spellcheck-error {
+        z-index: 11;
+    }
+
+    &.dialogue-tuner-active .revision-overlay {
         opacity: 0.22;
     }
 

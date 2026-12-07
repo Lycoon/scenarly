@@ -2,7 +2,7 @@
 
 import type { Node as PMNode } from "@tiptap/pm/model";
 import { ScreenplayElement } from "@src/lib/utils/enums";
-import { synthesize } from "./kokoro";
+import { synthesize } from "@src/lib/tts/kokoro";
 import { defaultVoiceForCharacter, VOICE_CATALOG } from "./voice-catalog";
 
 /** All synthesizable voice ids — the pool per-character defaults are drawn from. */

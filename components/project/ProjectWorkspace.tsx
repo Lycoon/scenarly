@@ -18,6 +18,8 @@ import SplitPanelContainer from "./SplitPanelContainer";
 import EditorFooter from "./EditorFooter";
 import TimelinePanel from "@components/editor/timeline/TimelinePanel";
 import EditorBottomBar from "@components/editor/EditorBottomBar";
+import CjkFontNotice from "./CjkFontNotice";
+import { CJK_FONT_CHANGED_EVENT } from "@src/lib/fonts/cjk-fonts";
 import styles from "./ProjectWorkspace.module.css";
 import { ChevronLeft, ChevronRight, MonitorSmartphone, Pencil } from "lucide-react";
 
@@ -46,7 +48,7 @@ const ProjectWorkspace = () => {
         isEndlessScroll,
         setZoomLevel,
     } = useViewContext();
-    const { isReadOnly, isSessionReplaced } = useContext(ProjectContext);
+    const { editor, titlePageEditor, isReadOnly, isSessionReplaced } = useContext(ProjectContext);
     const t = useTranslations("navbar");
     const { updateIsZenMode } = useContext(UserContext);
     const isPhone = useIsPhone();
@@ -175,6 +177,26 @@ const ProjectWorkspace = () => {
         };
     }, [isPhone]);
 
+    // Re-run pagination geometry measurement whenever the CJK screenplay font pack is installed or removed.
+    useEffect(() => {
+        const refreshPagination = () => {
+            for (const ed of [editor, titlePageEditor]) {
+                if (!ed || ed.isDestroyed || !ed.isInitialized) continue;
+                const tr = ed.state.tr;
+                tr.setMeta("pageFormatUpdate", true);
+                tr.setMeta("addToHistory", false);
+                ed.view.dispatch(tr);
+            }
+        };
+        window.addEventListener(CJK_FONT_CHANGED_EVENT, refreshPagination);
+        return () => window.removeEventListener(CJK_FONT_CHANGED_EVENT, refreshPagination);
+    }, [editor, titlePageEditor]);
+
+    const promptEditors = useMemo(
+        () => [editor, titlePageEditor, activeEditor],
+        [editor, titlePageEditor, activeEditor],
+    );
+
     // Enter edit mode and drop the caret into the reader's current editor so the
     // keyboard comes up straight away. Focus must happen SYNCHRONOUSLY inside this
     // tap gesture — iOS only raises the keyboard when focus() runs in the same
@@ -216,6 +238,7 @@ const ProjectWorkspace = () => {
     return (
         <div className={styles.workspace}>
             {/* Overlays */}
+            <CjkFontNotice editors={promptEditors} />
             <ContextMenu />
             {suggestions.length > 0 && <SuggestionMenu suggestions={suggestions} suggestionData={suggestionData} onSelect={() => updateSuggestions([])} />}
             <Popup />

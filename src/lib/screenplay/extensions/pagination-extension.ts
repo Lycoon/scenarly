@@ -2666,6 +2666,26 @@ export const ScenarlyPagination = Extension.create<PaginationOptions>({
 });
 
 /**
+ * Binary-search the last page break at or before `pos`.
+ * `breaks` is sorted in ascending `pos` order.
+ */
+function findBreakAtOrBefore(breaks: PageBreakInfo[], pos: number): PageBreakInfo | undefined {
+    let lo = 0;
+    let hi = breaks.length - 1;
+    let result: PageBreakInfo | undefined;
+    while (lo <= hi) {
+        const mid = (lo + hi) >>> 1;
+        if (breaks[mid].pos <= pos) {
+            result = breaks[mid];
+            lo = mid + 1;
+        } else {
+            hi = mid - 1;
+        }
+    }
+    return result;
+}
+
+/**
  * Returns the 1-based page number for a given document position,
  * using the pagination plugin state stored in the editor.
  * Returns 1 if pagination state is unavailable.
@@ -2673,12 +2693,7 @@ export const ScenarlyPagination = Extension.create<PaginationOptions>({
 export function getPageForPos(editor: Editor, pos: number): number {
     const state = paginationKey.getState(editor.state) as PaginationState | undefined;
     if (!state || state.breaks.length === 0) return 1;
-    let page = 1;
-    for (const b of state.breaks) {
-        if (b.pos > pos) break;
-        page = b.pagenum;
-    }
-    return page;
+    return findBreakAtOrBefore(state.breaks, pos)?.pagenum ?? 1;
 }
 
 /**
@@ -2690,12 +2705,8 @@ export function getPageLabelForPos(editor: Editor, pos: number): string {
     const state = paginationKey.getState(editor.state) as PaginationState | undefined;
     if (!state) return "1";
     if (state.breaks.length === 0) return state.firstPageLabel;
-    let label = state.firstPageLabel;
-    for (const b of state.breaks) {
-        if (b.pos > pos) break;
-        label = b.label ?? String(b.pagenum);
-    }
-    return label;
+    const found = findBreakAtOrBefore(state.breaks, pos);
+    return found ? (found.label ?? String(found.pagenum)) : state.firstPageLabel;
 }
 
 /** A page's header and footer, as its widgets render them. */

@@ -47,6 +47,23 @@
 	</array>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>es</string>
+		<string>fr</string>
+		<string>de</string>
+		<string>it</string>
+		<string>nl</string>
+		<string>pt-BR</string>
+		<string>pl</string>
+		<string>tr</string>
+		<string>zh-Hans</string>
+		<string>zh-Hant</string>
+		<string>hi</string>
+		<string>ko</string>
+		<string>ja</string>
+	</array>
 	<key>NSCameraUsageDescription</key>
 	<string>Scenarly uses the camera so you can photograph reference images and add them to your project boards.</string>
 	<key>NSMicrophoneUsageDescription</key>

@@ -1,6 +1,8 @@
 import { ProjectRole } from "../../../../../../generated/client/client";
 import { apiHandler, AuthApiContext } from "@src/lib/utils/api-handler";
 import {
+    AppError,
+    BodyFieldError,
     ForbiddenError,
     getCollabHttpUrl,
     readBody,
@@ -21,11 +23,30 @@ const QuerySchema = z.object({
     projectId: z.string(),
 });
 
+const ImportParamsSchema = z.object({
+    name: z.string().trim().min(1).max(256),
+    date: z
+        .string()
+        .refine((v) => Number.isFinite(Date.parse(v)), "Invalid snapshot date")
+        .transform((v) => new Date(v).toISOString()),
+});
+
+async function requireSaveRole(projectId: string, userId: string, minRole: ProjectRole, deniedMessage: string) {
+    const member = await ProjectService.getMembership(projectId, userId);
+    if (!member) {
+        throw new ForbiddenError();
+    }
+    if (!Roles.hasRoleOrGreater(member.role, minRole)) {
+        throw new ForbiddenError(deniedMessage);
+    }
+    await requireProjectCloudPlan(projectId);
+}
+
 async function forwardToWorker(
     projectId: string,
     method: string,
     path: string,
-    body?: unknown,
+    payload?: { json?: unknown; binary?: ArrayBuffer },
 ): Promise<Response> {
     const secret = new TextEncoder().encode(process.env.JWT_SECRET!);
     const token = await new SignJWT({ type: "admin-action", projectId })
@@ -34,16 +55,17 @@ async function forwardToWorker(
         .sign(secret);
 
     const url = getCollabHttpUrl(`/${projectId}${path}`);
-    const res = await fetch(url, {
+    const contentType = payload?.binary ? "application/octet-stream" : "application/json";
+    const body = payload?.binary ?? (payload?.json !== undefined ? JSON.stringify(payload.json) : undefined);
+
+    return fetch(url, {
         method,
         headers: {
-            "Content-Type": "application/json",
+            "Content-Type": contentType,
             Authorization: `Bearer ${token}`,
         },
-        ...(body ? { body: JSON.stringify(body) } : {}),
+        ...(body !== undefined ? { body } : {}),
     });
-
-    return res;
 }
 
 /**
@@ -54,23 +76,47 @@ async function forwardToWorker(
  */
 async function createManualSave(req: NextRequest, { routeParams, user }: AuthApiContext) {
     const { projectId } = validate(QuerySchema, routeParams);
-    const member = await ProjectService.getMembership(projectId, user.id);
-    if (!member) {
-        throw new ForbiddenError();
-    }
-
-    if (!Roles.hasRoleOrGreater(member.role, ProjectRole.EDITOR)) {
-        throw new ForbiddenError("Insufficient permissions to create saves");
-    }
-
-    await requireProjectCloudPlan(projectId);
+    await requireSaveRole(projectId, user.id, ProjectRole.EDITOR, "Insufficient permissions to create saves");
 
     const body = await readBody(req);
-    const res = await forwardToWorker(projectId, "POST", "/saves/manual", body);
+    const res = await forwardToWorker(projectId, "POST", "/saves/manual", { json: body });
 
     if (!res.ok) {
         const text = await res.text();
         throw new ForbiddenError(text);
+    }
+
+    const data = await res.json();
+    return SuccessCreated(data);
+}
+
+/**
+ * PUT `/projects/[projectId]/saves/manual?name=...&date=...`
+ *
+ * Imports an existing local manual snapshot (raw Yjs update bytes) into R2 while
+ * preserving its original timestamp. Idempotent per (date, name) key.
+ * Requires EDITOR+ role.
+ */
+async function importManualSave(req: NextRequest, { routeParams, user }: AuthApiContext) {
+    const { projectId } = validate(QuerySchema, routeParams);
+    await requireSaveRole(projectId, user.id, ProjectRole.EDITOR, "Insufficient permissions to import saves");
+
+    const { name, date } = validate(ImportParamsSchema, {
+        name: req.nextUrl.searchParams.get("name"),
+        date: req.nextUrl.searchParams.get("date"),
+    });
+
+    const binary = await req.arrayBuffer();
+    if (binary.byteLength === 0) {
+        throw new BodyFieldError("Snapshot payload cannot be empty");
+    }
+
+    const params = new URLSearchParams({ name, date });
+    const res = await forwardToWorker(projectId, "PUT", `/saves/manual?${params.toString()}`, { binary });
+
+    if (!res.ok) {
+        const text = await res.text();
+        throw new AppError(res.status, text || "Snapshot import failed");
     }
 
     const data = await res.json();
@@ -84,19 +130,10 @@ async function createManualSave(req: NextRequest, { routeParams, user }: AuthApi
  */
 async function renameManualSave(req: NextRequest, { routeParams, user }: AuthApiContext) {
     const { projectId } = validate(QuerySchema, routeParams);
-    const member = await ProjectService.getMembership(projectId, user.id);
-    if (!member) {
-        throw new ForbiddenError();
-    }
-
-    if (!Roles.hasRoleOrGreater(member.role, ProjectRole.ADMIN)) {
-        throw new ForbiddenError("Insufficient permissions to rename saves");
-    }
-
-    await requireProjectCloudPlan(projectId);
+    await requireSaveRole(projectId, user.id, ProjectRole.ADMIN, "Insufficient permissions to rename saves");
 
     const body = await readBody(req);
-    const res = await forwardToWorker(projectId, "PATCH", "/saves/manual", body);
+    const res = await forwardToWorker(projectId, "PATCH", "/saves/manual", { json: body });
 
     if (!res.ok) {
         const text = await res.text();
@@ -107,4 +144,5 @@ async function renameManualSave(req: NextRequest, { routeParams, user }: AuthApi
 }
 
 export const POST = apiHandler(createManualSave);
+export const PUT = apiHandler(importManualSave);
 export const PATCH = apiHandler(renameManualSave);

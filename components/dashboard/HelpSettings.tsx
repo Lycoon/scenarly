@@ -122,7 +122,6 @@ const HelpLanguagePicker = ({
             options={HELP_LANGUAGE_OPTIONS}
             className={styles.langBtn}
             menuClassName={styles.langMenu}
-            fitContent
         />
     </div>
 );
