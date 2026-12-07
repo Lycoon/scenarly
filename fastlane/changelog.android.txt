@@ -3,3 +3,4 @@ New
 - Multilingual Help & Knowledge Base: Help articles now available in French and Spanish alongside English, with an in-app language picker and auto-matching.
 - Smarter Help Search: Better typo tolerance for accented and non-English characters.
 - Translation Refinements: Improved consistency across existing translations.
+
