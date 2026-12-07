@@ -1,6 +1,12 @@
 New
-- 4 New App Languages: Italian, Dutch, Portuguese, and Turkish (12 total), including voice dictation support.
-- Multilingual Help & Knowledge Base: Help articles now available in French and Spanish alongside English, with an in-app language picker and auto-matching.
-- Smarter Help Search: Better typo tolerance for accented and non-English characters.
-- Translation Refinements: Improved consistency across existing translations.
+- 2 New Languages: Scenarly now supports Hindi and Traditional Chinese (14 languages total), with voice dictation support.
+- 14-Language Help Center: All help articles are now available across all 14 supported languages.
+- Smaller App & On-Demand CJK Fonts: Lighter app download; CJK screenplay fonts download on demand when needed.
+- Safer Cloud Migration: Uploading a local project now migrates manual snapshots and protects local data on partial failure.
+- 2 New Languages: Hindi & Traditional Chinese (14 total) with dictation.
+- 14-Language Help Center: Help articles now translated in all 14 languages.
+- Smaller App & On-Demand CJK Fonts: Lighter download; CJK fonts download on demand.
+- Safer Cloud Migration: Migrates manual snapshots and protects local data on errors.
 
+Fixes
+- Dialogue Tuner: Fixed Safari freezes and improved performance on long scripts.

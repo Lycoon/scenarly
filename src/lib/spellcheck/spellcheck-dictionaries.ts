@@ -16,6 +16,7 @@ export const DICTIONARY_CATALOG: DictionaryInfo[] = [
     { code: "pt-PT", name: "Português (PT)" },
     { code: "pl", name: "Polski" },
     { code: "nl", name: "Nederlands" },
+    { code: "tr", name: "Türkçe" },
     { code: "ru", name: "Русский" },
     { code: "uk", name: "Українська" },
     { code: "ko", name: "한국어" },

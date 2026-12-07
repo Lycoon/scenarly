@@ -171,37 +171,38 @@
     }
 }
 
-/* ── Custom dictionary accordion card ── */
+/* ── Unified spellcheck language + project dictionary block ── */
 
-.dictCard {
-    background: var(--secondary);
+.spellcheckGroup {
     border: 1px solid var(--separator);
     border-radius: 8px;
-    overflow: hidden;
-    transition: border-color 0.2s;
+    background: var(--secondary);
 }
 
-.dictCard:hover {
-    border-color: var(--secondary-text);
+.spellcheckDropdown {
+    border: none;
+    border-radius: 7px 7px 0 0;
+    background: transparent;
+}
+
+.dictSection {
+    border-top: 1px solid var(--separator);
+    border-radius: 0 0 7px 7px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: color-mix(in srgb, var(--primary) 45%, var(--secondary));
 }
 
 .dictCardHeader {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    padding: 12px 16px;
-    cursor: pointer;
-    user-select: none;
-}
-
-.dictCardHeaderLeft {
-    display: flex;
-    align-items: center;
-    gap: 10px;
+    gap: 8px;
 }
 
 .dictCardTitle {
-    font-size: 0.95rem;
+    font-size: 0.875rem;
     font-weight: 500;
     color: var(--primary-text);
 }
@@ -212,25 +213,7 @@
     color: var(--secondary-text);
     background: var(--tertiary);
     border-radius: 20px;
-    padding: 2px 8px;
-}
-
-.dictCardChevron {
-    color: var(--secondary-text);
-    transition: transform 0.2s ease;
-    flex-shrink: 0;
-}
-
-.dictCardChevron.open {
-    transform: rotate(180deg);
-}
-
-.dictCardBody {
-    border-top: 1px solid var(--separator);
-    padding: 12px 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
+    padding: 1px 7px;
 }
 
 /* Input row */
@@ -290,35 +273,30 @@
 /* Word list */
 .wordList {
     display: flex;
-    flex-direction: column;
-    gap: 2px;
-    height: 150px;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 6px;
+    max-height: 140px;
     overflow-y: auto;
 }
 
-.emptyState {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 100%;
-    font-size: 0.8rem;
-    color: var(--secondary-text);
-    text-align: center;
-}
-
 .wordItem {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    justify-content: space-between;
-    padding: 5px 8px;
-    border-radius: 5px;
-    font-size: 0.875rem;
+    gap: 6px;
+    max-width: 100%;
+    padding: 4px 8px 4px 10px;
+    border-radius: 20px;
+    border: 1px solid var(--separator);
+    background: var(--secondary);
+    font-size: 0.825rem;
     color: var(--primary-text);
-    flex-shrink: 0;
 }
 
-.wordItem:hover {
-    background: var(--tertiary);
+.wordText {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .removeWordBtn {
@@ -330,11 +308,32 @@
     display: flex;
     align-items: center;
     flex-shrink: 0;
-    opacity: 0.5;
+    opacity: 0.6;
     transition: color 0.15s, opacity 0.15s;
 }
 
 .removeWordBtn:hover {
     color: var(--error);
     opacity: 1;
+}
+
+/* ── Screenplay fonts list ── */
+.fontInfo {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    min-width: 0;
+}
+
+.fontInfo .voiceName {
+    flex-shrink: 0;
+}
+
+.fontScripts {
+    font-size: 0.75rem;
+    color: var(--secondary-text);
+    opacity: 0.85;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }

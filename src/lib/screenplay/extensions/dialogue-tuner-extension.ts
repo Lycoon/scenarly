@@ -73,14 +73,20 @@ export const createDialogueTunerExtension = () =>
 /** Park the tuner on the block spanning [from, to] (node boundaries) and fade the rest. */
 export const setDialogueTunerHighlight = (editor: Editor, from: number, to: number) => {
     if (!editor || editor.isDestroyed || !editor.view) return;
-    editor.view.dom.classList.add(ACTIVE_CLASS);
+    const dom = editor.view.dom;
+    const current = dialogueTunerKey.getState(editor.state);
+    if (dom.classList.contains(ACTIVE_CLASS) && current?.from === from && current?.to === to) return;
+    dom.classList.add(ACTIVE_CLASS);
     editor.view.dispatch(editor.state.tr.setMeta(SET_META, { from, to }));
 };
 
 /** Drop the highlight and restore the full script. */
 export const clearDialogueTunerHighlight = (editor: Editor) => {
     if (!editor || editor.isDestroyed || !editor.view) return;
-    editor.view.dom.classList.remove(ACTIVE_CLASS);
+    const dom = editor.view.dom;
+    const current = dialogueTunerKey.getState(editor.state);
+    if (!dom.classList.contains(ACTIVE_CLASS) && !current) return;
+    dom.classList.remove(ACTIVE_CLASS);
     editor.view.dispatch(editor.state.tr.setMeta(SET_META, null));
 };
 

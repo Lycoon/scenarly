@@ -1,6 +1,28 @@
 import type { NextConfig } from "next";
+import path from "node:path";
+import { READ_ALOUD_ENABLED } from "./src/lib/tts/feature-flag";
 
 const isTauriBuild = process.env.TAURI_BUILD === "true";
+
+// When Read Aloud is disabled, swap Kokoro/ONNX modules for tiny stubs so the
+// bundlers never emit `tts.worker.ts` or the 21 MB onnxruntime-web WASM.
+const disabledTtsTurbopackAliases: Record<string, string> = !READ_ALOUD_ENABLED
+    ? {
+          "@src/lib/tts/kokoro": "./src/lib/tts/disabled-kokoro.ts",
+          "kokoro-js": "./src/lib/tts/empty-module.js",
+          "@huggingface/transformers": "./src/lib/tts/empty-module.js",
+          "onnxruntime-web": "./src/lib/tts/empty-module.js",
+      }
+    : {};
+
+const disabledTtsWebpackAliases: Record<string, string | false> = !READ_ALOUD_ENABLED
+    ? {
+          "@src/lib/tts/kokoro": path.resolve(process.cwd(), "src/lib/tts/disabled-kokoro.ts"),
+          "kokoro-js": false,
+          "@huggingface/transformers": false,
+          "onnxruntime-web": false,
+      }
+    : {};
 
 const config: NextConfig = {
     reactStrictMode: true,
@@ -24,6 +46,7 @@ const config: NextConfig = {
             crypto: { browser: "./src/lib/tts/empty-module.js" },
             "onnxruntime-node": { browser: "./src/lib/tts/empty-module.js" },
             sharp: { browser: "./src/lib/tts/empty-module.js" },
+            ...disabledTtsTurbopackAliases,
         },
     },
     // Same shims for the production (webpack) build used by `next build` / Tauri.
@@ -39,6 +62,7 @@ const config: NextConfig = {
             ...(config.resolve.alias ?? {}),
             "onnxruntime-node": false,
             sharp: false,
+            ...disabledTtsWebpackAliases,
         };
         return config;
     },
@@ -67,6 +91,13 @@ const config: NextConfig = {
     },
     async headers() {
         return [
+            {
+                source: "/fonts/:path*",
+                headers: [
+                    { key: "Access-Control-Allow-Origin", value: "*" },
+                    { key: "Access-Control-Allow-Methods", value: "GET, HEAD, OPTIONS" },
+                ],
+            },
             {
                 source: "/api/:path*",
                 headers: [

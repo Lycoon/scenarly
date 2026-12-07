@@ -11,8 +11,8 @@ On every push to `release`, `.github/workflows/deploy-release.yaml` uses the com
 
 Write your English release notes in separate files before pushing to `release`:
 
-- `fastlane/changelog.apple.txt` (max **4,000 characters**) — populates `release_notes.txt` across all 12 Apple locales.
-- `fastlane/changelog.android.txt` (max **500 characters**) — populates `changelogs/default.txt` across all 12 Google Play locales.
+- `fastlane/changelog.apple.txt` (max **4,000 characters**) — populates `release_notes.txt` across all 14 Apple locales.
+- `fastlane/changelog.android.txt` (max **500 characters**) — populates `changelogs/default.txt` across all 14 Google Play locales.
 - Leave either file empty to skip uploading changelogs for that store.
 - Per-locale files (`apple/<locale>/release_notes.txt` or `android/<locale>/changelogs/default.txt`), if present and non-empty, take precedence.
 
@@ -32,6 +32,8 @@ Write your English release notes in separate files before pushing to `release`:
 | Japanese | `ja` | `ja-JP` |
 | Korean | `ko` | `ko-KR` |
 | Chinese (Simplified) | `zh-Hans` | `zh-CN` |
+| Chinese (Traditional) | `zh-Hant` | `zh-TW` |
+| Hindi | `hi` | `hi-IN` |
 
 ## Supported Files & Character Limits
 

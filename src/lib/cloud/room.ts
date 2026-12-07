@@ -439,7 +439,7 @@ export class ProjectRoom extends DurableObject {
         const toDelete = selectExpiredAutoSaves(
             listed.objects.map((obj) => ({
                 key: obj.key,
-                createdAt: obj.uploaded.getTime(),
+                createdAt: this.parseSnapshotDateFromKey(obj.key, obj.uploaded).getTime(),
                 size: obj.size,
             })),
             Date.now(),
@@ -566,6 +566,16 @@ export class ProjectRoom extends DurableObject {
                 return new Response("Missing name", { status: 400 });
             }
             return this.handleCreateManualSave(name);
+        }
+
+        // PUT /saves/manual — import an existing manual snapshot (e.g. local → cloud promotion)
+        if (request.method === "PUT" && url.pathname === "/saves/manual") {
+            const name = url.searchParams.get("name")?.trim();
+            const date = url.searchParams.get("date");
+            if (!name || !date) {
+                return new Response("Missing name or date", { status: 400 });
+            }
+            return this.handleImportManualSave(name, date, request);
         }
 
         // POST /saves/restore — restore a save
@@ -844,10 +854,10 @@ export class ProjectRoom extends DurableObject {
      * memory, so this is cheap (no decode). On a parse failure we store a marker
      * so GC stays conservative.
      */
-    private indexSnapshotAssets(snapshotKey: string): void {
+    private indexSnapshotAssets(snapshotKey: string, doc: ProjectState = this.doc): void {
         let hashes: Set<string>;
         try {
-            hashes = collectReferencedHashes(this.doc);
+            hashes = collectReferencedHashes(doc);
         } catch {
             this.ctx.storage.sql.exec(
                 "INSERT INTO snapshot_assets (snapshot_key, hash) VALUES (?, ?)",
@@ -963,7 +973,7 @@ export class ProjectRoom extends DurableObject {
             saves.push({
                 key: obj.key,
                 type: "auto",
-                date: obj.uploaded.toISOString(),
+                date: this.parseSnapshotDateFromKey(obj.key, obj.uploaded).toISOString(),
                 size: obj.size,
             });
         }
@@ -982,7 +992,7 @@ export class ProjectRoom extends DurableObject {
                 key: obj.key,
                 type: "manual",
                 name: name,
-                date: obj.uploaded.toISOString(),
+                date: this.parseSnapshotDateFromKey(obj.key, obj.uploaded).toISOString(),
                 size: obj.size,
             });
         }
@@ -991,6 +1001,57 @@ export class ProjectRoom extends DurableObject {
         saves.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
         return Response.json(saves, { status: 200 });
+    }
+
+    /**
+     * Extract the original snapshot timestamp encoded in its R2 key (`.../{type}/{ISO}[___name]`),
+     * falling back to `obj.uploaded` if the key does not carry a valid ISO timestamp.
+     */
+    private parseSnapshotDateFromKey(key: string, fallback: Date): Date {
+        const afterPrefix = key.split("/").pop() ?? "";
+        const rawDate = afterPrefix.split("___")[0];
+        const parsed = Date.parse(rawDate);
+        return Number.isFinite(parsed) ? new Date(parsed) : fallback;
+    }
+
+    private async handleImportManualSave(name: string, date: string, request: Request): Promise<Response> {
+        if (!this.projectId) {
+            return new Response("Project not initialized", { status: 400 });
+        }
+
+        const parsedDate = Date.parse(date);
+        if (!Number.isFinite(parsedDate)) {
+            return new Response("Invalid date", { status: 400 });
+        }
+        const timestamp = new Date(parsedDate).toISOString();
+
+        const bytes = new Uint8Array(await request.arrayBuffer());
+        if (bytes.byteLength === 0) {
+            return new Response("Empty snapshot payload", { status: 400 });
+        }
+
+        const tempDoc = new ProjectState();
+        try {
+            try {
+                Y.applyUpdate(tempDoc, bytes);
+            } catch {
+                return new Response("Invalid snapshot payload", { status: 400 });
+            }
+
+            const key = `${this.projectId}/manual/${timestamp}___${encodeURIComponent(name)}`;
+            await (this.env as Env).SNAPSHOTS.put(key, bytes, {
+                customMetadata: { type: "manual", name, date: timestamp },
+            });
+            this.unindexSnapshots([key]);
+            this.indexSnapshotAssets(key, tempDoc);
+
+            console.log(JSON.stringify({ event: "manual_save_imported", name, date: timestamp }));
+
+            const entry: SaveEntry = { key, type: "manual", name, date: timestamp, size: bytes.byteLength };
+            return Response.json(entry, { status: 201 });
+        } finally {
+            tempDoc.destroy();
+        }
     }
 
     private async handleCreateManualSave(name: string): Promise<Response> {

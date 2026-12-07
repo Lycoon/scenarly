@@ -173,8 +173,8 @@
     align-items: flex-start;
     gap: 6px;
     width: 100%;
-    /* Extra on the right so the text doesn't sit against the scrollbar. */
-    padding: 6px 30px 10px 10px;
+    /* Match .header/.section right inset (16px) so the page label aligns cleanly. */
+    padding: 8px 16px 10px 10px;
     border: none;
     border-radius: 0;
     background: transparent;
@@ -183,7 +183,7 @@
     cursor: pointer;
 }
 
-.item:not(:last-child) {
+.item:not(.item_last) {
     border-bottom: 1px solid var(--separator);
 }
 
@@ -211,13 +211,35 @@
     flex: 1;
 }
 
+.item_meta {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    min-width: 0;
+}
+
 /* SidebarItem's .preview: 12px secondary text. */
 .item_scene {
+    flex: 1;
+    min-width: 0;
     font-size: 12px;
     color: var(--secondary-text);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+}
+
+.item_scene_empty {
+    font-style: italic;
+}
+
+.item_page {
+    flex-shrink: 0;
+    margin-left: auto;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    color: var(--secondary-text);
+    white-space: nowrap;
 }
 
 /* SidebarItem's .title size, clamped to three lines: enough to recognise the

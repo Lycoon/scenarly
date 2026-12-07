@@ -205,6 +205,8 @@
 				pl,
 				tr,
 				"zh-Hans",
+				"zh-Hant",
+				hi,
 				ko,
 				ja,
 			);

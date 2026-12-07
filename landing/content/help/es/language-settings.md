@@ -9,7 +9,7 @@ Abre **Ajustes > Idioma**. Hay tres opciones independientes para que puedas, por
 
 | Ajuste | Qué cambia | Dónde se guarda |
 | --- | --- | --- |
-| **Idioma de la interfaz** | El idioma de los menús y mensajes de Scenarly | En tu cuenta al iniciar sesión; si no, en este dispositivo |
+| **Interfaz** | El idioma de los menús y mensajes de Scenarly | En tu cuenta al iniciar sesión; si no, en este dispositivo |
 | **Corrector ortográfico** | El diccionario usado para revisar tu guion | En este dispositivo |
 | **Dictado** | El idioma en el que hablas al dictar | En este dispositivo |
 

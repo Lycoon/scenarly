@@ -35,6 +35,8 @@
     <Resource Language="pl" />
     <Resource Language="tr" />
     <Resource Language="zh-hans" />
+    <Resource Language="zh-hant" />
+    <Resource Language="hi" />
     <Resource Language="ko" />
     <Resource Language="ja" />
   </Resources>

@@ -1,7 +1,8 @@
+import { ProjectRole } from "../../../../../generated/client/client";
 import { NextRequest } from "next/server";
 import * as ProjectService from "@src/server/service/project-service";
 import { apiHandler, AuthApiContext } from "@src/lib/utils/api-handler";
-import { InternalServerError, readBody, SuccessCreated, validate } from "@src/lib/utils/api-utils";
+import { ForbiddenError, InternalServerError, readBody, Success, SuccessCreated, validate } from "@src/lib/utils/api-utils";
 import { requireCloudPlan } from "@src/lib/utils/plan-utils";
 
 import z from "zod";
@@ -22,7 +23,8 @@ const BodySchema = z.object({
  * POST `/projects/[projectId]/upload-to-cloud`
  *
  * Promotes a local-only project to a cloud project, reusing the supplied id.
- * Returns the freshly created membership so the client can hydrate ProjectContext.
+ * Idempotent when the caller already owns that project id so an interrupted
+ * promotion can safely retry.
  */
 async function uploadProjectToCloud(req: NextRequest, { routeParams, user }: AuthApiContext) {
     await requireCloudPlan(user.id);
@@ -30,6 +32,14 @@ async function uploadProjectToCloud(req: NextRequest, { routeParams, user }: Aut
     const { projectId } = validate(QuerySchema, routeParams);
     const body = await readBody(req);
     const { title, description, author } = validate(BodySchema, body);
+
+    const existing = await ProjectService.getMembership(projectId, user.id);
+    if (existing) {
+        if (existing.role !== ProjectRole.OWNER) {
+            throw new ForbiddenError();
+        }
+        return Success(existing);
+    }
 
     await ProjectService.create({
         id: projectId,

@@ -78,6 +78,8 @@ const LOCALE_TO_BCP47: Record<string, string> = {
     ko: "ko-KR",
     pl: "pl-PL",
     zh: "zh-CN",
+    "zh-TW": "zh-TW",
+    hi: "hi-IN",
 };
 
 const resolveLang = (locale: string | null | undefined): string => {

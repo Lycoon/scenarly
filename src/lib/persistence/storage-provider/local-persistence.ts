@@ -204,11 +204,36 @@ export async function copyToLocalProject(
     return newProject;
 }
 
+const PROMOTE_UPLOAD_CONCURRENCY = 4;
+
+/** Run `worker` across `items` with at most `concurrency` in-flight tasks, failing fast on error. */
+async function runWithConcurrency<T>(
+    items: readonly T[],
+    concurrency: number,
+    worker: (item: T) => Promise<void>,
+): Promise<void> {
+    if (items.length === 0) return;
+    let cursor = 0;
+    const runners = Array.from({ length: Math.min(concurrency, items.length) }, async () => {
+        while (cursor < items.length) {
+            const index = cursor++;
+            await worker(items[index]);
+        }
+    });
+    await Promise.all(runners);
+}
+
 /**
  * Promote a local-only cached project to a cloud project, reusing the same id.
- * Creates a cloud project record + membership, then flips the local cache flag.
+ *
+ * All local state (`isLocalOnly = true`, snapshots, assets, Y.js doc) stays
+ * untouched until the cloud project record, referenced board assets, and
+ * manual snapshots have all uploaded cleanly in parallel — so a network drop,
+ * quota error, or closed tab mid-way leaves local data intact and makes retrying
+ * completely idempotent.
+ *
  * The Y.js doc at `scenarly-{projectId}` is unchanged — the cloud provider in
- * `useProjectYjs` will push it to the empty server doc on next mount via the
+ * `useProjectYjs` pushes it to the empty server doc on next mount via the
  * standard CRDT handshake.
  */
 export async function promoteLocalProjectToCloud(projectId: string): Promise<void> {
@@ -216,14 +241,50 @@ export async function promoteLocalProjectToCloud(projectId: string): Promise<voi
     if (!local) throw new Error("Project not found in local cache");
     if (!local.isLocalOnly) return;
 
-    // Gather the project's local assets and pre-check the owner's quota before we
-    // create anything in the cloud, so we can fail cleanly if there's no room.
     const provider = await getStorageProvider();
-    const hashes = await provider.listAssetHashes(projectId);
-    const assets = (await Promise.all(hashes.map((h) => provider.getAsset(projectId, h)))).filter(
+
+    // 1. Gather manual snapshots and only the assets needed by the live doc +
+    //    manual saves (ignoring deleted images only pinned by discarded auto-saves).
+    const allSnapshots = await provider.listSnapshots(projectId);
+    const manualSnapshots = allSnapshots.filter((s) => s.type === "manual");
+
+    const manualPayloads = (
+        await Promise.all(
+            manualSnapshots.map(async (meta) => {
+                const data = await provider.getSnapshotData(meta.key);
+                return data ? { meta, data } : null;
+            }),
+        )
+    ).filter((entry): entry is NonNullable<typeof entry> => entry !== null);
+
+    let assetsComplete = true;
+    const neededHashes = new Set<string>();
+    const [{ collectReferencedHashes, SkipGcError }, { withProjectDoc }] = await Promise.all([
+        import("@src/lib/assets/asset-refs"),
+        import("@src/lib/project/project-state"),
+    ]);
+    await withProjectDoc(projectId, (doc) => {
+        try {
+            for (const hash of collectReferencedHashes(doc)) neededHashes.add(hash);
+        } catch (e) {
+            if (e instanceof SkipGcError) assetsComplete = false;
+            else throw e;
+        }
+    });
+    for (const snap of manualSnapshots) {
+        if (snap.assetsUnparsed) {
+            assetsComplete = false;
+        } else {
+            for (const hash of snap.assetHashes) neededHashes.add(hash);
+        }
+    }
+
+    const assetHashesToUpload = assetsComplete ? [...neededHashes] : await provider.listAssetHashes(projectId);
+    const assets = (await Promise.all(assetHashesToUpload.map((h) => provider.getAsset(projectId, h)))).filter(
         (a): a is NonNullable<typeof a> => a !== null,
     );
 
+    // Pre-check owner quota before creating anything in the cloud.
     if (assets.length > 0) {
         const { fetchMyStorage } = await import("@src/lib/assets/cloud-asset-sync");
         const storage = await fetchMyStorage();
@@ -233,7 +294,8 @@ export async function promoteLocalProjectToCloud(projectId: string): Promise<voi
         }
     }
 
-    const { uploadProjectToCloud } = await import("@src/lib/utils/requests");
+    // 2. Ensure the cloud project record exists (idempotent when owned by caller).
+    const { uploadProjectToCloud, importManualSave } = await import("@src/lib/utils/requests");
     const res = await uploadProjectToCloud(projectId, {
         title: local.title,
         description: local.description ?? undefined,
@@ -243,33 +305,23 @@ export async function promoteLocalProjectToCloud(projectId: string): Promise<voi
         const json = (await res.json().catch(() => ({}))) as { message?: string };
         throw new Error(json.message ?? `Upload failed (${res.status})`);
     }
-    await markCachedProjectAsSynced(projectId);
 
-    // The cloud owns this project's versions from this line on, so the local
-    // history is discarded here rather than at the end of the function.
-    // Everything below can throw — a quota error aborts the asset upload — and
-    // snapshots left behind by a half-finished promotion are unreachable: the
-    // panel resolves to the cloud provider, and the local pruner only ever runs
-    // for local-only projects, so nothing would collect them or release the
-    // assets their `assetHashes` pin.
+    // 3. Upload board assets and manual snapshots in parallel before committing
+    //    locally; any error aborts here while local data & history remain intact.
+    const { uploadAssetToCloud } = await import("@src/lib/assets/cloud-asset-sync");
+    await runWithConcurrency(assets, PROMOTE_UPLOAD_CONCURRENCY, (asset) => uploadAssetToCloud(projectId, asset));
+    await runWithConcurrency(manualPayloads, PROMOTE_UPLOAD_CONCURRENCY, ({ meta, data }) => {
+        const date = new Date(meta.createdAt).toISOString();
+        return importManualSave(projectId, { name: meta.name?.trim() || date, date }, data).then(() => undefined);
+    });
+
+    // 4. Only once cloud metadata, assets, and manual saves are durable in R2/Postgres
+    //    do we flip the local sync flag and discard local snapshots.
+    await markCachedProjectAsSynced(projectId);
     const { discardLocalSnapshots } = await import("@src/lib/saves/local-snapshots");
     await discardLocalSnapshots(projectId);
 
-    // Push existing board assets to R2 now that the cloud project exists. A quota
-    // error aborts (pre-check should make this rare); other per-asset failures are
-    // logged so promotion still completes.
-    const { uploadAssetToCloud, CloudQuotaError } = await import("@src/lib/assets/cloud-asset-sync");
-    for (const asset of assets) {
-        try {
-            await uploadAssetToCloud(projectId, asset);
-        } catch (e) {
-            if (e instanceof CloudQuotaError) throw e;
-            console.warn("[assets] failed to upload asset on cloud promotion:", e);
-        }
-    }
-
-    // The poster the project already had locally now belongs in the cloud too.
-    // Best-effort: it stays flagged pending and is retried on the next open.
+    // Best-effort poster upload; retries automatically on next open if offline.
     await pushPendingPoster(projectId);
 }
 

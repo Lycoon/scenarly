@@ -66,6 +66,8 @@ targets:
           - pl
           - tr
           - zh-Hans
+          - zh-Hant
+          - hi
           - ko
           - ja
         NSCameraUsageDescription: Scenarly uses the camera so you can photograph reference images and add them to your project boards.

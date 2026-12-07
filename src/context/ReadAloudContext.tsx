@@ -31,9 +31,9 @@ import {
     ModelQuality,
 } from "@src/lib/tts/runtime";
 import { useLocale } from "@src/context/LocaleContext";
+import { READ_ALOUD_ENABLED } from "@src/lib/tts/feature-flag";
 
-/** Read Aloud is hidden until playback is reliable; flip to bring back its UI. */
-export const READ_ALOUD_ENABLED = false;
+export { READ_ALOUD_ENABLED };
 
 /** Quality variants in preferred order (best first). */
 const QUALITY_ORDER: ModelQuality[] = ["high"];

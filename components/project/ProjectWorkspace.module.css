@@ -105,6 +105,137 @@
     color: var(--warning);
 }
 
+/* Topbar-docked prompt dropping smoothly when CJK input is detected. */
+@keyframes cjkDropIn {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -100%);
+    }
+    to {
+        opacity: 1;
+        transform: translate(-50%, 0);
+    }
+}
+
+@keyframes cjkSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.cjk_notice {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 45;
+    animation: cjkDropIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: max-content;
+    max-width: calc(100% - 32px);
+    padding: 8px 10px 8px 14px;
+    background-color: var(--secondary);
+    border: 1px solid var(--separator);
+    border-top: none;
+    border-radius: 0 0 12px 12px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
+}
+
+.cjk_notice_icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--secondary-text);
+    flex-shrink: 0;
+}
+
+.cjk_spin {
+    animation: cjkSpin 1s linear infinite;
+}
+
+.cjk_notice_text {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+}
+
+.cjk_notice_title {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--primary-text);
+    line-height: 1.25;
+}
+
+.cjk_notice_desc {
+    font-size: 0.72rem;
+    color: var(--secondary-text);
+    line-height: 1.25;
+}
+
+.cjk_notice_actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+    margin-left: 4px;
+}
+
+.cjk_download_btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border: none;
+    border-radius: 8px;
+    background-color: var(--primary-text);
+    color: var(--primary);
+    font-size: 0.76rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.15s ease;
+}
+
+.cjk_download_btn:hover {
+    opacity: 0.88;
+}
+
+.cjk_download_btn svg {
+    color: var(--primary);
+}
+
+.cjk_dismiss_btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--secondary-text);
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.cjk_dismiss_btn:hover {
+    background-color: var(--tertiary);
+    color: var(--primary-text);
+}
+
+.cjk_dismiss_btn svg {
+    color: currentColor;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cjk_notice {
+        animation: none;
+    }
+}
+
 /* Phone: the navbar is a fixed overlay (see ProjectNavbar), so panel_area now
  * starts at the very top under the bar. Drop the edge toggle below the bar so it
  * isn't hidden behind it at rest (it still slides off-right as the reader scrolls
@@ -116,6 +247,13 @@
 
     .replaced_notice {
         top: calc(var(--navbar-height) + 8px);
+    }
+
+    .cjk_notice {
+        top: calc(var(--navbar-height) + 6px);
+        z-index: 56;
+        border-top: 1px solid var(--separator);
+        border-radius: 12px;
     }
 
     /* Timeline open: panel_area starts below the timeline strip rather than behind

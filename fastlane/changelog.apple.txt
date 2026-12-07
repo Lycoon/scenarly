@@ -1,5 +1,9 @@
 New
-- 4 New App Languages: Scenarly is now available in Italian, Dutch, Portuguese, and Turkish — bringing the interface to 12 languages total, complete with voice dictation support in each new language.
-- Multilingual Help & Knowledge Base: Help documentation is now available in French and Spanish alongside English, with a language picker inside the Help section and automatic matching to your app language.
-- Smarter Help Search: Improved typo tolerance across accented and non-English characters when searching help articles.
-- Translation Refinements: Updated terminology consistency across existing localized interfaces.
+- 2 New App Languages: Scenarly is now available in Hindi and Traditional Chinese — bringing the interface to 14 languages total, complete with voice dictation support.
+- Full 14-Language Help & Knowledge Base: Every help article is now translated across all 14 supported app languages, including German, Italian, Dutch, Polish, Portuguese, Turkish, Japanese, Korean, Simplified & Traditional Chinese, and Hindi.
+- Smaller App Size & On-Demand CJK Fonts: Dramatically reduced the app download size by unbundling unused audio runtimes and making the CJK screenplay font pack an optional on-demand download—with helpful in-editor and PDF export prompts when CJK characters are detected.
+- Safer Cloud Sync for Snapshots: Uploading a local project to the cloud now migrates your named manual snapshots in parallel and keeps local data protected if an upload is interrupted.
+- UI & Settings Polish: Added foldable sections and screenplay font script previews in Language Settings, plus smoother interactions in the Snapshot panel.
+
+Fixes
+- Dialogue Tuner Performance & Scrolling: Fixed Safari freezes when opening the Dialogue Tuner on long scripts, lazily virtualized large dialogue lists, and kept the speech list scrolled in sync when stepping with the navigation arrows.
