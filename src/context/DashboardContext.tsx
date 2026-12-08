@@ -6,9 +6,11 @@ import { createContext, ReactNode, useCallback, useMemo, useState } from "react"
 export type DashboardContextType = {
     isOpen: boolean;
     activeTab: Category;
-    openDashboard: (tab?: Category, opts?: { fromMenu?: boolean }) => void;
+    /** Section key to unfold once when opening or switching to a tab (e.g. `"fonts"` in Language). */
+    targetSection: string | null;
+    openDashboard: (tab?: Category, opts?: { fromMenu?: boolean; section?: string }) => void;
     closeDashboard: () => void;
-    setActiveTab: (tab: Category) => void;
+    setActiveTab: (tab: Category, opts?: { section?: string }) => void;
     /**
      * Phone: whether the open dashboard was launched from the navbar burger menu.
      * When true the dashboard shows a back arrow that returns to that menu (the
@@ -37,6 +39,7 @@ export type DashboardContextType = {
 const contextDefaults: DashboardContextType = {
     isOpen: false,
     activeTab: "General",
+    targetSection: null,
     openDashboard: () => {},
     closeDashboard: () => {},
     setActiveTab: () => {},
@@ -48,31 +51,43 @@ const contextDefaults: DashboardContextType = {
 
 export function DashboardContextProvider({ children }: { children: ReactNode }) {
     const [isOpen, setIsOpen] = useState<boolean>(false);
-    const [activeTab, setActiveTab] = useState<Category>("General");
+    const [activeTab, setActiveTabState] = useState<Category>("General");
+    const [targetSection, setTargetSection] = useState<string | null>(null);
     const [openedFromMenu, setOpenedFromMenu] = useState<boolean>(false);
     const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
 
-    const openDashboard = useCallback((tab?: Category, opts?: { fromMenu?: boolean }) => {
+    const setActiveTab = useCallback((tab: Category, opts?: { section?: string }) => {
+        setActiveTabState(tab);
+        setTargetSection(opts?.section ?? null);
+    }, []);
+
+    const openDashboard = useCallback((tab?: Category, opts?: { fromMenu?: boolean; section?: string }) => {
         if (tab) {
-            setActiveTab(tab);
+            setActiveTabState(tab);
         }
+        setTargetSection(opts?.section ?? null);
         setOpenedFromMenu(!!opts?.fromMenu);
         setIsOpen(true);
     }, []);
 
-    const closeDashboard = useCallback(() => setIsOpen(false), []);
+    const closeDashboard = useCallback(() => {
+        setIsOpen(false);
+        setTargetSection(null);
+    }, []);
 
     // Both halves of the swap in one action so they land in the same commit: the
     // drawer that leaves starts sliding out on the very frame the one that arrives
     // starts sliding in, which is what makes the pair read as a single swipe.
     const swapDrawerScreen = useCallback((to: "dashboard" | "menu", tab?: Category) => {
         if (to === "dashboard") {
-            if (tab) setActiveTab(tab);
+            if (tab) setActiveTabState(tab);
+            setTargetSection(null);
             setOpenedFromMenu(true);
             setMobileMenuOpen(false);
             setIsOpen(true);
         } else {
             setIsOpen(false);
+            setTargetSection(null);
             setMobileMenuOpen(true);
         }
     }, []);
@@ -81,6 +96,7 @@ export function DashboardContextProvider({ children }: { children: ReactNode }) 
         () => ({
             isOpen,
             activeTab,
+            targetSection,
             openDashboard,
             closeDashboard,
             setActiveTab,
@@ -92,8 +108,10 @@ export function DashboardContextProvider({ children }: { children: ReactNode }) 
         [
             isOpen,
             activeTab,
+            targetSection,
             openDashboard,
             closeDashboard,
+            setActiveTab,
             openedFromMenu,
             mobileMenuOpen,
             swapDrawerScreen,

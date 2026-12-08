@@ -105,8 +105,8 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
-    padding: 12px 14px;
-    border-radius: 10px;
+    padding: 14px 16px;
+    border-radius: 20px;
     background: var(--secondary);
     border: 1px solid var(--warning);
 }
@@ -151,9 +151,9 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 7px 12px;
+    padding: 7px 14px;
     border: none;
-    border-radius: 8px;
+    border-radius: 999px;
     background: var(--primary-text);
     color: var(--primary);
     font-size: 0.8rem;
@@ -171,17 +171,20 @@
     cursor: default;
 }
 
+/* Global `p, span` and `svg` rules in globals.css force `color: var(--primary-text)`,
+ * which paints the label the same colour as this inverted button's background. */
+.cjkWarningBtnPrimary span,
 .cjkWarningBtnPrimary svg {
-    color: var(--primary);
+    color: inherit;
 }
 
 .cjkWarningBtnSecondary {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 7px 12px;
+    padding: 7px 14px;
     border: 1px solid var(--separator);
-    border-radius: 8px;
+    border-radius: 999px;
     background: transparent;
     color: var(--secondary-text);
     font-size: 0.8rem;
@@ -207,5 +210,29 @@
 @keyframes cjkWarnSpin {
     to {
         transform: rotate(360deg);
+    }
+}
+
+/* Footer separator sits above both the optional CJK warning and the Export button
+ * so the warning belongs to the export action rather than the section above. */
+.exportFooter {
+    border-top: 1px solid var(--separator);
+    padding-top: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.exportActions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+@media (max-width: 767px) {
+    .exportActions > button {
+        flex: 1 1 auto;
+        padding: 8px 20px;
     }
 }
