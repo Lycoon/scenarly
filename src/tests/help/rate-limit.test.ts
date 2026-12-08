@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createRateLimiter } from "@src/lib/utils/rate-limit";
-import { AppError } from "@src/lib/utils/api-utils";
+import { AppError } from "@src/lib/utils/api-errors";
 
 describe("createRateLimiter", () => {
     afterEach(() => vi.useRealTimers());

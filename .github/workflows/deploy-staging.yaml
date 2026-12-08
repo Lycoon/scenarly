@@ -35,8 +35,24 @@ jobs:
             - name: Block on high/critical advisories
               run: node scripts/audit-gate.ts
 
+    # Same metadata gate as deploy-release.yaml, so an oversized changelog or
+    # listing blocks staging before any builds run.
+    validate-metadata:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v6
+
+            - name: Set up Ruby & Fastlane
+              uses: ruby/setup-ruby@v1
+              with:
+                  ruby-version: "3.3"
+                  bundler-cache: true
+
+            - name: Validate store metadata limits
+              run: bundle exec fastlane validate_metadata
+
     prepare:
-        needs: audit
+        needs: [audit, validate-metadata]
         runs-on: ubuntu-latest
         outputs:
             version: ${{ steps.version.outputs.version }}

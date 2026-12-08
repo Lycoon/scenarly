@@ -1,4 +1,4 @@
-import { TooManyRequestsError } from "./api-utils";
+import { TooManyRequestsError } from "./api-errors";
 
 /**
  * Fixed-window counter kept in this process's memory: at most `limit` hits per
