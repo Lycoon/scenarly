@@ -32,6 +32,20 @@ jobs:
             - name: Block on high/critical advisories
               run: node scripts/audit-gate.ts ${{ matrix.package }}
 
+    validate-metadata:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v6
+
+            - name: Set up Ruby & Fastlane
+              uses: ruby/setup-ruby@v1
+              with:
+                  ruby-version: "3.3"
+                  bundler-cache: true
+
+            - name: Validate store metadata limits
+              run: bundle exec fastlane validate_metadata
+
     test:
         runs-on: ubuntu-24.04
         steps:
