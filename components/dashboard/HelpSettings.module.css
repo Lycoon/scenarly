@@ -23,6 +23,7 @@
 
 .articlesHeader {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
@@ -30,10 +31,10 @@
 
 .langPickerWrap {
     flex-shrink: 0;
+    width: 150px;
 }
 
 .langBtn {
-    width: auto;
     gap: 6px;
     padding: 6px 10px;
     background: var(--secondary);

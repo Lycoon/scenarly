@@ -12,6 +12,7 @@ import enMessages from "../../../../../messages/en.json";
 import esMessages from "../../../../../messages/es.json";
 import frMessages from "../../../../../messages/fr.json";
 import zhMessages from "../../../../../messages/zh.json";
+import zhTwMessages from "../../../../../messages/zh-TW.json";
 import koMessages from "../../../../../messages/ko.json";
 import jaMessages from "../../../../../messages/ja.json";
 import deMessages from "../../../../../messages/de.json";
@@ -20,6 +21,7 @@ import itMessages from "../../../../../messages/it.json";
 import nlMessages from "../../../../../messages/nl.json";
 import ptMessages from "../../../../../messages/pt.json";
 import trMessages from "../../../../../messages/tr.json";
+import hiMessages from "../../../../../messages/hi.json";
 
 const MESSAGES: Record<UserLanguage, typeof enMessages> = {
     en: enMessages,
@@ -32,8 +34,10 @@ const MESSAGES: Record<UserLanguage, typeof enMessages> = {
     pl: plMessages,
     tr: trMessages,
     zh: zhMessages,
+    "zh-TW": zhTwMessages,
     ko: koMessages,
     ja: jaMessages,
+    hi: hiMessages,
 };
 
 const TERMS_URL = `${process.env.NEXT_PUBLIC_API_URL || "https://scenarly.com"}/terms`;

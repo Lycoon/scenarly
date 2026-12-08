@@ -1,12 +1,15 @@
 "use client";
 
 import { useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { Check, ChevronDown, Download, Globe, Loader2, Mic, Plus, SpellCheck, X } from "lucide-react";
-import form from "./../../utils/Form.module.css";
+import { BookOpen, Check, Download, Globe, Loader2, Mic, Plus, SpellCheck, X } from "lucide-react";
 import sharedStyles from "../project/ProjectSettings.module.css";
 import styles from "./SpellcheckSettings.module.css";
+import Section, { SettingsSectionGroup as SectionGroup } from "@components/dashboard/SettingsSection";
 import { UserLanguage } from "@src/lib/utils/types";
+import { DashboardContext } from "@src/context/DashboardContext";
 import { useLocale } from "@src/context/LocaleContext";
+import { useCjkFont } from "@src/context/CjkFontContext";
+import { CJK_FONT_DOWNLOAD_SIZE_BYTES, formatFontSize } from "@src/lib/fonts/cjk-fonts";
 import { useSettings } from "@src/lib/utils/hooks";
 import { useSpellcheck } from "@src/context/SpellcheckContext";
 import { READ_ALOUD_ENABLED, useReadAloud } from "@src/context/ReadAloudContext";
@@ -32,9 +35,11 @@ const LANGUAGE_OPTIONS: DropdownOption[] = [
     { value: "pt", label: "Português" },
     { value: "pl", label: "Polski" },
     { value: "tr", label: "Türkçe" },
-    { value: "zh", label: "中文" },
+    { value: "zh", label: "简体中文" },
+    { value: "zh-TW", label: "繁體中文" },
     { value: "ko", label: "한국어" },
     { value: "ja", label: "日本語" },
+    { value: "hi", label: "हिन्दी" },
 ];
 
 const LanguageSettings = () => {
@@ -43,6 +48,15 @@ const LanguageSettings = () => {
     const t = useTranslations("language");
     const { spellcheckLang, setSpellcheckLang, installedDictionaries, downloadProgress, installDictionary } =
         useSpellcheck();
+    const {
+        isInstalled: cjkInstalled,
+        installedSize: cjkInstalledSize,
+        isDownloading: cjkDownloading,
+        downloadProgress: cjkProgress,
+        downloadError: cjkError,
+        installCjkFont,
+        uninstallCjkFont,
+    } = useCjkFont();
     const {
         installedModels,
         activeModel,
@@ -54,9 +68,9 @@ const LanguageSettings = () => {
         setActiveModel,
     } = useReadAloud();
     const { repository } = useContext(ProjectContext);
+    const { targetSection } = useContext(DashboardContext);
 
     const [wordInput, setWordInput] = useState("");
-    const [dictOpen, setDictOpen] = useState(false);
     const [customWords, setCustomWords] = useState<string[]>([]);
 
     // Dictation (footer mic) language — a device preference read/written directly
@@ -188,6 +202,10 @@ const LanguageSettings = () => {
         voiceProgress && voiceProgress.total > 0
             ? Math.round((voiceProgress.loaded / voiceProgress.total) * 100)
             : null;
+    const cjkDownloadPct =
+        cjkProgress && cjkProgress.total > 0
+            ? Math.min(100, Math.round((cjkProgress.loaded / cjkProgress.total) * 100))
+            : null;
 
     // Read Aloud runs on the GPU, so without one the model is unavailable.
     const gpuMissing = gpuAvailable === false;
@@ -195,10 +213,11 @@ const LanguageSettings = () => {
         high: "ttsModelHigh",
     };
 
+    const hasProjectDict = Boolean(spellcheckLang && dictMap);
+
     return (
-        <div className={sharedStyles.settingsForm}>
-            <div className={sharedStyles.formGroup}>
-                <label className={form.label}>{t("label")}</label>
+        <SectionGroup className={sharedStyles.settingsForm}>
+            <Section title={t("label")}>
                 <p className={sharedStyles.helpText}>{t("helpText")}</p>
                 <Dropdown
                     value={locale}
@@ -206,10 +225,9 @@ const LanguageSettings = () => {
                     options={displayLanguageOptions}
                     className={sharedStyles.input}
                 />
-            </div>
+            </Section>
 
-            <div className={sharedStyles.formGroup}>
-                <label className={form.label}>{t("spellcheckLabel")}</label>
+            <Section title={t("spellcheckLabel")}>
                 <p className={sharedStyles.helpText}>{t("spellcheckHelpText")}</p>
                 <Dropdown
                     value={spellcheckLang ?? "en"}
@@ -218,67 +236,56 @@ const LanguageSettings = () => {
                     className={sharedStyles.input}
                 />
 
-                {spellcheckLang && dictMap && (
-                    <div className={styles.dictCard}>
-                        <div className={styles.dictCardHeader} onClick={() => setDictOpen((o) => !o)}>
-                            <div className={styles.dictCardHeaderLeft}>
-                                <span className={styles.dictCardTitle}>{t("customDictLabel")}</span>
-                                {customWords.length > 0 && (
-                                    <span className={styles.dictCardBadge}>{customWords.length}</span>
-                                )}
-                            </div>
-                            <ChevronDown
-                                size={16}
-                                className={`${styles.dictCardChevron} ${dictOpen ? styles.open : ""}`}
-                            />
+                {hasProjectDict && (
+                    <div className={styles.dictSection}>
+                        <div className={styles.dictHeader}>
+                            <BookOpen size={14} className={styles.triggerIcon} />
+                            <span className={styles.dictTitle}>{t("customDictLabel")}</span>
+                            {customWords.length > 0 && (
+                                <span className={styles.dictBadge}>{customWords.length}</span>
+                            )}
                         </div>
-
-                        {dictOpen && (
-                            <div className={styles.dictCardBody}>
-                                <div className={styles.wordInputRow}>
-                                    <input
-                                        value={wordInput}
-                                        onChange={(e) => setWordInput(e.target.value)}
-                                        onKeyDown={(e) => {
-                                            if (e.key === "Enter") handleAddWord();
-                                        }}
-                                    />
-                                    <button
-                                        className={styles.addBtn}
-                                        onClick={handleAddWord}
-                                        disabled={!wordInput.trim()}
-                                    >
-                                        <Plus size={14} />
-                                        {t("customDictAdd")}
-                                    </button>
-                                </div>
-                                <div className={styles.wordList}>
-                                    {customWords.length > 0 ? (
-                                        customWords.map((word) => (
-                                            <div key={word} className={styles.wordItem}>
-                                                <span>{word}</span>
-                                                <button
-                                                    className={styles.removeWordBtn}
-                                                    onClick={() => handleRemoveWord(word)}
-                                                >
-                                                    <X size={13} />
-                                                </button>
-                                            </div>
-                                        ))
-                                    ) : (
-                                        <div className={styles.emptyState}>{t("customDictEmpty")}</div>
-                                    )}
-                                </div>
-                                <p className={sharedStyles.helpText}>{t("customDictHelpText")}</p>
+                        <p className={sharedStyles.helpText}>{t("customDictHelpText")}</p>
+                        <div className={styles.wordInputRow}>
+                            <input
+                                value={wordInput}
+                                onChange={(e) => setWordInput(e.target.value)}
+                                onKeyDown={(e) => {
+                                    if (e.key === "Enter") handleAddWord();
+                                }}
+                            />
+                            <button
+                                type="button"
+                                className={styles.addBtn}
+                                onClick={handleAddWord}
+                                disabled={!wordInput.trim()}
+                            >
+                                <Plus size={14} />
+                                {t("customDictAdd")}
+                            </button>
+                        </div>
+                        {customWords.length > 0 && (
+                            <div className={styles.wordList}>
+                                {customWords.map((word) => (
+                                    <div key={word} className={styles.wordItem}>
+                                        <span className={styles.wordText}>{word}</span>
+                                        <button
+                                            type="button"
+                                            className={styles.removeWordBtn}
+                                            onClick={() => handleRemoveWord(word)}
+                                        >
+                                            <X size={12} />
+                                        </button>
+                                    </div>
+                                ))}
                             </div>
                         )}
                     </div>
                 )}
-            </div>
+            </Section>
 
             {dictationSupported && (
-                <div className={sharedStyles.formGroup}>
-                    <label className={form.label}>{t("dictationLabel")}</label>
+                <Section title={t("dictationLabel")}>
                     <p className={sharedStyles.helpText}>{t("dictationHelpText")}</p>
                     <Dropdown
                         value={dictationLang}
@@ -286,12 +293,11 @@ const LanguageSettings = () => {
                         options={dictationOptions}
                         className={sharedStyles.input}
                     />
-                </div>
+                </Section>
             )}
 
             {READ_ALOUD_ENABLED && (
-                <div className={sharedStyles.formGroup}>
-                    <label className={form.label}>{t("ttsLabel")}</label>
+                <Section title={t("ttsLabel")}>
                     <p className={sharedStyles.helpText}>{t("ttsHelpText", { count: VOICE_CATALOG.length })}</p>
                     <div className={styles.voiceList}>
                         {MODEL_VARIANTS.map((m) => {
@@ -354,9 +360,77 @@ const LanguageSettings = () => {
                         })}
                     </div>
                     {gpuMissing && <p className={sharedStyles.helpText}>{t("ttsNoGpuHelp")}</p>}
-                </div>
+                </Section>
             )}
-        </div>
+
+            <Section title={t("fontsLabel")} defaultOpen={targetSection === "fonts"}>
+                <p className={sharedStyles.helpText}>{t("fontsHelpText")}</p>
+                <div className={styles.voiceList}>
+                    {[
+                        { name: "Courier Prime", scripts: t("fontScriptsLatin") },
+                        { name: "FreeMono", scripts: t("fontScriptsArabic") },
+                        { name: "Cousine", scripts: t("fontScriptsGreekHebrew") },
+                    ].map((font) => (
+                        <div key={font.name} className={`${styles.voiceRow} ${styles.voiceInstalled}`}>
+                            <span className={styles.fontInfo}>
+                                <span className={styles.voiceName}>{font.name}</span>
+                                <span className={styles.fontScripts}>{font.scripts}</span>
+                            </span>
+                            <span className={styles.dictMeta}>
+                                <span className={styles.size}>{t("spellcheckBuiltin")}</span>
+                                <Check size={14} className={styles.checkmark} />
+                            </span>
+                        </div>
+                    ))}
+
+                    <div
+                        className={`${styles.voiceRow} ${cjkInstalled ? styles.voiceInstalled : ""}`}
+                        onClick={() => {
+                            if (!cjkInstalled && !cjkDownloading) void installCjkFont();
+                        }}
+                    >
+                        <span className={styles.fontInfo}>
+                            <span className={styles.voiceName}>Sarasa Mono SC</span>
+                            <span className={styles.fontScripts}>{t("fontScriptsCjk")}</span>
+                        </span>
+                        <span className={styles.dictMeta}>
+                            {cjkDownloading ? (
+                                <>
+                                    {cjkDownloadPct !== null && (
+                                        <span className={styles.percent}>{cjkDownloadPct}%</span>
+                                    )}
+                                    <Loader2 size={14} className={styles.spinner} />
+                                </>
+                            ) : cjkInstalled ? (
+                                <>
+                                    <span className={styles.size}>
+                                        {formatFontSize(cjkInstalledSize || CJK_FONT_DOWNLOAD_SIZE_BYTES)}
+                                    </span>
+                                    <Check size={14} className={styles.checkmark} />
+                                    <button
+                                        className={styles.voiceRemove}
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            void uninstallCjkFont();
+                                        }}
+                                        aria-label={t("cjkFontRemove")}
+                                        title={t("cjkFontRemove")}
+                                    >
+                                        <X size={13} />
+                                    </button>
+                                </>
+                            ) : (
+                                <>
+                                    <span className={styles.size}>{formatFontSize(CJK_FONT_DOWNLOAD_SIZE_BYTES)}</span>
+                                    <Download size={14} className={styles.download} />
+                                </>
+                            )}
+                        </span>
+                    </div>
+                </div>
+                {cjkError && <p className={sharedStyles.helpText}>{t("cjkFontError")}</p>}
+            </Section>
+        </SectionGroup>
     );
 };
 

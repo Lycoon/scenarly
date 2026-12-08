@@ -11,6 +11,7 @@
  */
 import { existsSync, mkdirSync, copyFileSync, rmSync } from "fs";
 import { join } from "path";
+import { READ_ALOUD_ENABLED } from "../src/lib/tts/feature-flag";
 
 const PUBLIC_TTS = join("public", "tts");
 const ORT_DIR = join(PUBLIC_TTS, "ort");
@@ -19,9 +20,15 @@ const ORT_SRC = join("node_modules", "@huggingface", "transformers", "dist");
 // Transformers.js loads the jsep build for the wasm backend (wasm + its loader).
 const ORT_FILES = ["ort-wasm-simd-threaded.jsep.wasm", "ort-wasm-simd-threaded.jsep.mjs"];
 
-// Clear any previously vendored runtime (e.g. from a different engine/version)
-// so stale, mismatched wasm can't linger.
+// Clear any previously vendored runtime (e.g. from a different engine/version,
+// or when Read Aloud is disabled) so stale wasm cannot linger in the bundle.
 rmSync(PUBLIC_TTS, { recursive: true, force: true });
+
+if (!READ_ALOUD_ENABLED) {
+    console.log("[tts-assets] READ_ALOUD_ENABLED is false — skipped (public/tts removed)");
+    process.exit(0);
+}
+
 mkdirSync(ORT_DIR, { recursive: true });
 
 for (const file of ORT_FILES) {

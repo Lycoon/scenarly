@@ -150,38 +150,58 @@ const arrayBufferToBase64 = (buffer: ArrayBuffer): string => {
  */
 class FontLoader {
     private loaded = new Set<string>();
-    private pending = new Map<string, Promise<void>>();
+    private unavailable = new Set<string>();
+    private pending = new Map<string, Promise<boolean>>();
+    private preloaded: Record<string, ArrayBuffer>;
 
-    async ensureFont(doc: jsPDF, family: string, baseUrl: string): Promise<void> {
-        if (this.loaded.has(family)) return;
-        if (this.pending.has(family)) return this.pending.get(family);
-
-        const entries = FONT_FAMILIES.get(family);
-        if (!entries) return;
-
-        const promise = this.loadFamily(doc, entries, baseUrl);
-        this.pending.set(family, promise);
-        await promise;
-        this.loaded.add(family);
-        this.pending.delete(family);
+    constructor(preloaded?: Record<string, ArrayBuffer>) {
+        this.preloaded = preloaded ?? {};
     }
 
-    private async loadFamily(doc: jsPDF, entries: FontEntry[], baseUrl: string): Promise<void> {
+    async ensureFont(doc: jsPDF, family: string, baseUrl: string): Promise<boolean> {
+        if (this.loaded.has(family)) return true;
+        if (this.unavailable.has(family)) return false;
+        if (this.pending.has(family)) return this.pending.get(family)!;
+
+        const entries = FONT_FAMILIES.get(family);
+        if (!entries) return false;
+
+        const promise = this.loadFamily(doc, family, entries, baseUrl);
+        this.pending.set(family, promise);
+        const ok = await promise;
+        if (ok) this.loaded.add(family);
+        else this.unavailable.add(family);
+        this.pending.delete(family);
+        return ok;
+    }
+
+    private async loadFamily(doc: jsPDF, family: string, entries: FontEntry[], baseUrl: string): Promise<boolean> {
         const fetched = new Map<string, string>();
+        let loadedCount = 0;
         for (const entry of entries) {
             let base64 = fetched.get(entry.filename);
             if (!base64) {
-                const response = await fetch(`${baseUrl}/fonts/${entry.filename}`);
-                if (!response.ok) {
-                    console.warn(`Failed to load font: ${entry.filename}`);
+                const cachedBuffer = this.preloaded[entry.filename];
+                if (cachedBuffer) {
+                    base64 = arrayBufferToBase64(cachedBuffer);
+                } else if (family === "SarasaMonoSC") {
+                    // CJK fonts are downloaded on demand and passed via `cjkFonts`; never block or 404 when absent.
                     continue;
+                } else {
+                    const response = await fetch(`${baseUrl}/fonts/${entry.filename}`);
+                    if (!response.ok) {
+                        console.warn(`Failed to load font: ${entry.filename}`);
+                        continue;
+                    }
+                    base64 = arrayBufferToBase64(await response.arrayBuffer());
                 }
-                base64 = arrayBufferToBase64(await response.arrayBuffer());
                 fetched.set(entry.filename, base64);
             }
             doc.addFileToVFS(entry.filename, base64);
             doc.addFont(entry.filename, entry.family, entry.style);
+            loadedCount++;
         }
+        return loadedCount > 0;
     }
 }
 
@@ -215,6 +235,8 @@ export interface WorkerPayload {
     moreLabel: string;
     /** Draw the MORE / CONT'D pair around dialogue split by a page break. */
     showContdPageBreak: boolean;
+    /** Optional preloaded CJK font buffers from IndexedDB when SarasaMonoSC is installed. */
+    cjkFonts?: Record<string, ArrayBuffer>;
 }
 
 self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
@@ -246,7 +268,7 @@ async function generatePdf(payload: WorkerPayload): Promise<Blob> {
 
     // Fonts are loaded lazily during rendering — only the families
     // actually used by the screenplay text are fetched.
-    const fontLoader = new FontLoader();
+    const fontLoader = new FontLoader(payload.cjkFonts);
 
     // CourierPrime is always needed for page headers, (MORE)/(CONT'D), and watermarks
     await fontLoader.ensureFont(doc, "CourierPrime", payload.baseUrl);
@@ -412,8 +434,8 @@ async function renderLines(
             const run = line.runs[ri];
 
             const style = jsPDFStyle(run.bold, run.italic);
-            await fontLoader.ensureFont(doc, run.fontFamily, payload.baseUrl);
-            doc.setFont(run.fontFamily, style);
+            const hasFont = await fontLoader.ensureFont(doc, run.fontFamily, payload.baseUrl);
+            doc.setFont(hasFont ? run.fontFamily : "CourierPrime", style);
             doc.setFontSize(FONT_SIZE);
 
             // Calculate the absolute X coordinate based on the browser's bounding rect.
@@ -495,24 +517,26 @@ async function drawMultiFontText(
     doc.setTextColor(0, 0, 0);
 
     // Pre-load all required fonts so we can measure total width for centering
+    const resolvedFamilies: string[] = [];
     for (const seg of segments) {
-        const family = seg.font ?? "CourierPrime";
-        await fontLoader.ensureFont(doc, family, baseUrl);
+        const requested = seg.font ?? "CourierPrime";
+        const ok = await fontLoader.ensureFont(doc, requested, baseUrl);
+        resolvedFamilies.push(ok ? requested : "CourierPrime");
     }
 
     // Compute total width for center alignment
     let totalWidth = 0;
     if (align === "center") {
-        for (const seg of segments) {
-            doc.setFont(seg.font ?? "CourierPrime", "normal");
-            totalWidth += doc.getTextWidth(seg.text);
+        for (let i = 0; i < segments.length; i++) {
+            doc.setFont(resolvedFamilies[i], "normal");
+            totalWidth += doc.getTextWidth(segments[i].text);
         }
     }
 
     let cursorX = align === "center" ? x - totalWidth / 2 : x;
-    for (const seg of segments) {
-        const family = seg.font ?? "CourierPrime";
-        doc.setFont(family, "normal");
+    for (let i = 0; i < segments.length; i++) {
+        const seg = segments[i];
+        doc.setFont(resolvedFamilies[i], "normal");
         doc.text(seg.text, cursorX, y, { baseline: "top" });
         cursorX += doc.getTextWidth(seg.text);
     }

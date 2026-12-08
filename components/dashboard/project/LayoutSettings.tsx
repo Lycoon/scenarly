@@ -31,6 +31,7 @@ import {
     RotateCcw,
 } from "lucide-react";
 import Dropdown, { DropdownOption } from "@components/utils/Dropdown";
+import SegmentedSwap, { SegmentedOption } from "@components/utils/SegmentedSwap";
 import Section, { SettingsSectionGroup as SectionGroup } from "@components/dashboard/SettingsSection";
 
 import sharedStyles from "./ProjectSettings.module.css";
@@ -514,19 +515,19 @@ const LayoutSettings = () => {
     // long as either one of them still renders it.
     const contdLabelUsed = localShowContdDialogue || localShowContdPageBreak;
 
-    const pageFormatOptions: DropdownOption[] = [
-        { value: "LETTER", label: 'US Letter (8.5" x 11")' },
-        { value: "A4", label: "A4 (210mm x 297mm)" },
+    const pageFormatOptions: SegmentedOption<PageFormat>[] = [
+        { id: "LETTER", label: 'US Letter (8.5" x 11")' },
+        { id: "A4", label: "A4 (210mm x 297mm)" },
     ];
 
     return (
         <SectionGroup className={sharedStyles.settingsForm}>
             <Section title={t("pageFormat")}>
-                <Dropdown
-                    value={localFormat}
-                    onChange={(value) => setLocalFormat(value as PageFormat)}
+                <SegmentedSwap
                     options={pageFormatOptions}
-                    className={`${sharedStyles.input} ${styles.input}`}
+                    value={localFormat}
+                    onChange={setLocalFormat}
+                    ariaLabel={t("pageFormat")}
                 />
                 <p className={sharedStyles.helpText}>
                     {localFormat === "LETTER" && t("pageFormatHelp.letter")}

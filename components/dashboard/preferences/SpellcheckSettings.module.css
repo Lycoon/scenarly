@@ -171,66 +171,34 @@
     }
 }
 
-/* ── Custom dictionary accordion card ── */
+/* ── Project dictionary ── */
 
-.dictCard {
-    background: var(--secondary);
-    border: 1px solid var(--separator);
-    border-radius: 8px;
-    overflow: hidden;
-    transition: border-color 0.2s;
+.dictSection {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 6px;
 }
 
-.dictCard:hover {
-    border-color: var(--secondary-text);
-}
-
-.dictCardHeader {
+.dictHeader {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    padding: 12px 16px;
-    cursor: pointer;
-    user-select: none;
+    gap: 8px;
 }
 
-.dictCardHeaderLeft {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-.dictCardTitle {
-    font-size: 0.95rem;
-    font-weight: 500;
+.dictTitle {
+    font-size: 0.875rem;
+    font-weight: 600;
     color: var(--primary-text);
 }
 
-.dictCardBadge {
+.dictBadge {
     font-size: 0.7rem;
     font-weight: 600;
     color: var(--secondary-text);
     background: var(--tertiary);
     border-radius: 20px;
-    padding: 2px 8px;
-}
-
-.dictCardChevron {
-    color: var(--secondary-text);
-    transition: transform 0.2s ease;
-    flex-shrink: 0;
-}
-
-.dictCardChevron.open {
-    transform: rotate(180deg);
-}
-
-.dictCardBody {
-    border-top: 1px solid var(--separator);
-    padding: 12px 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
+    padding: 1px 7px;
 }
 
 /* Input row */
@@ -245,10 +213,10 @@
     flex: 1;
     min-width: 0;
     font-size: 0.9rem;
-    background: var(--primary);
+    background: var(--secondary);
     border: 1px solid var(--separator);
-    border-radius: 6px;
-    padding: 8px 10px;
+    border-radius: 8px;
+    padding: 10px 12px;
     color: var(--primary-text);
     outline: none;
     transition: border-color 0.2s;
@@ -264,11 +232,11 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    height: 36px;
+    height: 40px;
     padding: 0 14px;
     background: var(--secondary);
-    border: 1px solid var(--tertiary);
-    border-radius: 6px;
+    border: 1px solid var(--separator);
+    border-radius: 8px;
     font-size: 0.85rem;
     font-weight: 500;
     color: var(--primary-text);
@@ -290,35 +258,30 @@
 /* Word list */
 .wordList {
     display: flex;
-    flex-direction: column;
-    gap: 2px;
-    height: 150px;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 6px;
+    max-height: 140px;
     overflow-y: auto;
 }
 
-.emptyState {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 100%;
-    font-size: 0.8rem;
-    color: var(--secondary-text);
-    text-align: center;
-}
-
 .wordItem {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    justify-content: space-between;
-    padding: 5px 8px;
-    border-radius: 5px;
-    font-size: 0.875rem;
+    gap: 6px;
+    max-width: 100%;
+    padding: 4px 8px 4px 10px;
+    border-radius: 20px;
+    border: 1px solid var(--separator);
+    background: var(--secondary);
+    font-size: 0.825rem;
     color: var(--primary-text);
-    flex-shrink: 0;
 }
 
-.wordItem:hover {
-    background: var(--tertiary);
+.wordText {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .removeWordBtn {
@@ -330,11 +293,32 @@
     display: flex;
     align-items: center;
     flex-shrink: 0;
-    opacity: 0.5;
+    opacity: 0.6;
     transition: color 0.15s, opacity 0.15s;
 }
 
 .removeWordBtn:hover {
     color: var(--error);
     opacity: 1;
+}
+
+/* ── Screenplay fonts list ── */
+.fontInfo {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    min-width: 0;
+}
+
+.fontInfo .voiceName {
+    flex-shrink: 0;
+}
+
+.fontScripts {
+    font-size: 0.75rem;
+    color: var(--secondary-text);
+    opacity: 0.85;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }

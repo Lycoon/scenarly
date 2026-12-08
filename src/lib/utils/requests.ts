@@ -75,6 +75,27 @@ export const createManualSave = async (projectId: string, name: string): Promise
     return null;
 };
 
+/** Upload an existing local manual snapshot (preserving its timestamp) during cloud promotion. */
+export const importManualSave = async (
+    projectId: string,
+    meta: { name: string; date: string },
+    data: ArrayBuffer,
+): Promise<SaveEntry> => {
+    const params = new URLSearchParams(meta);
+    const res = await apiFetch(`/api/projects/${projectId}/saves/manual?${params.toString()}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/octet-stream" },
+        body: data,
+    });
+    if (!res.ok) {
+        const json = (await res.json().catch(() => ({}))) as { message?: string };
+        throw new Error(json.message ?? `Snapshot upload failed (${res.status})`);
+    }
+    const payload = (await res.json()) as ApiResponse<SaveEntry>;
+    if (!payload.data) throw new Error("Snapshot upload failed");
+    return payload.data;
+};
+
 export const restoreSave = async (projectId: string, key: string) => {
     return request(`/api/projects/${projectId}/saves/restore`, "POST", { key });
 };

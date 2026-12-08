@@ -9,7 +9,7 @@ Open **Settings > Language**. There are three separate choices, so you can, for 
 
 | Setting | What it changes | Kept |
 | --- | --- | --- |
-| **Display Language** | The language of Scenarly's menus and messages | On your account when signed in, otherwise on this device |
+| **Interface** | The language of Scenarly's menus and messages | On your account when signed in, otherwise on this device |
 | **Spell Check** | The dictionary used to check your script | On this device |
 | **Dictation** | The language you speak when dictating | On this device |
 

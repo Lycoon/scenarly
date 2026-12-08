@@ -52,64 +52,19 @@
     min-width: 0;
 }
 
-.includeCardDisabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-    pointer-events: none;
-}
+/* --- Pages to export active mode config --- */
 
-/* --- Pages to export (radio group) --- */
-
-.radioGroup {
+.pageModeConfig {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 10px;
 }
 
-/* Circular radio indicator, matching the square checkbox in OptionCard. */
-.radio {
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    border: 2px solid var(--secondary-text);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    transition: border-color 0.2s;
-}
-
-.radioActive {
-    border-color: var(--primary-text);
-}
-
-.radioDot {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: var(--primary-text);
-}
-
-/* Checkbox revealed inside an expanded radio card ("Renumber pages"). It
- * carries its own checked state: the card's `.active` fill would tick it. */
-.subOption {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-top: 12px;
-}
-
-.subOptionChecked {
-    border-color: var(--primary-text);
-    background: var(--primary-text);
-}
-
-/* Multi-select revision colour chips, revealed under the "Revisions" radio. */
+/* Multi-select revision colour chips, revealed under the "Revisions" mode. */
 .revisionChips {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    margin-top: 12px;
 }
 
 .revisionChip {
@@ -119,7 +74,7 @@
     padding: 6px 12px;
     border-radius: 20px;
     border: 1px solid var(--separator);
-    background: var(--tertiary);
+    background: var(--secondary);
     color: var(--secondary-text);
     font-size: 0.85rem;
     cursor: pointer;
@@ -132,7 +87,7 @@
 
 /* Active chip: border colour is set inline to the revision colour. */
 .revisionChipActive {
-    background: rgba(var(--primary-rgb), 0.1);
+    background: color-mix(in srgb, var(--primary-text) 10%, var(--secondary));
     color: var(--primary-text);
     font-weight: 600;
 }
@@ -143,4 +98,141 @@
     border-radius: 50%;
     border: 1px solid var(--separator);
     flex-shrink: 0;
+}
+
+/* Warning card shown when exporting a CJK PDF before the CJK font pack is cached. */
+.cjkWarningCard {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px 16px;
+    border-radius: 20px;
+    background: var(--secondary);
+    border: 1px solid var(--warning);
+}
+
+.cjkWarningHeader {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.cjkWarningIcon {
+    color: var(--warning);
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.cjkWarningCopy {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.cjkWarningTitle {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--primary-text);
+}
+
+.cjkWarningDesc {
+    font-size: 0.78rem;
+    color: var(--secondary-text);
+    line-height: 1.4;
+}
+
+.cjkWarningActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.cjkWarningBtnPrimary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border: none;
+    border-radius: 999px;
+    background: var(--primary-text);
+    color: var(--primary);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.15s ease;
+}
+
+.cjkWarningBtnPrimary:hover:not(:disabled) {
+    opacity: 0.88;
+}
+
+.cjkWarningBtnPrimary:disabled {
+    opacity: 0.65;
+    cursor: default;
+}
+
+/* Global `p, span` and `svg` rules in globals.css force `color: var(--primary-text)`,
+ * which paints the label the same colour as this inverted button's background. */
+.cjkWarningBtnPrimary span,
+.cjkWarningBtnPrimary svg {
+    color: inherit;
+}
+
+.cjkWarningBtnSecondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border: 1px solid var(--separator);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--secondary-text);
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.cjkWarningBtnSecondary:hover {
+    background: var(--tertiary);
+    color: var(--primary-text);
+}
+
+.cjkWarningError {
+    font-size: 0.76rem;
+    color: var(--error);
+}
+
+.cjkSpin {
+    animation: cjkWarnSpin 1s linear infinite;
+}
+
+@keyframes cjkWarnSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Footer separator sits above both the optional CJK warning and the Export button
+ * so the warning belongs to the export action rather than the section above. */
+.exportFooter {
+    border-top: 1px solid var(--separator);
+    padding-top: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.exportActions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+@media (max-width: 767px) {
+    .exportActions > button {
+        flex: 1 1 auto;
+        padding: 8px 20px;
+    }
 }

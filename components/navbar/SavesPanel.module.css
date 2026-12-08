@@ -62,7 +62,7 @@
 
 /* Create manual save */
 .create_section {
-    padding: 10px 12px;
+    padding: 12px 16px;
     border-bottom: 1px solid var(--separator);
     flex-shrink: 0;
 }
@@ -70,22 +70,24 @@
 .create_btn {
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: 8px;
     width: 100%;
-    padding: 7px 12px;
-    border: none;
-    background-color: var(--primary);
-    color: var(--primary-text);
-    border-radius: 8px;
-    font-size: 0.85rem;
-    cursor: pointer;
-    transition: all 0.15s ease;
-}
-
-.create_btn:hover {
+    height: 34px;
+    box-sizing: border-box;
+    padding: 0 18px;
+    border: 1px solid transparent;
     background-color: var(--tertiary);
     color: var(--primary-text);
-    border-color: var(--secondary-text);
+    border-radius: 20px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.create_btn:hover:not(:disabled) {
+    background-color: var(--tertiary-hover);
 }
 
 /* Device-only history note, under the create button on local projects. */
@@ -95,11 +97,46 @@
     line-height: 1.35;
     color: var(--secondary-text);
     opacity: 0.8;
+    text-align: center;
 }
 
 .create_btn:disabled {
     opacity: 0.5;
     cursor: default;
+}
+
+.create_input_wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    height: 34px;
+    box-sizing: border-box;
+    padding: 0 4px 0 14px;
+    border: 1px solid var(--separator);
+    border-radius: 20px;
+    background: transparent;
+    transition: border-color 0.15s ease;
+}
+
+.create_input_wrap:focus-within {
+    border-color: var(--primary-text);
+}
+
+.create_input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+    border: none;
+    background: transparent;
+    outline: none;
+    font-size: 0.82rem;
+    color: var(--primary-text);
+}
+
+.create_input::placeholder {
+    color: var(--secondary-text);
 }
 
 .name_input_row {
@@ -117,25 +154,28 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding-inline: 8px;
+    width: 26px;
+    height: 26px;
+    padding: 0;
     border: none;
-    border-radius: 4px;
-    background: none;
+    border-radius: 50%;
+    background-color: var(--tertiary);
     cursor: pointer;
     flex-shrink: 0;
+    transition: background-color 0.15s ease, opacity 0.15s ease;
 }
 
 .save_btn svg {
     color: var(--primary-text);
-    transition: opacity 0.2s ease;
 }
 
-.save_btn:hover svg {
-    opacity: 0.7;
+.save_btn:hover:not(:disabled) {
+    background-color: var(--tertiary-hover);
 }
 
 .save_btn:disabled {
-    opacity: 0.5;
+    background: transparent;
+    opacity: 0.4;
     cursor: not-allowed;
 }
 
@@ -227,24 +267,28 @@
     align-items: center;
     gap: 2px;
     flex-shrink: 0;
+    opacity: 0;
+    will-change: opacity;
+    transition: opacity 0.12s ease;
+}
+
+.item:hover .item_actions,
+.item:focus-within .item_actions {
+    opacity: 1;
 }
 
 .action_btn {
     display: flex;
     align-items: center;
     justify-content: center;
+    flex-shrink: 0;
     padding: 4px;
     border: none;
     background: none;
     color: var(--secondary-text);
     cursor: pointer;
     border-radius: 4px;
-    opacity: 0;
-    transition: all 0.1s ease;
-}
-
-.item:hover .action_btn {
-    opacity: 1;
+    transition: background-color 0.1s ease, color 0.1s ease;
 }
 
 .action_btn:hover {

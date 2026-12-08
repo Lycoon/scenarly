@@ -9,7 +9,7 @@ Ouvrez **Paramètres > Langue**. Trois réglages distincts sont disponibles : vo
 
 | Paramètre | Ce qu'il modifie | Où il est conservé |
 | --- | --- | --- |
-| **Langue d'affichage** | La langue des menus et des messages de Scenarly | Sur votre compte lorsque vous êtes connecté, sinon sur cet appareil |
+| **Interface** | La langue des menus et des messages de Scenarly | Sur votre compte lorsque vous êtes connecté, sinon sur cet appareil |
 | **Correcteur orthographique** | Le dictionnaire utilisé pour vérifier votre scénario | Sur cet appareil |
 | **Dictée vocale** | La langue que vous parlez lors de la dictée | Sur cet appareil |
 

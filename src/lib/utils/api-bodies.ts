@@ -90,8 +90,10 @@ export const UI_LANGUAGES = [
     "pl",
     "tr",
     "zh",
+    "zh-TW",
     "ko",
     "ja",
+    "hi",
 ] as const satisfies readonly UserLanguage[];
 
 export const CheckoutBodySchema = PlanBodySchema.extend({

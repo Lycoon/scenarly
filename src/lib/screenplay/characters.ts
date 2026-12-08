@@ -158,6 +158,7 @@ export const getCharacter = (
 export const getCharacterNames = (screenplay: Screenplay): string[] => {
     if (!screenplay) return [];
 
+    const seen = new Set<string>();
     const characters: string[] = [];
 
     for (let i = 0; i < screenplay.length; i++) {
@@ -173,7 +174,8 @@ export const getCharacterNames = (screenplay: Screenplay): string[] => {
         // Remove parenthetical extensions like "(V.O.)" or "(O.S.)"
         const cleanName = upperName.replace(/\s*\(.*?\)\s*$/, "").trim();
 
-        if (cleanName && !characters.includes(cleanName)) {
+        if (cleanName && !seen.has(cleanName)) {
+            seen.add(cleanName);
             characters.push(cleanName);
         }
     }

@@ -2,7 +2,11 @@
 
 import { useContext, useState, useRef, useMemo } from "react";
 import { useTranslations } from "next-intl";
+import { AlertTriangle, Download, Loader2 } from "lucide-react";
 import { ProjectContext } from "@src/context/ProjectContext";
+import { DashboardContext } from "@src/context/DashboardContext";
+import { useCjkFont } from "@src/context/CjkFontContext";
+import { CJK_FONT_DOWNLOAD_SIZE_BYTES, formatFontSize, hasCjkCharacters } from "@src/lib/fonts/cjk-fonts";
 import { REVISION_COLORS } from "@src/lib/screenplay/revisions";
 import { createPageChromeResolver } from "@src/lib/screenplay/extensions/pagination-extension";
 import { useCookieUser, useCachedProjectInfo, useProjectIdFromUrl, useProjectMembership } from "@src/lib/utils/hooks";
@@ -20,6 +24,7 @@ import { getExportAdapter } from "@src/lib/adapters/registry";
 import { ExportFormat } from "@src/lib/utils/enums";
 import { BaseExportOptions } from "@src/lib/adapters/screenplay-adapter";
 import Dropdown, { DropdownOption } from "@components/utils/Dropdown";
+import SegmentedSwap, { SegmentedOption } from "@components/utils/SegmentedSwap";
 import { PDFExportOptions, RevisionExportMode } from "@src/lib/adapters/pdf/pdf-adapter";
 import { ScenarlyExportOptions } from "@src/lib/adapters/scenarly/scenarly-adapter";
 import { TextExportOptions } from "@src/lib/adapters/text/text-adapter";
@@ -54,7 +59,17 @@ const parsePageRanges = (input: string): Array<[number, number]> => {
 
 const ExportProject = () => {
     const t = useTranslations("export");
+    const tLang = useTranslations("language");
     const { user } = useCookieUser();
+    const { setActiveTab } = useContext(DashboardContext);
+    const {
+        isInstalled: cjkInstalled,
+        isChecking: cjkChecking,
+        isDownloading: cjkDownloading,
+        downloadProgress: cjkProgress,
+        downloadError: cjkError,
+        installCjkFont,
+    } = useCjkFont();
     const importAccept = useImportAccept();
     const {
         project: membership,
@@ -97,6 +112,7 @@ const ExportProject = () => {
     const [readableExport, setReadableExport] = useState<boolean>(false);
     const [isExporting, setExporting] = useState(false);
     const [progress, setProgress] = useState(0);
+    const [cjkExportBlocked, setCjkExportBlocked] = useState(false);
 
     // Reference for the hidden file input
     const fileInputRef = useRef<HTMLInputElement>(null);
@@ -134,6 +150,18 @@ const ExportProject = () => {
         if (selectedRevisions.length === 0) setSelectedRevisions(availableRevisions);
     };
 
+    const hasCjkInExport = useMemo(() => {
+        if (format !== ExportFormat.PDF) return false;
+        const scriptText = editor?.state.doc.textContent ?? "";
+        const titleText = includeTitlePage ? (titlePageEditor?.state.doc.textContent ?? "") : "";
+        return (
+            hasCjkCharacters(scriptText) ||
+            hasCjkCharacters(titleText) ||
+            hasCjkCharacters(contdLabel ?? "") ||
+            hasCjkCharacters(moreLabel ?? "")
+        );
+    }, [format, editor, titlePageEditor, includeTitlePage, contdLabel, moreLabel]);
+
     if (!isLocalOnly && (!membership || !user)) return null;
 
     // --- Import Logic ---
@@ -153,7 +181,18 @@ const ExportProject = () => {
         event.target.value = ""; // Reset input so the same file can be selected again if needed
     };
 
-    const handleExport = async () => {
+    const cjkMissingForPdf = format === ExportFormat.PDF && !cjkChecking && !cjkInstalled && hasCjkInExport;
+    const cjkDownloadPct =
+        cjkProgress && cjkProgress.total > 0
+            ? Math.min(100, Math.round((cjkProgress.loaded / cjkProgress.total) * 100))
+            : null;
+
+    const handleExport = async (ignoreMissingCjk = false) => {
+        if (format === ExportFormat.PDF && hasCjkInExport && !cjkInstalled && !ignoreMissingCjk) {
+            setCjkExportBlocked(true);
+            return;
+        }
+        setCjkExportBlocked(false);
         setExporting(true);
 
         // Use membership title if available, otherwise use local title
@@ -279,11 +318,26 @@ const ExportProject = () => {
         { value: ExportFormat.SCENARLY, label: t("formatOptions.scenarly") },
     ];
 
-    const revisionExportOptions: DropdownOption[] = [
-        { value: "none", label: t("revisionExportOptions.none") },
-        { value: "colored", label: t("revisionExportOptions.colored") },
-        { value: "bw", label: t("revisionExportOptions.bw") },
+    const revisionExportModes: SegmentedOption<RevisionExportMode>[] = [
+        { id: "colored", label: t("revisionExportOptions.colored") },
+        { id: "bw", label: t("revisionExportOptions.bw") },
+        { id: "none", label: t("revisionExportOptions.none") },
     ];
+
+    const pageModes: SegmentedOption<PageMode>[] = [
+        { id: "all", label: t("allPages") },
+        { id: "ranges", label: t("pageRanges") },
+        {
+            id: "revisions",
+            label: t("revisions"),
+            disabled: availableRevisions.length === 0,
+        },
+    ];
+
+    const handlePageModeChange = (mode: PageMode) => {
+        if (mode === "revisions") selectRevisionsMode();
+        else setPageMode(mode);
+    };
 
     return (
         <div className={sharedStyles.settingsForm}>
@@ -380,119 +434,6 @@ const ExportProject = () => {
                 </div>
             </div>
 
-            {/* --- Pages to export (PDF only): mutually exclusive choice --- */}
-            {format === ExportFormat.PDF && (
-                <div className={sharedStyles.formGroup}>
-                    <span className={sharedStyles.sectionTitle}>{t("pageSelectionLabel")}</span>
-
-                    <div className={styles.radioGroup}>
-                        {/* All pages */}
-                        <div
-                            className={`${optionCard.optionCard} ${pageMode === "all" ? optionCard.active : ""}`}
-                            onClick={() => setPageMode("all")}
-                        >
-                            <span className={`${styles.radio} ${pageMode === "all" ? styles.radioActive : ""}`}>
-                                {pageMode === "all" && <span className={styles.radioDot} />}
-                            </span>
-                            <div className={optionCard.optionInfo}>
-                                <span className={optionCard.optionTitle}>{t("allPages")}</span>
-                                <span className={optionCard.optionDesc}>{t("allPagesDesc")}</span>
-                            </div>
-                        </div>
-
-                        {/* Pages — explicit ranges */}
-                        <div
-                            className={`${optionCard.optionCard} ${optionCard.optionCardExpandable} ${
-                                pageMode === "ranges" ? optionCard.active : ""
-                            }`}
-                            onClick={() => setPageMode("ranges")}
-                        >
-                            <div className={optionCard.optionRow}>
-                                <span className={`${styles.radio} ${pageMode === "ranges" ? styles.radioActive : ""}`}>
-                                    {pageMode === "ranges" && <span className={styles.radioDot} />}
-                                </span>
-                                <div className={optionCard.optionInfo}>
-                                    <span className={optionCard.optionTitle}>{t("pageRanges")}</span>
-                                    <span className={optionCard.optionDesc}>{t("pageRangesDesc")}</span>
-                                </div>
-                            </div>
-                            {pageMode === "ranges" && (
-                                <>
-                                    <input
-                                        value={pageRangesText}
-                                        onChange={(e) => setPageRangesText(e.target.value)}
-                                        placeholder={t("pageRangesPlaceholder")}
-                                        className={`${sharedStyles.input} ${styles.passwordInput}`}
-                                        onClick={(e) => e.stopPropagation()}
-                                    />
-                                    <div
-                                        className={styles.subOption}
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            setRenumberPages(!renumberPages);
-                                        }}
-                                    >
-                                        <div
-                                            className={`${optionCard.checkbox} ${
-                                                renumberPages ? styles.subOptionChecked : ""
-                                            }`}
-                                        >
-                                            {renumberPages && <div className={optionCard.checkInner} />}
-                                        </div>
-                                        <div className={optionCard.optionInfo}>
-                                            <span className={optionCard.optionTitle}>{t("renumberPages")}</span>
-                                            <span className={optionCard.optionDesc}>{t("renumberPagesDesc")}</span>
-                                        </div>
-                                    </div>
-                                </>
-                            )}
-                        </div>
-
-                        {/* Revisions — pick which revision colours to export */}
-                        <div
-                            className={`${optionCard.optionCard} ${optionCard.optionCardExpandable} ${
-                                pageMode === "revisions" ? optionCard.active : ""
-                            } ${availableRevisions.length === 0 ? styles.includeCardDisabled : ""}`}
-                            onClick={selectRevisionsMode}
-                        >
-                            <div className={optionCard.optionRow}>
-                                <span
-                                    className={`${styles.radio} ${pageMode === "revisions" ? styles.radioActive : ""}`}
-                                >
-                                    {pageMode === "revisions" && <span className={styles.radioDot} />}
-                                </span>
-                                <div className={optionCard.optionInfo}>
-                                    <span className={optionCard.optionTitle}>{t("revisions")}</span>
-                                    <span className={optionCard.optionDesc}>{t("revisionsDesc")}</span>
-                                </div>
-                            </div>
-                            {pageMode === "revisions" && availableRevisions.length > 0 && (
-                                <div className={styles.revisionChips} onClick={(e) => e.stopPropagation()}>
-                                    {availableRevisions.map((i) => {
-                                        const on = selectedRevisions.includes(i);
-                                        return (
-                                            <button
-                                                type="button"
-                                                key={i}
-                                                className={`${styles.revisionChip} ${on ? styles.revisionChipActive : ""}`}
-                                                style={on ? { borderColor: REVISION_COLORS[i].value } : undefined}
-                                                onClick={() => toggleRevision(i)}
-                                            >
-                                                <span
-                                                    className={styles.revisionDot}
-                                                    style={{ backgroundColor: REVISION_COLORS[i].value }}
-                                                />
-                                                {REVISION_COLORS[i].name}
-                                            </button>
-                                        );
-                                    })}
-                                </div>
-                            )}
-                        </div>
-                    </div>
-                </div>
-            )}
-
             {/* --- Readable JSON (Scenarly only) --- */}
             {format === ExportFormat.SCENARLY && (
                 <div className={styles.options}>
@@ -574,15 +515,75 @@ const ExportProject = () => {
                 </div>
             )}
 
-            {/* --- Revision rendering (PDF only): none / coloured / black & white. --- */}
+            {/* --- Pages to export (PDF only): inline mode swap + active mode config --- */}
+            {format === ExportFormat.PDF && (
+                <div className={sharedStyles.formGroup}>
+                    <span className={sharedStyles.sectionTitle}>{t("pageSelectionLabel")}</span>
+
+                    <SegmentedSwap
+                        options={pageModes}
+                        value={pageMode}
+                        onChange={handlePageModeChange}
+                        ariaLabel={t("pageSelectionLabel")}
+                    />
+
+                    {pageMode === "ranges" && (
+                        <div className={styles.pageModeConfig}>
+                            <input
+                                value={pageRangesText}
+                                onChange={(e) => setPageRangesText(e.target.value)}
+                                placeholder={t("pageRangesPlaceholder")}
+                                className={sharedStyles.input}
+                            />
+                            <div
+                                className={`${optionCard.optionCard} ${renumberPages ? optionCard.active : ""}`}
+                                onClick={() => setRenumberPages(!renumberPages)}
+                            >
+                                <div className={optionCard.checkbox}>
+                                    {renumberPages && <div className={optionCard.checkInner} />}
+                                </div>
+                                <div className={optionCard.optionInfo}>
+                                    <span className={optionCard.optionTitle}>{t("renumberPages")}</span>
+                                    <span className={optionCard.optionDesc}>{t("renumberPagesDesc")}</span>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {pageMode === "revisions" && availableRevisions.length > 0 && (
+                        <div className={styles.revisionChips}>
+                            {availableRevisions.map((i) => {
+                                const on = selectedRevisions.includes(i);
+                                return (
+                                    <button
+                                        type="button"
+                                        key={i}
+                                        className={`${styles.revisionChip} ${on ? styles.revisionChipActive : ""}`}
+                                        style={on ? { borderColor: REVISION_COLORS[i].value } : undefined}
+                                        onClick={() => toggleRevision(i)}
+                                    >
+                                        <span
+                                            className={styles.revisionDot}
+                                            style={{ backgroundColor: REVISION_COLORS[i].value }}
+                                        />
+                                        {REVISION_COLORS[i].name}
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    )}
+                </div>
+            )}
+
+            {/* --- Revision rendering (PDF only): coloured / black & white / none. --- */}
             {format === ExportFormat.PDF && (
                 <div className={sharedStyles.formGroup}>
                     <span className={sharedStyles.sectionTitle}>{t("revisionExportLabel")}</span>
-                    <Dropdown
+                    <SegmentedSwap
+                        options={revisionExportModes}
                         value={revisionExport}
-                        onChange={(value) => setRevisionExport(value as RevisionExportMode)}
-                        options={revisionExportOptions}
-                        className={`${sharedStyles.input} ${styles.input}`}
+                        onChange={setRevisionExport}
+                        ariaLabel={t("revisionExportLabel")}
                     />
                 </div>
             )}
@@ -604,12 +605,71 @@ const ExportProject = () => {
                 </div>
             )}
 
-            <div className={sharedStyles.formActions}>
-                <button onClick={handleExport} disabled={isExporting} className={`${sharedStyles.formBtn}`}>
-                    {isExporting
-                        ? (progress > 0 ? t("exportingProgress", { progress: Math.round(progress) }) : t("exporting"))
-                        : t("exportBtn")}
-                </button>
+            <div className={styles.exportFooter}>
+                {cjkMissingForPdf && (
+                    <div className={styles.cjkWarningCard} role="alert">
+                        <div className={styles.cjkWarningHeader}>
+                            <AlertTriangle size={16} className={styles.cjkWarningIcon} />
+                            <div className={styles.cjkWarningCopy}>
+                                <span className={styles.cjkWarningTitle}>{t("cjkMissingTitle")}</span>
+                                <span className={styles.cjkWarningDesc}>
+                                    {cjkExportBlocked
+                                        ? t("cjkMissingBlockedDesc")
+                                        : t("cjkMissingDesc", { size: formatFontSize(CJK_FONT_DOWNLOAD_SIZE_BYTES) })}
+                                </span>
+                            </div>
+                        </div>
+                        {cjkError && <span className={styles.cjkWarningError}>{tLang("cjkFontError")}</span>}
+                        <div className={styles.cjkWarningActions}>
+                            <button
+                                type="button"
+                                className={styles.cjkWarningBtnPrimary}
+                                disabled={cjkDownloading}
+                                onClick={() => void installCjkFont()}
+                            >
+                                {cjkDownloading ? (
+                                    <>
+                                        <Loader2 size={14} className={styles.cjkSpin} />
+                                        <span>
+                                            {cjkDownloadPct !== null
+                                                ? tLang("cjkPromptDownloadingProgress", { progress: cjkDownloadPct })
+                                                : tLang("cjkPromptDownloading")}
+                                        </span>
+                                    </>
+                                ) : (
+                                    <>
+                                        <Download size={14} />
+                                        <span>{t("cjkMissingDownload")}</span>
+                                    </>
+                                )}
+                            </button>
+                            <button
+                                type="button"
+                                className={styles.cjkWarningBtnSecondary}
+                                onClick={() => setActiveTab("Language", { section: "fonts" })}
+                            >
+                                {t("cjkMissingOpenLanguage")}
+                            </button>
+                            {cjkExportBlocked && (
+                                <button
+                                    type="button"
+                                    className={styles.cjkWarningBtnSecondary}
+                                    onClick={() => void handleExport(true)}
+                                >
+                                    {t("cjkMissingExportAnyway")}
+                                </button>
+                            )}
+                        </div>
+                    </div>
+                )}
+
+                <div className={styles.exportActions}>
+                    <button onClick={() => void handleExport()} disabled={isExporting} className={`${sharedStyles.formBtn}`}>
+                        {isExporting
+                            ? (progress > 0 ? t("exportingProgress", { progress: Math.round(progress) }) : t("exporting"))
+                            : t("exportBtn")}
+                    </button>
+                </div>
             </div>
         </div>
     );

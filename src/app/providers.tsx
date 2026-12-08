@@ -10,6 +10,7 @@ import { DashboardContextProvider } from "@src/context/DashboardContext";
 import { LocaleContextProvider, useLocale } from "@src/context/LocaleContext";
 import { SpellcheckProvider } from "@src/context/SpellcheckContext";
 import { ReadAloudProvider } from "@src/context/ReadAloudContext";
+import { CjkFontProvider } from "@src/context/CjkFontContext";
 import fetcher from "@src/lib/fetcher";
 import { UPDATE_REQUIRED_STATUS } from "@src/lib/client-version";
 import UpdateRequiredScreen from "@components/utils/UpdateRequiredScreen";
@@ -107,10 +108,12 @@ export function Providers({ children }: { children: ReactNode }) {
                             >
                                 <SpellcheckProvider>
                                     <ReadAloudProvider>
-                                        <LocaleSync />
-                                        <DesktopContextMenuGuard />
-                                        {children}
-                                        <UpdateRequiredScreen />
+                                        <CjkFontProvider>
+                                            <LocaleSync />
+                                            <DesktopContextMenuGuard />
+                                            {children}
+                                            <UpdateRequiredScreen />
+                                        </CjkFontProvider>
                                     </ReadAloudProvider>
                                 </SpellcheckProvider>
                             </ThemeProvider>
