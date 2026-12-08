@@ -203,8 +203,11 @@
     opacity: 0.88;
 }
 
+/* Global `p, span` and `svg` rules in globals.css force `color: var(--primary-text)`,
+ * which paints the label the same colour as this inverted button's background. */
+.cjk_download_btn span,
 .cjk_download_btn svg {
-    color: var(--primary);
+    color: inherit;
 }
 
 .cjk_dismiss_btn {

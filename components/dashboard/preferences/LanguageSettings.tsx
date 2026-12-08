@@ -6,6 +6,7 @@ import sharedStyles from "../project/ProjectSettings.module.css";
 import styles from "./SpellcheckSettings.module.css";
 import Section, { SettingsSectionGroup as SectionGroup } from "@components/dashboard/SettingsSection";
 import { UserLanguage } from "@src/lib/utils/types";
+import { DashboardContext } from "@src/context/DashboardContext";
 import { useLocale } from "@src/context/LocaleContext";
 import { useCjkFont } from "@src/context/CjkFontContext";
 import { CJK_FONT_DOWNLOAD_SIZE_BYTES, formatFontSize } from "@src/lib/fonts/cjk-fonts";
@@ -67,6 +68,7 @@ const LanguageSettings = () => {
         setActiveModel,
     } = useReadAloud();
     const { repository } = useContext(ProjectContext);
+    const { targetSection } = useContext(DashboardContext);
 
     const [wordInput, setWordInput] = useState("");
     const [customWords, setCustomWords] = useState<string[]>([]);
@@ -227,63 +229,59 @@ const LanguageSettings = () => {
 
             <Section title={t("spellcheckLabel")}>
                 <p className={sharedStyles.helpText}>{t("spellcheckHelpText")}</p>
-                <div className={hasProjectDict ? styles.spellcheckGroup : undefined}>
-                    <Dropdown
-                        value={spellcheckLang ?? "en"}
-                        onChange={handleSpellcheckChange}
-                        options={spellcheckOptions}
-                        className={
-                            hasProjectDict ? `${sharedStyles.input} ${styles.spellcheckDropdown}` : sharedStyles.input
-                        }
-                    />
+                <Dropdown
+                    value={spellcheckLang ?? "en"}
+                    onChange={handleSpellcheckChange}
+                    options={spellcheckOptions}
+                    className={sharedStyles.input}
+                />
 
-                    {hasProjectDict && (
-                        <div className={styles.dictSection}>
-                            <div className={styles.dictCardHeader}>
-                                <BookOpen size={14} className={styles.triggerIcon} />
-                                <span className={styles.dictCardTitle}>{t("customDictLabel")}</span>
-                                {customWords.length > 0 && (
-                                    <span className={styles.dictCardBadge}>{customWords.length}</span>
-                                )}
-                            </div>
-
-                            <div className={styles.wordInputRow}>
-                                <input
-                                    value={wordInput}
-                                    onChange={(e) => setWordInput(e.target.value)}
-                                    onKeyDown={(e) => {
-                                        if (e.key === "Enter") handleAddWord();
-                                    }}
-                                />
-                                <button
-                                    className={styles.addBtn}
-                                    onClick={handleAddWord}
-                                    disabled={!wordInput.trim()}
-                                >
-                                    <Plus size={14} />
-                                    {t("customDictAdd")}
-                                </button>
-                            </div>
+                {hasProjectDict && (
+                    <div className={styles.dictSection}>
+                        <div className={styles.dictHeader}>
+                            <BookOpen size={14} className={styles.triggerIcon} />
+                            <span className={styles.dictTitle}>{t("customDictLabel")}</span>
                             {customWords.length > 0 && (
-                                <div className={styles.wordList}>
-                                    {customWords.map((word) => (
-                                        <div key={word} className={styles.wordItem}>
-                                            <span className={styles.wordText}>{word}</span>
-                                            <button
-                                                type="button"
-                                                className={styles.removeWordBtn}
-                                                onClick={() => handleRemoveWord(word)}
-                                            >
-                                                <X size={12} />
-                                            </button>
-                                        </div>
-                                    ))}
-                                </div>
+                                <span className={styles.dictBadge}>{customWords.length}</span>
                             )}
-                            <p className={sharedStyles.helpText}>{t("customDictHelpText")}</p>
                         </div>
-                    )}
-                </div>
+                        <p className={sharedStyles.helpText}>{t("customDictHelpText")}</p>
+                        <div className={styles.wordInputRow}>
+                            <input
+                                value={wordInput}
+                                onChange={(e) => setWordInput(e.target.value)}
+                                onKeyDown={(e) => {
+                                    if (e.key === "Enter") handleAddWord();
+                                }}
+                            />
+                            <button
+                                type="button"
+                                className={styles.addBtn}
+                                onClick={handleAddWord}
+                                disabled={!wordInput.trim()}
+                            >
+                                <Plus size={14} />
+                                {t("customDictAdd")}
+                            </button>
+                        </div>
+                        {customWords.length > 0 && (
+                            <div className={styles.wordList}>
+                                {customWords.map((word) => (
+                                    <div key={word} className={styles.wordItem}>
+                                        <span className={styles.wordText}>{word}</span>
+                                        <button
+                                            type="button"
+                                            className={styles.removeWordBtn}
+                                            onClick={() => handleRemoveWord(word)}
+                                        >
+                                            <X size={12} />
+                                        </button>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+                    </div>
+                )}
             </Section>
 
             {dictationSupported && (
@@ -365,7 +363,7 @@ const LanguageSettings = () => {
                 </Section>
             )}
 
-            <Section title={t("fontsLabel")}>
+            <Section title={t("fontsLabel")} defaultOpen={targetSection === "fonts"}>
                 <p className={sharedStyles.helpText}>{t("fontsHelpText")}</p>
                 <div className={styles.voiceList}>
                     {[

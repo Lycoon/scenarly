@@ -605,69 +605,71 @@ const ExportProject = () => {
                 </div>
             )}
 
-            {cjkMissingForPdf && (
-                <div className={styles.cjkWarningCard} role="alert">
-                    <div className={styles.cjkWarningHeader}>
-                        <AlertTriangle size={16} className={styles.cjkWarningIcon} />
-                        <div className={styles.cjkWarningCopy}>
-                            <span className={styles.cjkWarningTitle}>{t("cjkMissingTitle")}</span>
-                            <span className={styles.cjkWarningDesc}>
-                                {cjkExportBlocked
-                                    ? t("cjkMissingBlockedDesc")
-                                    : t("cjkMissingDesc", { size: formatFontSize(CJK_FONT_DOWNLOAD_SIZE_BYTES) })}
-                            </span>
+            <div className={styles.exportFooter}>
+                {cjkMissingForPdf && (
+                    <div className={styles.cjkWarningCard} role="alert">
+                        <div className={styles.cjkWarningHeader}>
+                            <AlertTriangle size={16} className={styles.cjkWarningIcon} />
+                            <div className={styles.cjkWarningCopy}>
+                                <span className={styles.cjkWarningTitle}>{t("cjkMissingTitle")}</span>
+                                <span className={styles.cjkWarningDesc}>
+                                    {cjkExportBlocked
+                                        ? t("cjkMissingBlockedDesc")
+                                        : t("cjkMissingDesc", { size: formatFontSize(CJK_FONT_DOWNLOAD_SIZE_BYTES) })}
+                                </span>
+                            </div>
                         </div>
-                    </div>
-                    {cjkError && <span className={styles.cjkWarningError}>{tLang("cjkFontError")}</span>}
-                    <div className={styles.cjkWarningActions}>
-                        <button
-                            type="button"
-                            className={styles.cjkWarningBtnPrimary}
-                            disabled={cjkDownloading}
-                            onClick={() => void installCjkFont()}
-                        >
-                            {cjkDownloading ? (
-                                <>
-                                    <Loader2 size={14} className={styles.cjkSpin} />
-                                    <span>
-                                        {cjkDownloadPct !== null
-                                            ? tLang("cjkPromptDownloadingProgress", { progress: cjkDownloadPct })
-                                            : tLang("cjkPromptDownloading")}
-                                    </span>
-                                </>
-                            ) : (
-                                <>
-                                    <Download size={14} />
-                                    <span>{t("cjkMissingDownload")}</span>
-                                </>
-                            )}
-                        </button>
-                        <button
-                            type="button"
-                            className={styles.cjkWarningBtnSecondary}
-                            onClick={() => setActiveTab("Language")}
-                        >
-                            {t("cjkMissingOpenLanguage")}
-                        </button>
-                        {cjkExportBlocked && (
+                        {cjkError && <span className={styles.cjkWarningError}>{tLang("cjkFontError")}</span>}
+                        <div className={styles.cjkWarningActions}>
+                            <button
+                                type="button"
+                                className={styles.cjkWarningBtnPrimary}
+                                disabled={cjkDownloading}
+                                onClick={() => void installCjkFont()}
+                            >
+                                {cjkDownloading ? (
+                                    <>
+                                        <Loader2 size={14} className={styles.cjkSpin} />
+                                        <span>
+                                            {cjkDownloadPct !== null
+                                                ? tLang("cjkPromptDownloadingProgress", { progress: cjkDownloadPct })
+                                                : tLang("cjkPromptDownloading")}
+                                        </span>
+                                    </>
+                                ) : (
+                                    <>
+                                        <Download size={14} />
+                                        <span>{t("cjkMissingDownload")}</span>
+                                    </>
+                                )}
+                            </button>
                             <button
                                 type="button"
                                 className={styles.cjkWarningBtnSecondary}
-                                onClick={() => void handleExport(true)}
+                                onClick={() => setActiveTab("Language", { section: "fonts" })}
                             >
-                                {t("cjkMissingExportAnyway")}
+                                {t("cjkMissingOpenLanguage")}
                             </button>
-                        )}
+                            {cjkExportBlocked && (
+                                <button
+                                    type="button"
+                                    className={styles.cjkWarningBtnSecondary}
+                                    onClick={() => void handleExport(true)}
+                                >
+                                    {t("cjkMissingExportAnyway")}
+                                </button>
+                            )}
+                        </div>
                     </div>
-                </div>
-            )}
+                )}
 
-            <div className={sharedStyles.formActions}>
-                <button onClick={() => void handleExport()} disabled={isExporting} className={`${sharedStyles.formBtn}`}>
-                    {isExporting
-                        ? (progress > 0 ? t("exportingProgress", { progress: Math.round(progress) }) : t("exporting"))
-                        : t("exportBtn")}
-                </button>
+                <div className={styles.exportActions}>
+                    <button onClick={() => void handleExport()} disabled={isExporting} className={`${sharedStyles.formBtn}`}>
+                        {isExporting
+                            ? (progress > 0 ? t("exportingProgress", { progress: Math.round(progress) }) : t("exporting"))
+                            : t("exportBtn")}
+                    </button>
+                </div>
             </div>
         </div>
     );
