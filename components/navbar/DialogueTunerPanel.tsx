@@ -46,13 +46,8 @@ const DEFAULT_VIEWPORT_HEIGHT = 420;
 const OVERSCAN_ITEMS = 6;
 const EDIT_RESCAN_DEBOUNCE_MS = 250;
 
-/** Heuristic height before a row is measured (1 / 2 / 3 clamped lines + meta + padding). */
-const estimateRowHeight = (d: TunedDialogue): number => {
-    const len = d.text.length;
-    if (len <= 36) return 54;
-    if (len <= 74) return 71;
-    return 88;
-};
+/** Heuristic height before a row is measured (1 / 2 clamped lines + meta + padding). */
+const estimateRowHeight = (d: TunedDialogue): number => (d.text.length <= 36 ? 54 : 71);
 
 const findFirstIndexAtOrAfter = (offsets: Float64Array, count: number, y: number): number => {
     let lo = 0;
@@ -187,6 +182,34 @@ const DialogueTunerPanel = ({ isOpen, onClose, triggerRef }: DialogueTunerPanelP
     // Click outside to close — the navbar trigger excepted, so re-tapping it
     // dismisses the panel instead of closing and re-opening it.
     useDismissOnOutsidePress(isOpen, onClose, panelRef, triggerRef);
+
+    // On phone the panel is a fixed sheet over the top of the page (see the CSS),
+    // so publish how far down it reaches: the lit speech takes that as its
+    // scroll-margin (scenarly.css) and so centres in the strip left uncovered
+    // rather than behind the sheet. A layout effect, so it is set before the
+    // first jump scrolls. Desktop's panel hangs off to the side of the page
+    // rather than across it, so it publishes nothing and centring is unchanged
+    // there. Same breakpoint as the sheet rule in the CSS.
+    useLayoutEffect(() => {
+        const el = panelRef.current;
+        if (!isOpen || !el) return;
+        const root = document.documentElement;
+        const sheetQuery = window.matchMedia("(max-width: 767px)");
+        const sync = () => {
+            if (sheetQuery.matches) root.style.setProperty("--dialogue-tuner-cover", `${el.getBoundingClientRect().bottom}px`);
+            else root.style.removeProperty("--dialogue-tuner-cover");
+        };
+        sync();
+        // The sheet grows as the scan fills the list and as the character changes.
+        const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(sync);
+        ro?.observe(el);
+        sheetQuery.addEventListener("change", sync);
+        return () => {
+            ro?.disconnect();
+            sheetQuery.removeEventListener("change", sync);
+            root.style.removeProperty("--dialogue-tuner-cover");
+        };
+    }, [isOpen]);
 
     // Skip scanning characters while the panel is closed so typing doesn't
     // rebuild the character dropdown on every keystroke.

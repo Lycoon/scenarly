@@ -176,7 +176,9 @@ services:
         configs:
             - source: metrics_bearer_token
               target: /etc/prometheus/bearer-token
-              mode: 0400
+              # Mounted root-owned, so it must be world-readable: Prometheus runs
+              # as nobody, the only user in its container.
+              mode: 0444
         networks:
             - internal
         depends_on:

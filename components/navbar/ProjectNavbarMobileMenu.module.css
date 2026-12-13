@@ -55,20 +55,6 @@
     justify-content: space-between;
     gap: 8px;
     margin-bottom: 8px;
-    /* Match the left inset of the group labels / items / title row below (all
-     * padding-left: 12px) so the "Menu" title lines up with them. */
-    padding-left: 12px;
-}
-
-/* Same type as the other phone drawer titles (DashboardModal .sidebarTitle,
- * ProjectPageContainer .sidebar_title) — the drawers swap in for each other in
- * place, so their headers must read as one. The element carries the face: like
- * those two this is an <h2>, which is what globals.css gives Josefin. Weight
- * stays 600 here rather than the heading rule's bold. */
-.header_title {
-    font-size: 1.2rem;
-    font-weight: 600;
-    color: var(--primary-text);
 }
 
 /* Shared drawer close-button look — kept identical to the dashboard drawer's
@@ -92,29 +78,25 @@
     color: var(--primary-text);
 }
 
+/* flex-shrink: 0 — the drawer is a fixed-height scrolling flex column, and an
+ * empty 1px child is the first thing it shrinks to nothing once the list runs
+ * past the screen, which made this line vanish on most phones. */
 .separator {
+    flex-shrink: 0;
     height: 1px;
     background-color: var(--separator);
     margin: 8px 0;
 }
 
-/* Editable title row at the top of the menu. The field is the row's only child —
- * the desktop's save glyph beside it would only summarise the target rows sitting
- * right below it here — so it takes the full width, on the same 12px inset as the
- * items and group labels under it. */
-.title_row {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    padding: 6px 12px 12px;
-}
-
+/* Editable project title, in the header beside the close button. Its box sits
+ * flush with the drawer's gutter and its 12px inner padding puts the text on
+ * the same line as the item labels below (all padding-left: 12px). */
 .title_input {
     flex: 1;
     min-width: 0;
     font-size: 1rem;
     font-weight: 600;
-    padding: 8px 10px;
+    padding: 8px 12px;
     border-radius: 8px;
     background-color: var(--secondary);
     color: var(--primary-text);

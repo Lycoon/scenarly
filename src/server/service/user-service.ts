@@ -51,4 +51,8 @@ export const countUsers = async () => {
     return repository.countAll();
 };
 
+export const countUsersByLanguage = async () => {
+    return repository.countByLanguage();
+};
+
 

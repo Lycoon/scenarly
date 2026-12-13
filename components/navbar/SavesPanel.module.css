@@ -139,15 +139,10 @@
     color: var(--secondary-text);
 }
 
-.name_input_row {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    width: 100%;
-}
-
-.name_input {
-    composes: text_input from "./navbar-shared.module.css";
+/* Inline rename pill. Its height matches the name + date stack it replaces
+   (see .item_info), so the row doesn't move when editing starts or ends. */
+.rename_wrap {
+    height: var(--item-info-h);
 }
 
 .save_btn {
@@ -229,6 +224,8 @@
     padding: 8px 12px 8px 16px;
     gap: 8px;
     transition: background-color 0.1s ease;
+    /* Name (18px) + gap (2px) + date (14px): pinned so the rename pill can match it. */
+    --item-info-h: 34px;
 }
 
 .item:hover {
@@ -241,10 +238,12 @@
     gap: 2px;
     min-width: 0;
     flex: 1;
+    height: var(--item-info-h);
 }
 
 .item_name {
     font-size: 0.82rem;
+    line-height: 18px;
     color: var(--primary-text);
     white-space: nowrap;
     overflow: hidden;
@@ -253,11 +252,13 @@
 
 .item_date {
     font-size: 0.7rem;
+    line-height: 14px;
     color: var(--secondary-text);
 }
 
 .item_date_main {
     font-size: 0.8rem;
+    line-height: 18px;
     color: var(--primary-text);
 }
 

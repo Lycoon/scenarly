@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
 import {
@@ -11,9 +11,11 @@ import {
     History,
     Lock,
     Menu,
+    MessagesSquare,
     Mic,
 } from "lucide-react";
 
+import { ProjectContext } from "@src/context/ProjectContext";
 import { useViewContext } from "@src/context/ViewContext";
 import { useActiveEditor } from "@src/lib/editor/use-active-editor";
 import { getDictationLanguage, useDictation } from "@src/lib/editor/use-dictation";
@@ -26,6 +28,7 @@ import { HistoryControls, MobileSaveTargets } from "./ProjectNavbarShared";
 import ProjectNavbarMobileMenu from "./ProjectNavbarMobileMenu";
 import SavesPanel from "./SavesPanel";
 import ProductionPanel from "./ProductionPanel";
+import DialogueTunerPanel from "./DialogueTunerPanel";
 import ScreenplaySearch from "./ScreenplaySearch";
 import AnalyticsModal from "@components/analytics/AnalyticsModal";
 import DashboardNavList from "@components/dashboard/DashboardNavList";
@@ -37,6 +40,9 @@ import navBtn from "@components/utils/NavbarIconButton.module.css";
 // Stable no-op subscribe for the mount gate below: the client/server snapshot is
 // fixed after hydration, so there is no external store to subscribe to.
 const emptySubscribe = () => () => {};
+
+/** The tool sheets that drop below the bar — one open at a time. */
+type ToolPanel = "saves" | "production" | "tuner";
 
 /**
  * Phone project navbar: a slim two-cluster bar (edit-mode controls + search/burger)
@@ -71,17 +77,18 @@ const ProjectNavbarMobile = () => {
         useViewContext();
     const activeEditor = useActiveEditor();
 
-    // Production, read-aloud and search all act on screenplay text, so they only
-    // belong on a panel that has a text editor behind it — not on a board canvas
-    // or the statistics view. Phone is single-panel, so the active editor being
-    // null is exactly "the open view has no text" (same test as the pen FAB in
-    // [ProjectWorkspace]). Saves and analytics stay: both are project-wide.
+    // Production, the dialogue tuner and search all act on screenplay text, so
+    // they only belong on a panel that has a text editor behind it — not on a
+    // board canvas or the statistics view. Phone is single-panel, so the active
+    // editor being null is exactly "the open view has no text" (same test as the
+    // pen FAB in [ProjectWorkspace]). Saves and analytics stay: both are
+    // project-wide.
     const isEditorView = !!activeEditor;
 
-    // The screenplay tools (saves/production) open one at a time as a
+    // The screenplay tools (saves/production/tuner) open one at a time as a
     // sheet below the bar; analytics is a full modal. Kept as a single value so
     // tapping one tool icon replaces whatever sheet was open.
-    const [activePanel, setActivePanel] = useState<null | "saves" | "production">(null);
+    const [activePanel, setActivePanel] = useState<null | ToolPanel>(null);
     const [isAnalyticsOpen, setIsAnalyticsOpen] = useState(false);
 
     // The cluster is folded away behind a chevron by default, as on the desktop
@@ -115,12 +122,13 @@ const ProjectNavbarMobile = () => {
     // re-opened it, so a sheet could only ever be dismissed by tapping elsewhere.
     const savesBtnRef = useRef<HTMLDivElement>(null);
     const productionBtnRef = useRef<HTMLDivElement>(null);
+    const tunerBtnRef = useRef<HTMLDivElement>(null);
 
     // Opening a tool sheet closes the side drawers and the burger menu so it
     // surfaces cleanly on top; tapping the same icon again dismisses it — this
     // toggle is now the only thing that decides that, the sheet's own dismissal
     // having stepped aside for its trigger. Mirrors the desktop bar's toggles.
-    const toggleTool = (panel: "saves" | "production") => {
+    const toggleTool = (panel: ToolPanel) => {
         const next = activePanel === panel ? null : panel;
         if (next) {
             setLeftSidebarOpen(false);
@@ -149,9 +157,28 @@ const ProjectNavbarMobile = () => {
     // Opening a board while one of the text-only sheets is up would leave it
     // stranded — its trigger has just left the bar, so re-tapping to dismiss is no
     // longer possible. Close it with the buttons.
-    if (!isEditorView && activePanel === "production") {
+    if (!isEditorView && (activePanel === "production" || activePanel === "tuner")) {
         setActivePanel(null);
     }
+
+    // "Tune dialogue..." in the sidebar's character menu lands here, as it does
+    // on the desktop bar: unfold the tools so the sheet's trigger is on screen to
+    // re-tap, and clear what the menu was opened from (the left drawer) so the
+    // faded script is visible behind the sheet. Leaving edit mode puts the tools
+    // cluster back in the bar (it is hidden while editing) and drops the keyboard.
+    const { onDialogueTunerRequest } = useContext(ProjectContext);
+    useEffect(
+        () =>
+            onDialogueTunerRequest(() => {
+                setLeftSidebarOpen(false);
+                setRightSidebarOpen(false);
+                setMobileMenuOpen(false);
+                setMobileEditMode(false);
+                setIsToolsOpen(true);
+                setActivePanel("tuner");
+            }),
+        [onDialogueTunerRequest, setLeftSidebarOpen, setRightSidebarOpen, setMobileMenuOpen, setMobileEditMode],
+    );
 
     // Voice dictation into the editor being written in. On phone the mic lives
     // HERE rather than in the editor footer, which sits behind the on-screen
@@ -299,6 +326,16 @@ const ProjectNavbarMobile = () => {
                                         <Lock size={18} />
                                     </div>
                                 )}
+                                {isEditorView && (
+                                    <div
+                                        ref={tunerBtnRef}
+                                        className={`${navBtn.button} ${navbar.mobile_icon} ${activePanel === "tuner" ? navBtn.active : ""}`}
+                                        onClick={() => toggleTool("tuner")}
+                                        aria-label={t("dialogueTuner")}
+                                    >
+                                        <MessagesSquare size={18} />
+                                    </div>
+                                )}
                                 <div
                                     className={`${navBtn.button} ${navbar.mobile_icon} ${isAnalyticsOpen ? navBtn.active : ""}`}
                                     onClick={openAnalytics}
@@ -314,8 +351,17 @@ const ProjectNavbarMobile = () => {
                     keyboard (MobileFormatToolbar); the sidebars open via the editor
                     edge chevrons; everything else is in the burger menu below. */}
                 <div className={navbar.mobile_right}>
+                    {/* Gives way to the unfolded tools on narrow phones, where the
+                        row can't hold both (see .mobile_search_slot). */}
                     {isInProject && isEditorView && (
-                        <ScreenplaySearch onOpen={closeDrawersForOverlay} />
+                        <div
+                            className={join(
+                                navbar.mobile_search_slot,
+                                isToolsOpen && !mobileEditMode ? navbar.mobile_search_yield : "",
+                            )}
+                        >
+                            <ScreenplaySearch onOpen={closeDrawersForOverlay} />
+                        </div>
                     )}
                     <div
                         className={`${navBtn.button} ${navbar.mobile_icon} ${mobileMenuOpen || isDashboardOpen ? navBtn.active : ""}`}
@@ -350,14 +396,16 @@ const ProjectNavbarMobile = () => {
             </nav>
 
             {isInProject && projectId && (
-                <ProjectNavbarMobileMenu isOpen={mobileMenuOpen} onClose={() => setMobileMenuOpen(false)}>
-                    {/* No save glyph beside the field, unlike the desktop title
-                        island: that glyph is a *summary* of the three targets,
-                        opened for the breakdown — and here the breakdown is
-                        already on screen, three rows below it. The width it took
-                        goes to the title instead, which on a 75vw drawer is the
-                        one thing short of room. */}
-                    <div className={mobileMenu.title_row}>
+                <ProjectNavbarMobileMenu
+                    isOpen={mobileMenuOpen}
+                    onClose={() => setMobileMenuOpen(false)}
+                    // The title field takes the header's place, beside the close
+                    // button: the drawer is plainly this project's menu, so a
+                    // generic "Dashboard" heading only cost a row. No save glyph
+                    // beside it, unlike the desktop title island: that glyph is a
+                    // *summary* of the three targets, and here the breakdown is
+                    // already on screen right below.
+                    header={
                         <input
                             type="text"
                             className={mobileMenu.title_input}
@@ -368,8 +416,8 @@ const ProjectNavbarMobile = () => {
                             }}
                             value={projectTitle}
                         />
-                    </div>
-
+                    }
+                >
                     {/* The bar has no room for the readout and no pointer to hover
                         it with, so the detail lives here as plain rows — the only
                         place the phone states where the project is saved. */}
@@ -424,6 +472,11 @@ const ProjectNavbarMobile = () => {
                             isOpen={activePanel === "production"}
                             onClose={() => setActivePanel(null)}
                             triggerRef={productionBtnRef}
+                        />
+                        <DialogueTunerPanel
+                            isOpen={activePanel === "tuner"}
+                            onClose={() => setActivePanel(null)}
+                            triggerRef={tunerBtnRef}
                         />
                     </>,
                     document.body,

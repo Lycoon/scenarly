@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { ProjectContext } from "@src/context/ProjectContext";
 import { useViewContext } from "@src/context/ViewContext";
 import { Scene } from "@src/lib/screenplay/scenes";
-import { focusOnPosition } from "@src/lib/screenplay/editor";
+import { useGoToScreenplayPosition } from "@src/lib/editor/use-go-to-screenplay-position";
 import { moveScene } from "@src/lib/screenplay/scene-reorder";
 import { computeSceneLabels } from "@src/lib/screenplay/scene-locking";
 import { Archive, Clapperboard, FolderTree, ListFilter, MessageSquare } from "lucide-react";
@@ -253,11 +253,12 @@ const EditorSidebarNavigation = () => {
         setDragIndex(index);
     }, []);
 
+    const goToPosition = useGoToScreenplayPosition();
     const handleDoubleClick = useCallback((scene: Scene) => {
         if (!editor) return;
         suppressSceneScrollRef.current = true;
-        focusOnPosition(editor, scene.position);
-    }, [editor]);
+        goToPosition(scene.position);
+    }, [editor, goToPosition]);
 
     // Resolve the drop gap for a pointer Y. Rects are read live so mid-drag
     // scrolling doesn't cause offset drift. Shared by the mouse and touch paths.

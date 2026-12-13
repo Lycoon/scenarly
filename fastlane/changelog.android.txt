@@ -1,8 +1,11 @@
 New
-- 2 New Languages: Hindi & Traditional Chinese (14 total) with dictation.
-- 14-Language Help Center: Help articles now translated in all 14 languages.
-- Smaller App & On-Demand CJK Fonts: Lighter download; CJK fonts download on demand.
-- Safer Cloud Migration: Migrates manual snapshots and protects local data on errors.
+- Dialogue Tuner on phones: Review a character's lines one by one, highlighted in your script.
+
+Improvements
+- Easier snapshot renaming, with a confirm button.
+- Mobile menu now shows your project title at the top.
 
 Fixes
-- Dialogue Tuner: Fixed freezes and improved performance on long scripts.
+- "Go to scene" now works from boards, the title page and overview screens.
+- Project settings no longer overflow small screens.
+- Screenplay font details are no longer cut off.

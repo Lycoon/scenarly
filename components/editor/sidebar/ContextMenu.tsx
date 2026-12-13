@@ -17,7 +17,8 @@ import {
 import { CharacterData, deleteCharacter } from "@src/lib/screenplay/characters";
 import { LocationData, deleteLocation } from "@src/lib/screenplay/locations";
 import { isTauri } from "@tauri-apps/api/core";
-import { cutText, focusOnPosition, pasteText, selectTextInEditor } from "@src/lib/screenplay/editor";
+import { cutText, pasteText, selectTextInEditor } from "@src/lib/screenplay/editor";
+import { useGoToScreenplayPosition } from "@src/lib/editor/use-go-to-screenplay-position";
 import { addCharacterPopup, editCharacterPopup, editScenePopup } from "@src/lib/screenplay/popup";
 import { ProjectContext } from "@src/context/ProjectContext";
 import { useTranslations } from "next-intl";
@@ -112,6 +113,7 @@ const SceneItemMenu = ({ props }: SubMenuProps<SceneContextProps>) => {
     const t = useTranslations("contextMenu");
     const userCtx = useContext(UserContext);
     const { editor, isReadOnly, repository } = useContext(ProjectContext);
+    const goToPosition = useGoToScreenplayPosition();
     const scene: Scene = props.scene;
 
     const canOmit = !!scene.id && !scene.omitted;
@@ -144,7 +146,7 @@ const SceneItemMenu = ({ props }: SubMenuProps<SceneContextProps>) => {
             <ContextMenuItem
                 text={t("goToScene")}
                 icon={ArrowDownRight}
-                action={() => focusOnPosition(editor!, scene.position)}
+                action={() => goToPosition(scene.position)}
             />
             <ContextMenuItem
                 text={t("selectInEditor")}
