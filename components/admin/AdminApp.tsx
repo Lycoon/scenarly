@@ -9,6 +9,7 @@ import Loading from "@components/utils/Loading";
 import AdminShell from "./AdminShell";
 import StatsCards from "./StatsCards";
 import BuildUsage from "./BuildUsage";
+import LanguageUsage from "./LanguageUsage";
 import UserSearch from "./UserSearch";
 import UserDetail from "./UserDetail";
 import ProjectSearch from "./ProjectSearch";
@@ -70,6 +71,7 @@ export default function AdminApp({ route }: { route: AdminRoute }) {
         <AdminShell key={key} email={email} section="overview" title="Overview" subtitle="Platform-wide metrics">
             <StatsCards />
             <BuildUsage />
+            <LanguageUsage />
         </AdminShell>
     );
 }

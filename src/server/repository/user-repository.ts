@@ -89,6 +89,15 @@ export class UserRepository {
         return prisma.user.count();
     }
 
+    /** Users per UI language they picked; null for those who never picked one. */
+    async countByLanguage() {
+        const rows = await prisma.$queryRaw<{ language: string | null; users: bigint }[]>`
+            SELECT settings->>'language' AS language, COUNT(*) AS users
+            FROM "User"
+            GROUP BY 1`;
+        return rows.map((row) => ({ language: row.language, users: Number(row.users) }));
+    }
+
     searchUsers(term: string, limit: number, cursor?: number) {
         const where: Prisma.UserWhereInput | undefined = term
             ? (/^[0-9a-f-]{30,}$/i.test(term)

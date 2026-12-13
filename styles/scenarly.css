@@ -671,6 +671,12 @@
     &.dialogue-tuner-active .dialogue-tuner-current {
         position: relative;
         z-index: 6;
+        /* On phone the tuner is a sheet over the top of the page, so the speech
+           has to centre in the strip below it, not behind it. Its scroll-margin
+           widens the box scrollIntoView({ block: "center" }) aligns: a margin of
+           the covered height lands the line halfway down the uncovered part.
+           The panel publishes the height on <html>; 0 (unset) elsewhere. */
+        scroll-margin-top: var(--dialogue-tuner-cover, 0px);
     }
 
     /* Keep page breaks/headers/footers crisp above the veil (below revision

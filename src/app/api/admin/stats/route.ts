@@ -11,14 +11,16 @@ async function getStats(req: NextRequest, { user }: AuthApiContext) {
     await assertAdmin(user);
 
     const subscriptions = new SubscriptionRepository();
-    const [userCount, activeCloudPlanCount, projectCount] = await Promise.all([
+    const [userCount, usersByLanguage, activeCloudPlanCount, projectCount] = await Promise.all([
         UserService.countUsers(),
+        UserService.countUsersByLanguage(),
         subscriptions.countActive("CLOUD"),
         ProjectService.countProjects(),
     ]);
 
     return Success({
         userCount,
+        usersByLanguage,
         activeCloudPlanCount,
         projectCount,
     });
