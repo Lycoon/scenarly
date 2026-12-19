@@ -18,7 +18,7 @@
 
 - **Cloud Synchronization**
 - **Real-time Collaboration**
-- **Cross-platform** (Windows/macOS, Android/iOS, browser)
+- **Cross-platform** (Windows/macOS, Android/iOS, browser; Linux coming soon)
 - **Offline-first** (no account needed)
 - **Industry Formatting** (customizable layout, page breaks, dual dialogue)
 - **Compatibility Formats** (PDF, Fountain, Final Draft)
@@ -30,7 +30,6 @@
 - **Smart Editor** (context aware auto-completion, spellchecker)
 - **Customization** (themes & custom keybinds)
 - **Statistics** (dialogue distribution, character frequency)
-- **Read Aloud** (based on TTS AI voice models)
 - **The Shelve** (store dialogue or action alternates)
 - **Search & Replace** (advanced filtering)
 - **Script Comments** (inline discussion threads)
@@ -39,31 +38,29 @@
 
 # Core Values
 
-Scenarly is built on three core values that set it apart. With careful analysis of strengths and weaknesses from current market solutions, we crafted a platform that combines the best of all worlds—delivering a complete and seamless writing experience.
+Scenarly is built on three core values that set it apart. With careful analysis of strengths and weaknesses from current market solutions, we crafted a platform that combines the best of all worlds, delivering a complete and seamless writing experience.
 
 While its only 'flaw' is being the new kid on the block, its ambition is clear: to become the **essential**, yet **affordable** alternative for **amateur & professional** screenwriters **who refuse to compromise**.
 
-We are also deeply committed to keeping Scenarly accessible. While infrastructure has a cost, we believe creators shouldn't have to bear that burden alone. We are currently exploring sustainable business models to ensure you never have to pay just to access essential features.
-
 ### Transparency
 
-Nothing to hide. In an effort of building trust, Scenarly is source-available as opposed to most well-established screenwriting software
-
-### Modernity
-
-Cloud or offline. Browser or Desktop. Experience a fluid interface, customizable themes, and also real-time collaboration without friction
+Nothing to hide. Unlike most closed-source screenwriting software, Scenarly is source-available (not open source), including its server code. Anyone can inspect how data and real-time collaboration work, verify third-party dependencies, confirm that scripts are never shared with third parties, and copy, self-host, or modify the code for personal, non-commercial use. See [LICENSE](LICENSE) for details.
 
 ### Simplicity
 
-Designed from the ground up to free your mind with intuitive workflow. We focus on getting the best out of existing screenwriting tools
+Designed from the ground up to keep writers free from distractions with a clean, intuitive interface. Approachable enough for hobbyists, yet built to match the full feature set of established industry tools.
+
+### Accessibility
+
+Both cross-platform and financial. Use Scenarly offline across Windows, macOS, iOS, Android, and web browsers (Linux coming soon) for free, with no account required, no project cap, and no export watermarks. Only optional cloud sync and real-time collaboration require a paid subscription ($5/month).
 
 # Roadmap
 
-Your feedback is very welcome and ensures Scenarly remains driven by screenwriters—in all their diversity. These ideas are either considered for integration or already in progress. The order does not reflect priority. It is a high priority to make Scenarly feature-rich, without sacrificing its simplicity or stability.
+Your feedback is very welcome and ensures Scenarly remains driven by screenwriters, in all their diversity. These ideas are either considered for integration or already in progress. The order does not reflect priority. It is a high priority to make Scenarly feature-rich, without sacrificing its simplicity or stability.
 
 - **Support more formats** (Celtx, FadeIn, docx...)
 - **Production reports** (character outline exports, casting...)
-- **Mobile app**
+- **Linux desktop app**
 - **More statistics**
 
 # Disclaimer
@@ -71,5 +68,5 @@ Your feedback is very welcome and ensures Scenarly remains driven by screenwrite
 _Scenarly is an independent project and is not affiliated with, sponsored by, or endorsed by Final Draft, Fade In, Arc Studio, WriterSolo, or Celtx. All product names, logos, and brands are property of their respective owners._
 
 <p align="center">
-  Copyright © 2026 Scenarly. All Rights Reserved.
+  Copyright © 2026 Scenarly. Source-available for personal, non-commercial use. See <a href="LICENSE">LICENSE</a> for details.
 </p>
