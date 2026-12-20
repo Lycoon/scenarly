@@ -957,7 +957,10 @@ const getHTMLHeight = (
 ): number => {
     const textContent = domNode.textContent || "";
     const sizePart = contentSize != null ? `${contentSize}:` : "";
-    const cacheKey = `${nodeType}:${options.pageWidth}:${options.marginLeft}:${options.marginRight}:${sizePart}${textContent}`;
+    const nodeML = domNode.getAttribute("data-margin-left") ?? "";
+    const nodeMR = domNode.getAttribute("data-margin-right") ?? "";
+    const marginPart = nodeML || nodeMR ? `${nodeML},${nodeMR}:` : "";
+    const cacheKey = `${nodeType}:${options.pageWidth}:${options.marginLeft}:${options.marginRight}:${marginPart}${sizePart}${textContent}`;
 
     if (heightCache.has(cacheKey)) {
         return heightCache.get(cacheKey)!;
@@ -1396,7 +1399,10 @@ const createPaginationPlugin = (extension: {
                         height = identityHit.height;
                     } else {
                         const textContent = node.textContent || "";
-                        const cacheKey = `${node.type.name}:${options.pageWidth}:${options.marginLeft}:${options.marginRight}:${node.content.size}:${textContent}`;
+                        const nodeML = node.attrs.marginLeft;
+                        const nodeMR = node.attrs.marginRight;
+                        const marginPart = nodeML != null || nodeMR != null ? `${nodeML ?? ""},${nodeMR ?? ""}:` : "";
+                        const cacheKey = `${node.type.name}:${options.pageWidth}:${options.marginLeft}:${options.marginRight}:${marginPart}${node.content.size}:${textContent}`;
                         let measured = heightCache.get(cacheKey) ?? null;
 
                         if (measured === null) {

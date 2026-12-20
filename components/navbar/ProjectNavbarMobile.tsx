@@ -399,10 +399,9 @@ const ProjectNavbarMobile = () => {
                 <ProjectNavbarMobileMenu
                     isOpen={mobileMenuOpen}
                     onClose={() => setMobileMenuOpen(false)}
-                    // The title field takes the header's place, beside the close
-                    // button: the drawer is plainly this project's menu, so a
-                    // generic "Dashboard" heading only cost a row. No save glyph
-                    // beside it, unlike the desktop title island: that glyph is a
+                    // The title field takes the full header width: the drawer is
+                    // plainly this project's menu, so a generic "Dashboard" heading
+                    // only cost a row. No save glyph beside it, unlike the desktop title island: that glyph is a
                     // *summary* of the three targets, and here the breakdown is
                     // already on screen right below.
                     header={

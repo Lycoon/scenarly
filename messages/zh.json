@@ -102,7 +102,8 @@
         "targetCloudOff": "未同步",
         "cloudUpgrade": "升级到 Cloud",
         "cloudSignInUpgrade": "同步到云端",
-        "fileUseExisting": "使用已有文件…"
+        "fileUseExisting": "使用已有文件…",
+        "ruler": "标尺"
     },
     "timer": {
         "title": "写作计时",
@@ -1309,5 +1310,10 @@
         "webDescription": "Scenarly 已更新。请刷新页面以继续工作。",
         "update": "更新",
         "reload": "刷新"
+    },
+    "ruler": {
+        "leftMargin": "左边距",
+        "rightMargin": "右边距",
+        "resetHint": "双击重置"
     }
 }

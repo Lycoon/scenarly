@@ -1,7 +1,9 @@
 New
+- Margin Ruler: Adjust left and right margins for individual screenplay elements from a floating ruler above your script, synced across collaborators in real time. Toggle it from the panel menu (desktop & tablet).
 - Dialogue Tuner on Phones: Go through a character's lines one by one, with the current speech highlighted in your script. Open it from the toolbar or from a character's menu.
 
 Improvements
+- Panel Menu Toggles: Timeline and Ruler now show checkboxes and keep the menu open while toggling, making them easier to tell apart from view switches.
 - Snapshot Renaming: A tidier rename field with a confirm button, and the list no longer shifts while you type.
 - Mobile Menu: Your project title now sits at the top, leaving more room for everything else.
 

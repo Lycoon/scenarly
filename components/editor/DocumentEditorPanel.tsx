@@ -19,6 +19,7 @@ import { ContextMenuType } from "@components/editor/sidebar/ContextMenu";
 import { UserContext } from "@src/context/UserContext";
 import { useUser } from "@src/lib/utils/hooks";
 import CommentGutter from "@components/editor/CommentGutter";
+import ScreenplayRuler from "@components/editor/ScreenplayRuler";
 import Loading from "@components/utils/Loading";
 
 import { TextSelection, Transaction } from "@tiptap/pm/state";
@@ -158,6 +159,7 @@ const DocumentEditorPanel = ({
         setMobileEditMode,
         timelineOpen,
         zoomLevel,
+        showRuler: showRulerPref,
     } = useViewContext();
     const { user } = useUser();
     const isPhone = useIsPhone();
@@ -1242,6 +1244,8 @@ const DocumentEditorPanel = ({
     const isLocalAccess = isTauri() || isLocalOnly;
     if (!isLocalAccess && (!membership || isLoading)) return <Loading />;
 
+    const showRuler = showRulerPref && config.type === "screenplay" && !isPhone && !!pageSize;
+
     return (
         <div
             className={join(
@@ -1250,6 +1254,19 @@ const DocumentEditorPanel = ({
                 isVisible ? "" : styles.parked,
             )}
         >
+            {showRuler && (
+                <ScreenplayRuler
+                    editor={editor}
+                    containerEl={containerEl}
+                    pageWidthPx={pageSize.pageWidth}
+                    pageMargins={pageMargins}
+                    elementMargins={elementMargins}
+                    userZoom={userZoom}
+                    isEndlessScroll={isEndlessScroll}
+                    isVisible={isVisible}
+                    isReadOnly={isReadOnly}
+                />
+            )}
             <div
                 ref={setContainerEl}
                 className={join(
@@ -1281,6 +1298,7 @@ const DocumentEditorPanel = ({
                         styles.editor_wrapper,
                         isEndlessScroll ? styles.endless_scroll : "",
                         zoomActive ? styles.zoomed : "",
+                        showRuler ? styles.with_ruler : "",
                     )}
                     style={wrapperStyle}
                 >

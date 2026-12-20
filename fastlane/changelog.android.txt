@@ -1,11 +1,12 @@
 New
-- Dialogue Tuner on phones: Review a character's lines one by one, highlighted in your script.
+- Margin Ruler: Toggle from the panel menu to adjust individual line margins with cloud sync.
+- Dialogue Tuner on phones: Review a character's lines one by one.
 
 Improvements
-- Easier snapshot renaming, with a confirm button.
-- Mobile menu now shows your project title at the top.
+- Checkboxes for Timeline and Ruler toggles in the panel menu.
+- Easier snapshot renaming with a confirm button.
+- Mobile menu shows your project title at the top.
 
 Fixes
-- "Go to scene" now works from boards, the title page and overview screens.
-- Project settings no longer overflow small screens.
-- Screenplay font details are no longer cut off.
+- "Go to scene" works from boards, title page and overviews.
+- Fixed settings overflow and cut-off font details on small screens.

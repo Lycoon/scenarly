@@ -9,6 +9,7 @@ import { ScreenplayNodes, ScenarlyBold, ScenarlyItalic, ScenarlyUnderline, gener
 import { Placeholder } from "./extensions/placeholder-extension";
 import { PAGE_SIZES, PageBreakAttribute } from "./extensions/pagination-extension";
 import { RevisionMark, RevisionAttribute } from "./extensions/revisions-extension";
+import { NodeMarginAttribute } from "./extensions/node-margin-extension";
 import { ContdExtension } from "./extensions/contd-extension";
 import { FountainExtension } from "./extensions/fountain-extension";
 
@@ -164,6 +165,10 @@ export const BASE_EXTENSIONS = [
     // flags empty changed lines (new blank lines, emptied nodes).
     RevisionMark,
     RevisionAttribute,
+
+    // Per-node left/right margin overrides (schema-level; UI lives in ScreenplayRuler).
+    // In BASE_EXTENSIONS so overrides sync via Yjs and survive .scenarly exports.
+    NodeMarginAttribute,
 
     // Mark extensions
     ScenarlyBold,

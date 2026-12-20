@@ -17,6 +17,7 @@ import {
     revisionColor,
 } from "../revisions";
 import { paginationKey } from "./pagination-extension";
+import { NODE_MARGIN_META } from "./node-margin-extension";
 import { timeApply } from "./apply-timing";
 
 /** Key of the revisions plugin; its state is the {@link Pending} edit set.
@@ -1173,6 +1174,8 @@ export const createRevisionsExtension = (config: RevisionsConfig) => {
                         apply: timeApply("revisions", (tr, value, oldState, newState) => {
                             // Our debounced flush landed → pending is now applied.
                             if (tr.getMeta(REVISION_STAMP_META)) return EMPTY_PENDING;
+                            // Margin-only adjustments don't change the script text, so don't stamp them as revised.
+                            if (tr.getMeta(NODE_MARGIN_META)) return value;
                             if (!getRevisionsEnabled() || getCurrentRevision() < 1) {
                                 return value.dirty ? EMPTY_PENDING : value;
                             }
