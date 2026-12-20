@@ -36,6 +36,7 @@ import DragHandle from "./DragHandle";
 import { SuggestionData } from "@components/editor/SuggestionMenu";
 import {
     ArrowLeftRight,
+    Check,
     ChevronLeft,
     ChevronRight,
     Clapperboard,
@@ -46,6 +47,7 @@ import {
     PanelRight,
     PanelRightClose,
     Plus,
+    Ruler,
     Search,
 } from "lucide-react";
 import styles from "./SplitPanelContainer.module.css";
@@ -198,6 +200,8 @@ const PanelSwitcherMenu = ({ currentPanel, side }: { currentPanel: PanelType; si
         setLeftSidebarOpen,
         timelineOpen,
         setTimelineOpen,
+        showRuler,
+        setShowRuler,
         isEndlessScroll,
         screenplayView,
         zoomLevel,
@@ -364,15 +368,44 @@ const PanelSwitcherMenu = ({ currentPanel, side }: { currentPanel: PanelType; si
                         toggles a strip rather than choosing what the panel shows,
                         so it sits below the panel list in its own section. */}
                     <button
-                        className={`${dropdown.dropdown_item} ${timelineOpen ? dropdown.dropdown_item_active : ""}`}
+                        role="menuitemcheckbox"
+                        aria-checked={timelineOpen}
+                        className={`${dropdown.dropdown_item} ${timelineOpen ? dropdown.item_checked : ""}`}
                         onClick={() => {
                             setTimelineOpen((prev) => !prev);
-                            setIsOpen(false);
                         }}
                     >
                         <GanttChartSquare size={14} />
                         <span className={dropdown.item_label}>{t("timeline")}</span>
+                        <span
+                            className={`${dropdown.checkbox} ${timelineOpen ? dropdown.checkbox_checked : ""}`}
+                            aria-hidden="true"
+                        >
+                            {timelineOpen && <Check size={10} strokeWidth={3} />}
+                        </span>
                     </button>
+                    {!isPhone &&
+                        (currentPanel === "draft" ||
+                            currentPanel === "document" ||
+                            (currentPanel === "screenplay" && screenplayView === "editor")) && (
+                            <button
+                                role="menuitemcheckbox"
+                                aria-checked={showRuler}
+                                className={`${dropdown.dropdown_item} ${showRuler ? dropdown.item_checked : ""}`}
+                                onClick={() => {
+                                    setShowRuler((prev) => !prev);
+                                }}
+                            >
+                                <Ruler size={14} />
+                                <span className={dropdown.item_label}>{t("ruler")}</span>
+                                <span
+                                    className={`${dropdown.checkbox} ${showRuler ? dropdown.checkbox_checked : ""}`}
+                                    aria-hidden="true"
+                                >
+                                    {showRuler && <Check size={10} strokeWidth={3} />}
+                                </span>
+                            </button>
+                        )}
                     {zoomTarget && (
                         <>
                             <div className={styles.panel_switcher_separator} />

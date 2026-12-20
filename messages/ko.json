@@ -102,7 +102,8 @@
         "targetCloudOff": "동기화 안 됨",
         "cloudUpgrade": "Cloud로 업그레이드",
         "cloudSignInUpgrade": "클라우드에 동기화",
-        "fileUseExisting": "기존 파일 사용…"
+        "fileUseExisting": "기존 파일 사용…",
+        "ruler": "눈금자"
     },
     "timer": {
         "title": "글쓰기 세션",
@@ -1309,5 +1310,10 @@
         "webDescription": "Scenarly가 업데이트되었습니다. 계속 작업하려면 페이지를 새로고침하세요.",
         "update": "업데이트",
         "reload": "새로고침"
+    },
+    "ruler": {
+        "leftMargin": "왼쪽 여백",
+        "rightMargin": "오른쪽 여백",
+        "resetHint": "두 번 클릭하여 초기화"
     }
 }

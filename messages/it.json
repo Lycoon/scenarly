@@ -102,7 +102,8 @@
         "targetCloudOff": "Non sincronizzato",
         "cloudUpgrade": "Passa a Cloud",
         "cloudSignInUpgrade": "Sincronizza su Cloud",
-        "fileUseExisting": "Usa un file esistente…"
+        "fileUseExisting": "Usa un file esistente…",
+        "ruler": "Righello"
     },
     "timer": {
         "title": "Sessione di scrittura",
@@ -1309,5 +1310,10 @@
         "webDescription": "Scenarly è stato aggiornato. Ricarica la pagina per continuare a lavorare.",
         "update": "Aggiorna",
         "reload": "Ricarica"
+    },
+    "ruler": {
+        "leftMargin": "Margine sinistro",
+        "rightMargin": "Margine destro",
+        "resetHint": "doppio clic per reimpostare"
     }
 }

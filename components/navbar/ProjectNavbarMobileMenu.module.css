@@ -23,9 +23,8 @@
     flex-direction: column;
     gap: 4px;
     /* Same horizontal gutter as the dashboard drawer's --drawer-gutter: picking a
-     * section swaps that drawer in for this one in place, so the close button and
-     * the row labels must land on the same lines on both screens or they visibly
-     * jump across the swap. */
+     * section swaps that drawer in for this one in place, so the row labels land
+     * on the same lines on both screens without jumping across the swap. */
     padding: 12px calc(16px + var(--safe-right)) calc(20px + var(--safe-bottom)) 16px;
     overflow-y: auto;
 
@@ -57,27 +56,6 @@
     margin-bottom: 8px;
 }
 
-/* Shared drawer close-button look — kept identical to the dashboard drawer's
- * .sidebarClose / .close_btn and the project sidebar's .sidebar_close so every
- * drawer's close button reads the same. */
-.close_btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 36px;
-    height: 36px;
-    border: none;
-    border-radius: 10px;
-    background: none;
-    color: var(--secondary-text);
-    cursor: pointer;
-}
-
-.close_btn:hover {
-    background-color: var(--secondary-hover);
-    color: var(--primary-text);
-}
-
 /* flex-shrink: 0 — the drawer is a fixed-height scrolling flex column, and an
  * empty 1px child is the first thing it shrinks to nothing once the list runs
  * past the screen, which made this line vanish on most phones. */
@@ -88,11 +66,12 @@
     margin: 8px 0;
 }
 
-/* Editable project title, in the header beside the close button. Its box sits
- * flush with the drawer's gutter and its 12px inner padding puts the text on
- * the same line as the item labels below (all padding-left: 12px). */
+/* Editable project title spanning the full header width. Its box sits flush with
+ * the drawer's gutter and its 12px inner padding puts the text on the same line
+ * as the item labels below (all padding-left: 12px). */
 .title_input {
     flex: 1;
+    width: 100%;
     min-width: 0;
     font-size: 1rem;
     font-weight: 600;

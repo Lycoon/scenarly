@@ -135,6 +135,32 @@ const subscribeZoom = (listener: () => void) => {
     };
 };
 
+/** localStorage key for ruler visibility. Per-device preference, hidden by default. */
+const RULER_STORAGE_KEY = "scenarly:show-ruler";
+let rulerSnapshot: boolean | null = null;
+const rulerListeners = new Set<() => void>();
+
+const getRulerSnapshot = (): boolean => {
+    if (rulerSnapshot !== null) return rulerSnapshot;
+    let value = false;
+    try {
+        value = window.localStorage.getItem(RULER_STORAGE_KEY) === "true";
+    } catch {
+        /* localStorage unavailable — stay hidden. */
+    }
+    rulerSnapshot = value;
+    return value;
+};
+
+const getServerRulerSnapshot = () => false;
+
+const subscribeRuler = (listener: () => void) => {
+    rulerListeners.add(listener);
+    return () => {
+        rulerListeners.delete(listener);
+    };
+};
+
 interface ViewContextType {
     primaryPanel: PanelType;
     secondaryPanel: PanelType | null;
@@ -179,6 +205,9 @@ interface ViewContextType {
     /** Whether the horizontal Timeline strip is open beneath the project navbar. */
     timelineOpen: boolean;
     setTimelineOpen: (value: boolean | ((prev: boolean) => boolean)) => void;
+    /** Whether the floating screenplay margin ruler is shown (per-device, off by default). */
+    showRuler: boolean;
+    setShowRuler: (value: boolean | ((prev: boolean) => boolean)) => void;
     /**
      * Phone-only, coarse "chrome is mostly hidden" flag (used e.g. to drop the
      * navbar's hit-testing once it's collapsed). The *visual* hide is continuous:
@@ -256,6 +285,7 @@ export const ViewProvider = ({ children }: { children: ReactNode }) => {
     // Read from the module-level store above, not from component state — see
     // getZoomSnapshot for why localStorage cannot seed a useState here.
     const zoomLevel = useSyncExternalStore(subscribeZoom, getZoomSnapshot, getServerZoomSnapshot);
+    const showRuler = useSyncExternalStore(subscribeRuler, getRulerSnapshot, getServerRulerSnapshot);
     const [showComments, setShowComments] = useState<boolean>(true);
     const [leftSidebarOpen, setLeftSidebarOpenState] = useState<boolean>(false);
     const [rightSidebarOpen, setRightSidebarOpenState] = useState<boolean>(false);
@@ -346,6 +376,19 @@ export const ViewProvider = ({ children }: { children: ReactNode }) => {
             /* Not persisting is survivable; the level still applies for this session. */
         }
         for (const listener of zoomListeners) listener();
+    }, []);
+
+    const setShowRuler = useCallback((value: boolean | ((prev: boolean) => boolean)) => {
+        const current = getRulerSnapshot();
+        const next = typeof value === "function" ? value(current) : value;
+        if (next === current) return;
+        rulerSnapshot = next;
+        try {
+            window.localStorage.setItem(RULER_STORAGE_KEY, next ? "true" : "false");
+        } catch {
+            /* Not persisting is survivable; the toggle still applies for this session. */
+        }
+        for (const listener of rulerListeners) listener();
     }, []);
 
     const setIsEndlessScroll = useCallback((value: boolean | ((prev: boolean) => boolean)) => {
@@ -551,6 +594,8 @@ export const ViewProvider = ({ children }: { children: ReactNode }) => {
             rightSidebarOpen,
             timelineOpen,
             setTimelineOpen,
+            showRuler,
+            setShowRuler,
             chromeHidden,
             setChromeHidden,
             mobileEditMode,
@@ -571,7 +616,7 @@ export const ViewProvider = ({ children }: { children: ReactNode }) => {
             setLeftSidebarOpen,
             setRightSidebarOpen,
         }),
-        [primaryPanel, secondaryPanel, primaryDocId, secondaryDocId, splitRatio, isSplit, visiblePanels, mountedPanels, focusedSide, focusedPanel, isEndlessScroll, screenplayView, sceneCardColumns, pageGridColumns, zoomLevel, setZoomLevel, showComments, leftSidebarOpen, rightSidebarOpen, timelineOpen, chromeHidden, mobileEditMode, setPrimaryPanel, setSecondaryPanel, setFocusedSide, setFocusedPanel, setSidePanel, setSideDocument, splitWithDocument, closeDocument, swapPanels, setIsEndlessScroll, onBeforeEndlessScrollChange, setShowComments, setLeftSidebarOpen, setRightSidebarOpen],
+        [primaryPanel, secondaryPanel, primaryDocId, secondaryDocId, splitRatio, isSplit, visiblePanels, mountedPanels, focusedSide, focusedPanel, isEndlessScroll, screenplayView, sceneCardColumns, pageGridColumns, zoomLevel, setZoomLevel, showRuler, setShowRuler, showComments, leftSidebarOpen, rightSidebarOpen, timelineOpen, chromeHidden, mobileEditMode, setPrimaryPanel, setSecondaryPanel, setFocusedSide, setFocusedPanel, setSidePanel, setSideDocument, splitWithDocument, closeDocument, swapPanels, setIsEndlessScroll, onBeforeEndlessScrollChange, setShowComments, setLeftSidebarOpen, setRightSidebarOpen],
     );
 
     return <ViewContext.Provider value={value}>{children}</ViewContext.Provider>;

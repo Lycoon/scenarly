@@ -32,7 +32,7 @@ export default function ManifestoContent() {
                         them begrudgingly for lack of a better alternative, it is up to us to offer tools that meet the
                         challenge and forge a new path. A path that respects their habits, never limits their projects
                         behind a paywall or watermark, works without an internet connection, collects no data, keeps
-                        its source code open, and is available across all platforms. Scenarly addresses all these issues at once.
+                        its source code publicly available, and is available across all platforms. Scenarly addresses all these issues at once.
                     </p>
                 </section>
 
@@ -50,7 +50,8 @@ export default function ManifestoContent() {
                     <p className={styles.pageText}>
                         The first is that Scenarly will survive beyond its own existence. If for any reason
                         Scenarly’s presence on app stores or service continuity cannot be maintained, anyone would be
-                        free to download the source code onto their computer and use it for personal use. It’s a
+                        free to download, copy, and modify the source code for personal, non-commercial use
+                        (commercial use is not permitted). It’s a
                         safety net that very few screenplay editors guarantee (Trelby and Story Architect, to name a
                         few).
                     </p>

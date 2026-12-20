@@ -4,6 +4,7 @@ import { Plugin, PluginKey, Transaction } from "@tiptap/pm/state";
 import { ReplaceAroundStep, ReplaceStep } from "@tiptap/pm/transform";
 import { generateNodeId } from "@src/lib/screenplay/nodes";
 import { ScreenplayElement } from "../../utils/enums";
+import { NODE_MARGIN_META } from "./node-margin-extension";
 
 const nodeIdDedupPluginKey = new PluginKey("nodeIdDedup");
 
@@ -54,6 +55,9 @@ export const createNodeIdDedupExtension = (config: NodeIdDedupConfig) => {
                     appendTransaction(transactions, _oldState, newState) {
                         const docChanged = transactions.some((tr) => tr.docChanged);
                         if (!docChanged) return null;
+
+                        // Per-node margin updates only tweak marginLeft/marginRight attrs — never duplicate ids.
+                        if (transactions.every((tr) => !tr.docChanged || tr.getMeta(NODE_MARGIN_META))) return null;
 
                         const hasPaste = transactions.some((tr) => tr.getMeta("uiEvent") === "paste");
                         if (!hasPaste && !transactions.some(mayIntroduceDuplicateIds)) return null;

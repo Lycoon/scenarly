@@ -60,6 +60,18 @@
     contain: layout;
 }
 
+/* Reserve room beneath the floating ruler strip (50px opaque --main-bg overlay)
+ * so page 1 starts uncovered while the scroll container (and scrollbar) stay full height. */
+.editor_wrapper.with_ruler {
+    padding-top: 50px;
+}
+
+/* Keep the sticky scroll shadow and read-only pill right beneath the 50px ruler strip. */
+.editor_wrapper.with_ruler .editor_shadow,
+.editor_wrapper.with_ruler .viewOnlyBannerWrapper {
+    top: 50px;
+}
+
 /* Default page-shaped sizing for the ProseMirror element so it is correctly
  * dimensioned from its very first paint. The pagination extension's onCreate
  * fires asynchronously (Tiptap emits 'create' via setTimeout(0)), which would

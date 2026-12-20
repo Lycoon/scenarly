@@ -103,7 +103,8 @@
         "targetCloudOff": "Nicht synchronisiert",
         "cloudUpgrade": "Auf Cloud upgraden",
         "cloudSignInUpgrade": "Mit der Cloud synchronisieren",
-        "fileUseExisting": "Vorhandene Datei verwenden…"
+        "fileUseExisting": "Vorhandene Datei verwenden…",
+        "ruler": "Lineal"
     },
     "timer": {
         "title": "Schreibsitzung",
@@ -1310,5 +1311,10 @@
         "webDescription": "Scenarly wurde aktualisiert. Laden Sie die Seite neu, um weiterzuarbeiten.",
         "update": "Aktualisieren",
         "reload": "Neu laden"
+    },
+    "ruler": {
+        "leftMargin": "Linker Rand",
+        "rightMargin": "Rechter Rand",
+        "resetHint": "Doppelklick zum Zurücksetzen"
     }
 }

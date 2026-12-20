@@ -1,0 +1,258 @@
+.ruler {
+    /* Fixed --main-bg backdrop overlaying the top 50px of the full-height scroll
+       container: hides pages scrolling alongside the rounded capsule ends while
+       keeping the scrollbar full height and unshifted on toggle. `right` is set
+       imperatively in ScreenplayRuler to stop before any classic scrollbar. */
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 50px;
+    background-color: var(--main-bg);
+    border: none;
+    box-sizing: border-box;
+    overflow-x: clip;
+    overflow-y: visible;
+    /* Above .container's stacking context (z-index: 0) so the pill and its backdrop
+       cover scrolling pages cleanly, and below sidebar toggles (z-index: 13) so
+       they stay visible and reachable. */
+    z-index: 10;
+    pointer-events: none;
+    font-family: var(--font-inter), sans-serif;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Coordinate box matches the rendered page width 1:1 (0..pageWidthPx).
+   Vertical midline (14 + 14 = 28px) aligns with the flanking sidebar toggles. */
+.ruler_track {
+    position: absolute;
+    top: 14px;
+    height: 28px;
+    left: 0;
+    pointer-events: auto;
+    overflow: visible;
+}
+
+/* Floating capsule surface aligned flush inside the page edges. */
+.track_surface {
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    background-color: var(--secondary);
+    box-shadow: var(--panel-shadow);
+    overflow: hidden;
+    pointer-events: none;
+}
+
+/* Shaded bands showing the left and right margin zones outside the text column. */
+.margin_band {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    background-color: var(--tertiary);
+    opacity: 0.32;
+    pointer-events: none;
+}
+
+.margin_band_left {
+    left: 0;
+}
+
+.margin_band_right {
+    right: 0;
+}
+
+/* Tick marks & inch numbers */
+.ticks_layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.tick {
+    position: absolute;
+    bottom: 0;
+    width: 1px;
+    background-color: var(--secondary-text);
+    pointer-events: none;
+}
+
+.tick_inch {
+    height: 9px;
+    opacity: 0.65;
+}
+
+.tick_half {
+    height: 6px;
+    opacity: 0.45;
+}
+
+.tick_tenth {
+    height: 3.5px;
+    opacity: 0.28;
+}
+
+.tick_label {
+    position: absolute;
+    top: 4px;
+    transform: translateX(-50%);
+    font-family: inherit;
+    font-size: 10px;
+    line-height: 1;
+    font-weight: 400;
+    color: var(--secondary-text);
+    opacity: 0.85;
+    pointer-events: none;
+}
+
+/* Discrete ghost marker showing the project default margin when a node overrides it
+   (or while dragging), clickable to snap back to the default. */
+.default_marker {
+    position: absolute;
+    bottom: -1px;
+    width: 14px;
+    height: 16px;
+    transform: translateX(-50%);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 1px;
+    box-sizing: border-box;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    z-index: 2;
+}
+
+.default_marker_visible {
+    display: flex;
+}
+
+.default_triangle {
+    width: 9px;
+    height: 10px;
+    display: block;
+    fill: var(--secondary);
+    stroke: var(--secondary-text);
+    stroke-width: 1;
+    stroke-linejoin: round;
+    opacity: 0.55;
+    transition: opacity 0.12s ease;
+}
+
+@media (hover: hover) {
+    .default_marker:not(:disabled):hover .default_triangle {
+        opacity: 0.95;
+    }
+}
+
+.default_marker:disabled {
+    cursor: default;
+    pointer-events: none;
+}
+
+/* Draggable left/right margin triangle hit targets */
+.handle {
+    position: absolute;
+    bottom: -1px;
+    width: 20px;
+    height: 28px;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 1px;
+    box-sizing: border-box;
+    cursor: ew-resize;
+    touch-action: none;
+    z-index: 3;
+    outline: none;
+}
+
+.handle:focus-visible .triangle {
+    outline: 2px solid var(--primary-text);
+    outline-offset: 2px;
+    border-radius: 2px;
+}
+
+.triangle {
+    width: 11px;
+    height: 12px;
+    display: block;
+    /* Override global `svg { color: var(--primary-text) }` styling cleanly. */
+    fill: var(--secondary-text);
+    stroke: var(--secondary);
+    stroke-width: 1;
+    stroke-linejoin: round;
+    opacity: 0.78;
+    transition:
+        opacity 0.12s ease,
+        fill 0.12s ease,
+        transform 0.12s ease;
+}
+
+.handle_custom .triangle {
+    fill: var(--primary-text);
+    opacity: 1;
+}
+
+@media (hover: hover) {
+    .handle:not(.handle_disabled):hover .triangle {
+        fill: var(--primary-text);
+        opacity: 1;
+        transform: scale(1.08);
+    }
+}
+
+.handle_active .triangle {
+    fill: var(--primary-text);
+    opacity: 1;
+    transform: scale(1.12);
+}
+
+.handle_disabled {
+    cursor: default;
+    pointer-events: none;
+}
+
+.handle_disabled .triangle {
+    opacity: 0.25;
+}
+
+/* Vertical guide line extending down over the page while dragging a handle. */
+.guide_line {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 0;
+    height: 0;
+    border-left: 1px dashed var(--secondary-text);
+    opacity: 0.65;
+    pointer-events: none;
+    display: none;
+    z-index: 40;
+}
+
+/* Compact numeric readout displayed right below the active triangle during drag. */
+.drag_tooltip {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    transform: translateX(-50%);
+    padding: 2px 6px;
+    border-radius: 999px;
+    background-color: var(--primary-text);
+    color: var(--secondary);
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    pointer-events: none;
+    display: none;
+    z-index: 41;
+}

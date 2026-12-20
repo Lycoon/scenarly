@@ -102,7 +102,8 @@
         "targetCloudOff": "Not synced",
         "cloudUpgrade": "Upgrade to Cloud",
         "cloudSignInUpgrade": "Sync to cloud",
-        "fileUseExisting": "Use an existing file…"
+        "fileUseExisting": "Use an existing file…",
+        "ruler": "Ruler"
     },
     "timer": {
         "title": "Writing session",
@@ -1309,5 +1310,10 @@
         "webDescription": "Scenarly has been updated. Reload the page to keep working.",
         "update": "Update",
         "reload": "Reload"
+    },
+    "ruler": {
+        "leftMargin": "Left margin",
+        "rightMargin": "Right margin",
+        "resetHint": "double-click to reset"
     }
 }

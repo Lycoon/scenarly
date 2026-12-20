@@ -102,7 +102,8 @@
         "targetCloudOff": "सिंक नहीं किया गया",
         "cloudUpgrade": "Cloud पर अपग्रेड करें",
         "cloudSignInUpgrade": "क्लाउड पर सिंक करें",
-        "fileUseExisting": "मौजूदा फ़ाइल का उपयोग करें…"
+        "fileUseExisting": "मौजूदा फ़ाइल का उपयोग करें…",
+        "ruler": "रूलर"
     },
     "timer": {
         "title": "लेखन सत्र",
@@ -1309,5 +1310,10 @@
         "webDescription": "Scenarly को अपडेट कर दिया गया है। काम जारी रखने के लिए पृष्ठ को रीलोड करें।",
         "update": "अपडेट करें",
         "reload": "रीलोड करें"
+    },
+    "ruler": {
+        "leftMargin": "बायां मार्जिन",
+        "rightMargin": "दायां मार्जिन",
+        "resetHint": "रीसेट करने के लिए डबल-क्लिक करें"
     }
 }
