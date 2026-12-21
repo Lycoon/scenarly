@@ -21,7 +21,7 @@ Gerekli değişiklikleri yapın, ardından **Kaydet** seçeneğini seçin. **Sı
 - **Dikey**: her sayfanın üst ve alt kenar boşlukları.
 - **Yatay**: her sayfanın sol ve sağ kenar boşlukları.
 
-Her değerin yanındaki okları kullanın veya değeri doğrudan yazın. Diyalog gibi tek bir öğenin girintisini değiştirmek için bkz. [Öğeleri biçimlendirme](/help/element-styles).
+Her değerin yanındaki okları kullanın veya değeri doğrudan yazın. Diyalog gibi tek bir öğenin girintisini değiştirmek için bkz. [Öğeleri biçimlendirme](/help/element-styles). Sayfa üzerinde tek bir bloğu ayarlamak için bkz. [Cetvel](/help/ruler).
 
 ## Devam etiketleri
 

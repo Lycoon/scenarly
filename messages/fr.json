@@ -484,7 +484,13 @@
             "storage": "Stockage"
         },
         "communityBtn": "Communauté",
-        "adminBtn": "Admin"
+        "adminBtn": "Admin",
+        "syncCard": {
+            "title": "Écrivez partout",
+            "description": "Sauvegardes cloud, synchronisation sur vos appareils et collaboration en direct.",
+            "cta": "Activer la synchronisation",
+            "dismiss": "Fermer"
+        }
     },
     "editorSidebar": {
         "scenes": "Scènes",

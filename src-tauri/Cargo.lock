@@ -7,7 +7,9 @@ name = "Scenarly"
 version = "0.0.0"
 dependencies = [
  "block2",
+ "jni",
  "log",
+ "ndk-context",
  "objc2",
  "objc2-authentication-services",
  "objc2-foundation",

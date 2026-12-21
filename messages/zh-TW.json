@@ -483,7 +483,13 @@
             "storage": "儲存位置"
         },
         "communityBtn": "社群",
-        "adminBtn": "管理員"
+        "adminBtn": "管理員",
+        "syncCard": {
+            "title": "隨處寫作",
+            "description": "雲端備份、多端同步與即時協作。",
+            "cta": "開啟同步",
+            "dismiss": "關閉"
+        }
     },
     "editorSidebar": {
         "scenes": "場次",

@@ -483,7 +483,13 @@
             "storage": "Armazenamento"
         },
         "communityBtn": "Comunidade",
-        "adminBtn": "Admin"
+        "adminBtn": "Admin",
+        "syncCard": {
+            "title": "Escreva em qualquer lugar",
+            "description": "Backups na nuvem, sincronização e colaboração em tempo real.",
+            "cta": "Ativar sincronização",
+            "dismiss": "Fechar"
+        }
     },
     "editorSidebar": {
         "scenes": "Cenas",

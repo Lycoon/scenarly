@@ -484,7 +484,13 @@
             "storage": "Speicher"
         },
         "communityBtn": "Community",
-        "adminBtn": "Admin"
+        "adminBtn": "Admin",
+        "syncCard": {
+            "title": "Überall schreiben",
+            "description": "Cloud-Backups, Geräte-Sync und Zusammenarbeit in Echtzeit.",
+            "cta": "Sync aktivieren",
+            "dismiss": "Schließen"
+        }
     },
     "editorSidebar": {
         "scenes": "Szenen",

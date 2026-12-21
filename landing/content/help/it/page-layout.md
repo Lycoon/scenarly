@@ -21,7 +21,7 @@ Modifica ciò che ti serve, poi seleziona **Salva**. **Ripristina** riporta al l
 - **Verticale**: i margini superiore e inferiore di ogni pagina.
 - **Orizzontale**: i margini sinistro e destro di ogni pagina.
 
-Usa le frecce accanto a ciascun valore oppure digitalo. Per cambiare il rientro di un solo elemento, ad esempio il dialogo, vedi [Stile degli elementi](/help/element-styles).
+Usa le frecce accanto a ciascun valore oppure digitalo. Per cambiare il rientro di un solo elemento, ad esempio il dialogo, vedi [Stile degli elementi](/help/element-styles). Per regolare un singolo blocco sulla pagina, vedi [Il righello](/help/ruler).
 
 ## Etichette di continuazione
 

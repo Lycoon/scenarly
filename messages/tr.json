@@ -483,7 +483,13 @@
             "storage": "Depolama"
         },
         "communityBtn": "Topluluk",
-        "adminBtn": "Yönetici"
+        "adminBtn": "Yönetici",
+        "syncCard": {
+            "title": "Her yerde yazın",
+            "description": "Bulut yedekleri, cihaz senkronizasyonu ve canlı iş birliği.",
+            "cta": "Senkronizasyonu aç",
+            "dismiss": "Kapat"
+        }
     },
     "editorSidebar": {
         "scenes": "Sahneler",

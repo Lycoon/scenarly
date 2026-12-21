@@ -21,7 +21,7 @@ Modifiez ce dont vous avez besoin, puis cliquez sur **Enregistrer**. **Réinitia
 - **Vertical** : les marges supérieure et inférieure de chaque page.
 - **Horizontal** : les marges gauche et droite de chaque page.
 
-Utilisez les flèches à côté de chaque valeur ou saisissez-la directement. Pour modifier le retrait d'un seul élément, comme les dialogues, voir [Style des éléments](/help/element-styles).
+Utilisez les flèches à côté de chaque valeur ou saisissez-la directement. Pour modifier le retrait d'un seul élément, comme les dialogues, voir [Style des éléments](/help/element-styles). Pour ajuster un bloc isolé sur la page, voir [La règle](/help/ruler).
 
 ## Étiquettes de continuité
 

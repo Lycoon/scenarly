@@ -483,7 +483,13 @@
             "storage": "Storage"
         },
         "communityBtn": "Community",
-        "adminBtn": "Admin"
+        "adminBtn": "Admin",
+        "syncCard": {
+            "title": "Write anywhere",
+            "description": "Cloud backups, desktop & mobile sync, and live collaboration.",
+            "cta": "Turn on sync",
+            "dismiss": "Dismiss"
+        }
     },
     "editorSidebar": {
         "scenes": "Scenes",

@@ -483,7 +483,13 @@
             "storage": "Pamięć"
         },
         "communityBtn": "Społeczność",
-        "adminBtn": "Admin"
+        "adminBtn": "Admin",
+        "syncCard": {
+            "title": "Pisz wszędzie",
+            "description": "Kopie w chmurze, synchronizacja i współpraca na żywo.",
+            "cta": "Włącz synchronizację",
+            "dismiss": "Zamknij"
+        }
     },
     "editorSidebar": {
         "scenes": "Sceny",

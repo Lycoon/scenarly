@@ -42,6 +42,7 @@ Cada panel tiene un **botón de menú** en la esquina superior izquierda. Desde 
 - cambiar entre las vistas de **Guion**, **Fichas** y **Páginas**
 - **Dividir** la pantalla en dos paneles e **Intercambiar** sus posiciones
 - mostrar u ocultar la **Línea de tiempo**
+- mostrar u ocultar la **Regla** (en ordenadores y tabletas)
 - hacer **Zoom** para acercar o alejar
 
 Consulta [Vistas y concentración](/help/views-and-focus).

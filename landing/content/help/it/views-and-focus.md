@@ -31,6 +31,10 @@ Lo zoom non si applica alla sceneggiatura in Scorrimento continuo né sui telefo
 
 Scegli **Timeline** nel menu del pannello per mostrare la striscia della timeline sotto i pannelli.
 
+## Il righello
+
+Su computer e tablet, attiva o disattiva **Righello** nel menu del pannello per regolare i margini sinistro e destro di un singolo blocco. Vedi [Il righello](/help/ruler).
+
 ## Controlli nella barra inferiore
 
 - **Sessione di scrittura**: un conto alla rovescia o un cronometro per le tue sessioni di scrittura.

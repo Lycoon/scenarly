@@ -42,6 +42,7 @@ Cada painel tem um **botão de menu** no canto superior esquerdo. Por ele você 
 - alternar entre **Visualização de roteiro**, **Visualização de cartões** e **Visualização de páginas**
 - **Dividir painel** em dois painéis e **Trocar painéis**
 - mostrar ou ocultar a **Linha do tempo**
+- mostrar ou ocultar a **Régua** (em computadores e tablets)
 - **Ampliar** e **Reduzir** o zoom
 
 Veja [Visualizações e foco](/help/views-and-focus).

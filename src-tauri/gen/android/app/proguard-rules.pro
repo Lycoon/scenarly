@@ -19,3 +19,8 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# Called from Rust via JNI (src-tauri/src/store_review.rs)
+-keepclassmembers class app.scriptio.staging.MainActivity {
+    public static void requestInAppReview();
+}

@@ -7,7 +7,7 @@ order: 520
 
 Cada [elemento del guion](/help/screenplay-elements) tiene su propio aspecto: su posición en la página, si va en mayúsculas, etc. Puedes cambiarlo para todo el proyecto en **Ajustes > Diseño > Configuración de elementos**.
 
-Elige un elemento de la lista, ajústalo y selecciona **Guardar cambios**. El cambio se aplica a todas las líneas de ese elemento en el guion y en las exportaciones. **Restablecer** vuelve al formato estándar de guion.
+Elige un elemento de la lista, ajústalo y selecciona **Guardar cambios**. El cambio se aplica a todas las líneas de ese elemento en el guion y en las exportaciones. **Restablecer** vuelve al formato estándar de guion. Para ajustar los márgenes de un solo bloque, usa [La regla](/help/ruler).
 
 ## Para todos los elementos
 

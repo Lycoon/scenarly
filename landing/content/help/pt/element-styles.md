@@ -7,7 +7,7 @@ order: 520
 
 Cada [elemento do roteiro](/help/screenplay-elements) tem sua própria aparência: onde fica na página, se aparece em maiúsculas e assim por diante. Você pode alterar isso para todo o projeto em **Configurações > Layout > Configuração de elementos**.
 
-Escolha um elemento na lista, ajuste-o e selecione **Salvar**. A alteração vale para todas as linhas daquele elemento no roteiro e nas exportações. **Restaurar** volta para o formato padrão de roteiro.
+Escolha um elemento na lista, ajuste-o e selecione **Salvar**. A alteração vale para todas as linhas daquele elemento no roteiro e nas exportações. **Restaurar** volta para o formato padrão de roteiro. Para ajustar as margens de um único bloco, use [A régua](/help/ruler).
 
 ## Para todos os elementos
 

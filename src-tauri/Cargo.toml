@@ -45,6 +45,12 @@ tauri-plugin-persisted-scope = "2"
 [target.'cfg(any(target_os = "macos", target_os = "ios", target_os = "android"))'.dependencies]
 tauri-plugin-iap = "0.9"
 
+# Calls MainActivity.requestInAppReview() for Google Play In-App Review
+# (see src/store_review.rs). Both crates are already locked in Cargo.lock.
+[target.'cfg(target_os = "android")'.dependencies]
+jni = "0.21"
+ndk-context = "0.1"
+
 # Answering WebView2's permission request natively (see src/webview_permissions.rs).
 # Both already in the tree through tauri/wry, at these versions.
 [target.'cfg(windows)'.dependencies]

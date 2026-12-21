@@ -31,6 +31,10 @@ El zoom no se aplica al guion en Desplazamiento infinito ni en teléfonos, donde
 
 Elige **Línea de tiempo** en el menú del panel para mostrar la franja de la línea de tiempo debajo de los paneles.
 
+## La regla
+
+En ordenadores y tabletas, activa o desactiva **Regla** en el menú del panel para ajustar los márgenes izquierdo y derecho de un solo bloque. Consulta [La regla](/help/ruler).
+
 ## Controles del pie de página
 
 - **Temporizador de escritura**: una cuenta atrás o un cronómetro para tus sesiones de escritura.

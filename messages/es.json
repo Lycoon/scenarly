@@ -483,7 +483,13 @@
             "storage": "Almacenamiento"
         },
         "communityBtn": "Comunidad",
-        "adminBtn": "Admin"
+        "adminBtn": "Admin",
+        "syncCard": {
+            "title": "Escribe donde quieras",
+            "description": "Copias en la nube, sincronización y colaboración en vivo.",
+            "cta": "Activar sincronización",
+            "dismiss": "Cerrar"
+        }
     },
     "editorSidebar": {
         "scenes": "Escenas",

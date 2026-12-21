@@ -21,7 +21,7 @@ Das Seitenlayout wird **pro Projekt** unter **Einstellungen > Layout** festgeleg
 - **Vertikal**: der obere und untere Rand jeder Seite.
 - **Horizontal**: der linke und rechte Rand jeder Seite.
 
-Nutzen Sie die Pfeile neben jedem Wert oder geben Sie ihn direkt ein. Um nur den Einzug eines einzelnen Elements – wie Dialog – zu ändern, siehe [Elemente gestalten](/help/element-styles).
+Nutzen Sie die Pfeile neben jedem Wert oder geben Sie ihn direkt ein. Um nur den Einzug eines einzelnen Elements – wie Dialog – zu ändern, siehe [Elemente gestalten](/help/element-styles). Für einen einzelnen Block auf der Seite siehe [Das Lineal](/help/ruler).
 
 ## Fortsetzungsbezeichnungen
 

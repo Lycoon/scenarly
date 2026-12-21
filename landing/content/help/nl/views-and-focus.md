@@ -31,6 +31,10 @@ Zoom geldt niet voor het script in Eindeloos scrollen, of op telefoons, waar de 
 
 Kies **Tijdlijn** in het paneelmenu om de tijdlijnbalk onder de panelen te tonen.
 
+## De liniaal
+
+Op computers en tablets kun je in het paneelmenu **Liniaal** in- of uitschakelen om de linker- en rechtermarge van een los blok aan te passen. Zie [De liniaal](/help/ruler).
+
 ## Bediening in de voettekst
 
 - **Schrijfsessie**: een afteltimer of stopwatch voor je schrijfsessies.
