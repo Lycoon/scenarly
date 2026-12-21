@@ -483,7 +483,13 @@
             "storage": "संग्रहण"
         },
         "communityBtn": "समुदाय",
-        "adminBtn": "एडमिन"
+        "adminBtn": "एडमिन",
+        "syncCard": {
+            "title": "कहीं भी लिखें",
+            "description": "क्लाउड बैकअप, डिवाइस सिंक और लाइव सहयोग।",
+            "cta": "सिंक चालू करें",
+            "dismiss": "बंद करें"
+        }
     },
     "editorSidebar": {
         "scenes": "दृश्य",

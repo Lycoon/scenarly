@@ -21,7 +21,7 @@ Change what you need, then select **Save**. **Reset** goes back to the standard 
 - **Vertical**: the top and bottom margins of every page.
 - **Horizontal**: the left and right margins of every page.
 
-Use the arrows next to each value, or type it in. To change the indent of one element only, such as dialogue, see [Styling elements](/help/element-styles).
+Use the arrows next to each value, or type it in. To change the indent of one element only, such as dialogue, see [Styling elements](/help/element-styles). To adjust a single block on the page, see [The ruler](/help/ruler).
 
 ## Continued labels
 

@@ -28,6 +28,7 @@ import Loading from "../utils/Loading";
 
 import LibrarySidebar from "./LibrarySidebar";
 import EmptyLibrary from "./EmptyLibrary";
+import CloudSyncCard from "./CloudSyncCard";
 
 import page from "./ProjectPageContainer.module.css";
 
@@ -160,6 +161,12 @@ const ProjectPageContainer = ({ sidebarOpen, setSidebarOpen }: ProjectPageContai
     // the empty list must not flash before the editor appears.
     if (isLoading || !projects || isQuickstarting) return <Loading />;
 
+    const showSyncCard =
+        !isCreating &&
+        !isPlanLoading &&
+        !hasCloudPlan &&
+        projects.some((membership) => membership.isLocalOnly);
+
     const renderMain = () => {
         if (isCreating) {
             return <NewProjectPage setIsCreating={setIsCreating} />;
@@ -198,6 +205,11 @@ const ProjectPageContainer = ({ sidebarOpen, setSidebarOpen }: ProjectPageContai
                             />
                         ))}
                     </div>
+                    {showSyncCard && isPhone && (
+                        <div className={page.sync_card_slot}>
+                            <CloudSyncCard inline />
+                        </div>
+                    )}
                 </div>
             </div>
         );
@@ -272,6 +284,7 @@ const ProjectPageContainer = ({ sidebarOpen, setSidebarOpen }: ProjectPageContai
 
             <main className={page.main}>
                 {renderMain()}
+                {showSyncCard && !isPhone && <CloudSyncCard />}
             </main>
         </div>
     );

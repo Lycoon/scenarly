@@ -424,6 +424,18 @@
         padding: 8px 16px 0;
     }
 
+    .list_scroll {
+        display: flex;
+        flex-direction: column;
+        padding-bottom: calc(16px + var(--safe-bottom));
+    }
+
+    .sync_card_slot {
+        flex-shrink: 0;
+        margin-top: auto;
+        padding-top: 20px;
+    }
+
     .hero {
         padding: 8px 16px;
     }

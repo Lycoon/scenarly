@@ -7,7 +7,7 @@ order: 520
 
 Każdy [element scenariusza](/help/screenplay-elements) ma własny wygląd: położenie na stronie, wielkie litery itd. Możesz go zmienić dla całego projektu w **Ustawienia > Układ > Konfiguracja elementów**.
 
-Wybierz element z listy, dostosuj go i wybierz **Zapisz zmiany**. Zmiana obejmuje każdy wiersz tego elementu w scenariuszu i w eksportach. **Resetuj** wraca do standardowego formatu scenariusza.
+Wybierz element z listy, dostosuj go i wybierz **Zapisz zmiany**. Zmiana obejmuje każdy wiersz tego elementu w scenariuszu i w eksportach. **Resetuj** wraca do standardowego formatu scenariusza. Aby przesunąć marginesy pojedynczego bloku, użyj [Linijki](/help/ruler).
 
 ## Dla każdego elementu
 

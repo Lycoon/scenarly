@@ -7,7 +7,7 @@ order: 520
 
 Her [senaryo öğesinin](/help/screenplay-elements) kendine özgü bir görünümü vardır: sayfada nerede durduğu, büyük harf olup olmadığı ve benzeri. Bunu **Ayarlar > Düzen > Öğe Yapılandırması** bölümünde tüm proje için değiştirebilirsiniz.
 
-Listeden bir öğe seçin, ayarlayın, ardından **Kaydet** seçeneğini seçin. Değişiklik senaryodaki o öğenin her satırına ve dışa aktarmalara uygulanır. **Sıfırla** standart senaryo biçimine geri döner.
+Listeden bir öğe seçin, ayarlayın, ardından **Kaydet** seçeneğini seçin. Değişiklik senaryodaki o öğenin her satırına ve dışa aktarmalara uygulanır. **Sıfırla** standart senaryo biçimine geri döner. Bunun yerine tek bir bloğun kenar boşluklarını ayarlamak için [Cetvel](/help/ruler) aracını kullanın.
 
 ## Her öğe için
 

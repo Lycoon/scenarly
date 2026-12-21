@@ -7,7 +7,7 @@ order: 520
 
 Elk [scenario-element](/help/screenplay-elements) heeft zijn eigen uiterlijk: waar het op de pagina staat, of het in hoofdletters wordt gezet, enzovoort. Je kunt dit voor het hele project aanpassen onder **Instellingen > Indeling > Elementconfiguratie**.
 
-Kies een element uit de lijst, pas het aan en selecteer **Opslaan**. De wijziging geldt voor elke regel van dat element in het script en bij exports. **Herstellen** zet het standaard scenarioformaat terug.
+Kies een element uit de lijst, pas het aan en selecteer **Opslaan**. De wijziging geldt voor elke regel van dat element in het script en bij exports. **Herstellen** zet het standaard scenarioformaat terug. Wil je de marges van één blok verschuiven, gebruik dan [De liniaal](/help/ruler).
 
 ## Voor elk element
 

@@ -21,7 +21,7 @@ Pas aan wat je nodig hebt en selecteer **Opslaan**. **Herstellen** zet de standa
 - **Verticaal**: de boven- en ondermarge van elke pagina.
 - **Horizontaal**: de linker- en rechtermarge van elke pagina.
 
-Gebruik de pijlen naast elke waarde, of typ het getal in. Om de inspringing van één enkel element, zoals dialoog, aan te passen, zie [Elementen opmaken](/help/element-styles).
+Gebruik de pijlen naast elke waarde, of typ het getal in. Om de inspringing van één enkel element, zoals dialoog, aan te passen, zie [Elementen opmaken](/help/element-styles). Voor één los blok op de pagina zie [De liniaal](/help/ruler).
 
 ## Vervolglabels
 

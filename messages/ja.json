@@ -483,7 +483,13 @@
             "storage": "保存先"
         },
         "communityBtn": "コミュニティ",
-        "adminBtn": "管理"
+        "adminBtn": "管理",
+        "syncCard": {
+            "title": "どこでも執筆",
+            "description": "クラウドバックアップ、端末間の同期、リアルタイム共同作業。",
+            "cta": "同期を有効にする",
+            "dismiss": "閉じる"
+        }
     },
     "editorSidebar": {
         "scenes": "シーン",

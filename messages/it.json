@@ -483,7 +483,13 @@
             "storage": "Archiviazione"
         },
         "communityBtn": "Community",
-        "adminBtn": "Admin"
+        "adminBtn": "Admin",
+        "syncCard": {
+            "title": "Scrivi ovunque",
+            "description": "Backup cloud, sincronizzazione e collaborazione in tempo reale.",
+            "cta": "Attiva sincronizzazione",
+            "dismiss": "Chiudi"
+        }
     },
     "editorSidebar": {
         "scenes": "Scene",

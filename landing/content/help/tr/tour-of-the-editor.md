@@ -42,6 +42,7 @@ Her panelin sol üst köşesinde bir **menü düğmesi** bulunur. Buradan şunla
 - **Senaryo Görünümü**, **Kart Görünümü** ve **Sayfa Görünümü** arasında geçiş yapmak
 - ekranı iki panele **Bölmek** (**Paneli Böl**) ve yerlerini **Değiştirmek** (**Panelleri Değiştir**)
 - **Zaman Çizelgesi**'ni göstermek veya gizlemek
+- **Cetvel**'i göstermek veya gizlemek (bilgisayarlarda ve tabletlerde)
 - **Yakınlaştırma** ayarını yapmak
 
 Bkz. [Görünümler ve odaklanma](/help/views-and-focus).

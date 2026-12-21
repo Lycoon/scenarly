@@ -11,6 +11,7 @@ import { useDashboardMenu } from "@components/dashboard/useDashboardMenu";
 import { editProject } from "@src/lib/utils/requests";
 import { useAppNavigation } from "@src/lib/utils/navigation";
 import { APP_TITLE } from "@src/lib/utils/constants";
+import { recordReviewProjectExitAndMaybePrompt, recordReviewProjectOpen } from "@src/lib/utils/store-review";
 
 /**
  * State and actions the desktop bar ([ProjectNavbar]) and the phone bar
@@ -28,7 +29,7 @@ export const useProjectNavbar = () => {
         setMobileMenuOpen,
         swapDrawerScreen,
     } = useContext(DashboardContext);
-    const { project: membership, setProjectTitle: setContextTitle, isReadOnly } = useContext(ProjectContext);
+    const { project: membership, setProjectTitle: setContextTitle, isReadOnly, cloudLock } = useContext(ProjectContext);
     const userCtx = useContext(UserContext);
     const { hasCloudPlan } = useHasCloudPlan();
     const { user } = useCookieUser();
@@ -39,6 +40,7 @@ export const useProjectNavbar = () => {
     const [projectTitle, setProjectTitle] = useState<string>("");
     const [isLocalOnly, setIsLocalOnly] = useState<boolean | null>(null);
     const isLocalEdit = useRef(false);
+    const projectOpenedAtRef = useRef<number | null>(null);
 
     const isInProject = !!projectId;
     const canUploadToCloud = !membership && !!user && hasCloudPlan && !!projectId && isLocalOnly === true;
@@ -137,10 +139,30 @@ export const useProjectNavbar = () => {
     // a project that is no longer open; the burger menu unmounts with this navbar
     // but keeps its open flag, which would reopen it on the next project. Closing
     // before navigating is what the other exits already do (see [DangerZone]).
+    // Track when a project session starts so Back to projects can count qualifying
+    // sessions toward the native mobile review prompt (no-op off native mobile).
+    useEffect(() => {
+        if (!projectId) {
+            projectOpenedAtRef.current = null;
+            return;
+        }
+        const now = Date.now();
+        projectOpenedAtRef.current = now;
+        recordReviewProjectOpen(now);
+    }, [projectId]);
+
     const backToProjects = () => {
+        const openedAt = projectOpenedAtRef.current;
+        projectOpenedAtRef.current = null;
+        const sessionDurationMs = openedAt !== null ? Date.now() - openedAt : 0;
+
         closeDashboard();
         setMobileMenuOpen(false);
         goToProjects();
+        recordReviewProjectExitAndMaybePrompt({
+            sessionDurationMs,
+            isReadOnly: isReadOnly || !!cloudLock,
+        });
     };
 
     // After a sign-out confirmed in the burger menu ([DashboardNavList] runs the

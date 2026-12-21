@@ -31,6 +31,10 @@ Bei aktivem Endlosem Scrollen und auf Smartphones (wo die Seite an den Bildschir
 
 Wählen Sie im Panel-Menü **Zeitleiste**, um die Zeitleisten-Spur unter den Panels einzublenden.
 
+## Das Lineal
+
+Auf Computern und Tablets können Sie im Panel-Menü **Lineal** umschalten, um den linken und rechten Rand eines einzelnen Blocks anzupassen. Siehe [Das Lineal](/help/ruler).
+
 ## Steuerelemente in der Fußzeile
 
 - **Schreibsitzung**: ein Countdown oder eine Stoppuhr für Ihre Schreibphasen.

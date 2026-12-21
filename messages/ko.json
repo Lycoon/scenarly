@@ -483,7 +483,13 @@
             "storage": "저장 위치"
         },
         "communityBtn": "커뮤니티",
-        "adminBtn": "관리자"
+        "adminBtn": "관리자",
+        "syncCard": {
+            "title": "어디서나 집필",
+            "description": "클라우드 백업, 기기 동기화, 실시간 공동 작업.",
+            "cta": "동기화 켜기",
+            "dismiss": "닫기"
+        }
     },
     "editorSidebar": {
         "scenes": "장면",

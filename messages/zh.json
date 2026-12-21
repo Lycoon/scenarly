@@ -483,7 +483,13 @@
             "storage": "存储"
         },
         "communityBtn": "社区",
-        "adminBtn": "管理"
+        "adminBtn": "管理",
+        "syncCard": {
+            "title": "随处写作",
+            "description": "云端备份、多端同步与实时协作。",
+            "cta": "开启同步",
+            "dismiss": "关闭"
+        }
     },
     "editorSidebar": {
         "scenes": "场景",

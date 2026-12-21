@@ -31,6 +31,10 @@ O zoom não se aplica ao roteiro na Rolagem contínua nem em celulares, onde a p
 
 Escolha **Linha do tempo** no menu do painel para mostrar a faixa da linha do tempo abaixo dos painéis.
 
+## A régua
+
+Em computadores e tablets, ative ou desative **Régua** no menu do painel para ajustar as margens esquerda e direita de um único bloco. Veja [A régua](/help/ruler).
+
 ## Controles do rodapé
 
 - **Sessão de escrita**: uma contagem regressiva ou cronômetro para suas sessões de escrita.

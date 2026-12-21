@@ -483,7 +483,13 @@
             "storage": "Opslag"
         },
         "communityBtn": "Community",
-        "adminBtn": "Beheer"
+        "adminBtn": "Beheer",
+        "syncCard": {
+            "title": "Schrijf overal",
+            "description": "Cloudback-ups, sync tussen apparaten en live samenwerken.",
+            "cta": "Synchronisatie aanzetten",
+            "dismiss": "Sluiten"
+        }
     },
     "editorSidebar": {
         "scenes": "Scènes",

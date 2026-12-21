@@ -42,6 +42,7 @@ Each panel has a **menu button** in its top-left corner. From it you can:
 - switch between **Script**, **Index Cards** and **Pages** views
 - **Split** the screen into two panels, and **Swap** them
 - show or hide the **Timeline**
+- show or hide the **Ruler** (on computers and tablets)
 - **Zoom** in and out
 
 See [Views and focus](/help/views-and-focus).

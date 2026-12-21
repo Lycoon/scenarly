@@ -21,7 +21,7 @@ Zmień to, czego potrzebujesz, a potem wybierz **Zapisz zmiany**. **Resetuj** pr
 - **Pionowe**: górny i dolny margines każdej strony.
 - **Poziome**: lewy i prawy margines każdej strony.
 
-Użyj strzałek obok każdej wartości albo wpisz ją ręcznie. Aby zmienić wcięcie tylko jednego elementu, np. dialogu, zobacz [Stylizowanie elementów](/help/element-styles).
+Użyj strzałek obok każdej wartości albo wpisz ją ręcznie. Aby zmienić wcięcie tylko jednego elementu, np. dialogu, zobacz [Stylizowanie elementów](/help/element-styles). Aby dostosować pojedynczy blok na stronie, zobacz [Linijka](/help/ruler).
 
 ## Etykiety kontynuacji
 

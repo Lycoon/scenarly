@@ -42,6 +42,7 @@ Chaque panneau possède un **bouton de menu** dans son coin supérieur gauche. D
 - basculer entre les vues **Scénario**, **Fiches** et **Pages**
 - **Diviser** l'écran en deux panneaux et les **Inverser**
 - afficher ou masquer la **Chronologie**
+- afficher ou masquer la **Règle** (sur ordinateur et tablette)
 - **Zoom** avant et arrière
 
 Voir [Vues et mode concentration](/help/views-and-focus).
