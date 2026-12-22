@@ -31,7 +31,7 @@ interface Section {
     id: string;
     label: string;
     icon: ReactNode;
-    Content: ComponentType;
+    Content: ComponentType<{ compact?: boolean }>;
 }
 
 const SECTIONS: Section[] = [
@@ -72,7 +72,7 @@ export default function AnalyticsModal({ isOpen, onClose }: AnalyticsModalProps)
                 <span className={styles.iconWrapper}>{icon}</span>
                 {label}
             </h4>
-            <Content />
+            <Content compact={isPhone} />
         </section>
     ));
 

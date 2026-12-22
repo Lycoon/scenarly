@@ -28,7 +28,7 @@ const PALETTE = {
 
 const CHART_TEXT_COLOR = "rgba(180, 180, 180, 0.9)";
 
-const barOpts = {
+const buildBarOptions = (compact: boolean) => ({
     responsive: true,
     maintainAspectRatio: false,
     indexAxis: "y" as const,
@@ -36,26 +36,31 @@ const barOpts = {
     scales: {
         x: {
             beginAtZero: true,
-            ticks: { color: CHART_TEXT_COLOR, precision: 0, font: { size: 11 } },
+            ticks: { color: CHART_TEXT_COLOR, precision: 0, font: { size: compact ? 10 : 11 } },
             grid: { color: "rgba(255,255,255,0.06)" },
         },
         y: {
-            ticks: { color: CHART_TEXT_COLOR, font: { size: 11 } },
+            ticks: { color: CHART_TEXT_COLOR, font: { size: compact ? 10 : 11 } },
             grid: { display: false },
         },
     },
-};
+});
 
-const doughnutOpts = {
+const buildDoughnutOptions = (compact: boolean) => ({
     responsive: true,
     maintainAspectRatio: false,
     plugins: {
         legend: {
-            position: "bottom" as const,
-            labels: { color: CHART_TEXT_COLOR, boxWidth: 14, padding: 14, font: { size: 12 } },
+            position: (compact ? "right" : "bottom") as "right" | "bottom",
+            labels: {
+                color: CHART_TEXT_COLOR,
+                boxWidth: compact ? 10 : 14,
+                padding: compact ? 8 : 14,
+                font: { size: compact ? 11 : 12 },
+            },
         },
     },
-};
+});
 
 // ── Parsing helpers ────────────────────────────────────────────────────────────
 
@@ -92,8 +97,10 @@ function parseSceneForLocation(title: string): ParsedSceneLoc {
 
 // ── Component ─────────────────────────────────────────────────────────────────
 
-export default function LocationsStats() {
+export default function LocationsStats({ compact = false }: { compact?: boolean }) {
     const { scenes } = useContext(ProjectContext);
+    const barOptions = useMemo(() => buildBarOptions(compact), [compact]);
+    const doughnutOptions = useMemo(() => buildDoughnutOptions(compact), [compact]);
 
     const stats = useMemo(() => {
         // Count scenes per location, and track setting per location
@@ -176,16 +183,16 @@ export default function LocationsStats() {
 
             <div className={styles.card}>
                 <span className={styles.cardTitle}>Most Used</span>
-                <span className={styles.cardValue} style={{ fontSize: "1.4rem", wordBreak: "break-word" }}>
+                <span className={`${styles.cardValue} ${styles.cardValueText}`}>
                     {stats.topLocations[0]?.[0] ?? "—"}
                 </span>
             </div>
 
             {/* INT / EXT distribution */}
-            <div className={styles.card}>
+            <div className={styles.cardWide}>
                 <span className={styles.cardTitle}>INT / EXT Split</span>
                 <div className={styles.cardChart}>
-                    <Doughnut data={settingData} options={doughnutOpts} />
+                    <Doughnut data={settingData} options={doughnutOptions} />
                 </div>
             </div>
 
@@ -193,7 +200,7 @@ export default function LocationsStats() {
             <div className={styles.cardFull}>
                 <span className={styles.cardTitle}>Top Locations by Scene Count</span>
                 <div className={styles.cardChartTall}>
-                    <Bar data={barData} options={barOpts} />
+                    <Bar data={barData} options={barOptions} />
                 </div>
             </div>
         </div>

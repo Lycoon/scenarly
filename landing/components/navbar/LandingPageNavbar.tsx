@@ -12,10 +12,6 @@ import styles from "./LandingPageNavbar.module.css";
 // pathname (mirrors the app's usePage() without pulling in the app's hooks).
 type LandingPage = "index" | "manifesto" | "privacy" | "terms" | "contact" | "help";
 
-// /community is served by the app, not this static site: same origin in
-// production, the app's dev URL locally (see HomePageContainer).
-const APP_ORIGIN = process.env.NEXT_PUBLIC_APP_ORIGIN ?? "";
-
 // Set on the hero's logo in HomePageContainer; the centered navbar logo shows
 // once it has scrolled out of sight.
 const HERO_LOGO_ID = "hero-logo";
@@ -145,7 +141,6 @@ export default function LandingPageNavbar() {
 
             <div className={styles.navLinks}>
                 <Link className={styles.navLink} href="/manifesto">Manifesto</Link>
-                <a className={styles.navLink} href={`${APP_ORIGIN}/community`}>Community</a>
                 <Link className={styles.navLink} href="/help">Help</Link>
                 <Link className={styles.navLink} href="/contact">Contact</Link>
             </div>
@@ -168,7 +163,6 @@ export default function LandingPageNavbar() {
                         </>
                     )}
                     <Link className={styles.mobileLink} href="/manifesto" onClick={close}>Manifesto</Link>
-                    <a className={styles.mobileLink} href={`${APP_ORIGIN}/community`} onClick={close}>Community</a>
                     <Link className={styles.mobileLink} href="/help" onClick={close}>Help</Link>
                     <Link className={styles.mobileLink} href="/contact" onClick={close}>Contact</Link>
                 </div>

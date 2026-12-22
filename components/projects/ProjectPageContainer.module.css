@@ -86,15 +86,13 @@
     opacity: 0.8;
 }
 
-/* Right end of the logo row: a page-level control (Community's home icon)
-   and, on phone, the drawer's close button. */
+/* Right end of the logo row: an optional page-level control. */
 .sidebar_top_right {
     display: flex;
     align-items: center;
     gap: 4px;
 }
 
-/* Same footprint as the drawer close button so the two line up when both show. */
 .sidebar_icon {
     display: flex;
     align-items: center;
@@ -122,25 +120,6 @@
     margin: 0;
     font-size: 1.2rem;
     font-weight: 600;
-    color: var(--primary-text);
-}
-
-/* Matches the dashboard drawer's close button (DashboardModal .sidebarClose). */
-.sidebar_close {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 36px;
-    height: 36px;
-    border: none;
-    border-radius: 10px;
-    background: none;
-    color: var(--secondary-text);
-    cursor: pointer;
-}
-
-.sidebar_close:hover {
-    background-color: var(--secondary-hover);
     color: var(--primary-text);
 }
 

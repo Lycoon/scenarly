@@ -193,6 +193,10 @@ const EditorSidebarNavigation = () => {
             return;
         }
         if (!leftSidebarOpen) return;
+        // Skip auto-scroll while a context menu is open: right-clicking a
+        // different scene in the editor moves the caret there, and the smooth
+        // scroll here would immediately trigger the menu's close-on-scroll.
+        if (document.querySelector("[data-context-menu]")) return;
 
         const list = listRef.current;
         const item = currentSceneRef.current;
