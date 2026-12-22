@@ -2,8 +2,6 @@
 
 import { ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { X } from "lucide-react";
-import { useTranslations } from "next-intl";
 import { join } from "@src/lib/utils/misc";
 import { useIsClient } from "@src/lib/utils/hooks";
 
@@ -12,6 +10,8 @@ import menu from "./ProjectNavbarMobileMenu.module.css";
 interface ProjectNavbarMobileMenuProps {
     isOpen: boolean;
     onClose: () => void;
+    /** Fills the full width of the header row (the project title field). */
+    header: ReactNode;
     children: ReactNode;
 }
 
@@ -26,10 +26,7 @@ interface ProjectNavbarMobileMenuProps {
  * above the editor's floating chrome (scroll drag-handle, edit FAB) no matter its
  * z-index. At the body level its z-index applies against the whole page instead.
  */
-const ProjectNavbarMobileMenu = ({ isOpen, onClose, children }: ProjectNavbarMobileMenuProps) => {
-    const t = useTranslations("navbar");
-    const tSidebar = useTranslations("sidebar");
-
+const ProjectNavbarMobileMenu = ({ isOpen, onClose, header, children }: ProjectNavbarMobileMenuProps) => {
     // Portals need `document`, which doesn't exist during SSR — render nothing
     // until mounted so the server and first client render agree.
     const mounted = useIsClient();
@@ -40,12 +37,7 @@ const ProjectNavbarMobileMenu = ({ isOpen, onClose, children }: ProjectNavbarMob
         <>
             {isOpen && <div className={menu.backdrop} onClick={onClose} />}
             <div className={join(menu.drawer, !isOpen ? menu.drawer_closed : "")}>
-                <div className={menu.header}>
-                    <h2 className={menu.header_title}>{tSidebar("title")}</h2>
-                    <button className={menu.close_btn} onClick={onClose} aria-label={t("close")}>
-                        <X size={18} />
-                    </button>
-                </div>
+                <div className={menu.header}>{header}</div>
                 {children}
             </div>
         </>,

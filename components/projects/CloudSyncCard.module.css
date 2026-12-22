@@ -1,0 +1,148 @@
+.card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px 16px;
+    background-color: var(--secondary);
+    border: 1px solid var(--separator);
+    border-radius: 16px;
+    box-shadow: var(--panel-shadow);
+    box-sizing: border-box;
+    font-family: var(--font-inter), sans-serif;
+}
+
+.floating {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    width: 288px;
+    max-width: calc(100vw - 48px);
+    z-index: 20;
+}
+
+.inline {
+    position: relative;
+    width: 100%;
+    flex-shrink: 0;
+}
+
+.dismiss {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--secondary-text);
+    cursor: pointer;
+    transition:
+        background-color 0.15s ease,
+        color 0.15s ease;
+}
+
+/* Override global `svg { color: var(--primary-text) }` in globals.css. */
+.dismiss svg {
+    color: inherit;
+}
+
+@media (hover: hover) {
+    .dismiss:hover {
+        background-color: var(--secondary-hover);
+        color: var(--primary-text);
+    }
+}
+
+.header {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 9px;
+    padding-right: 22px;
+}
+
+.icon_tile {
+    flex-shrink: 0;
+    width: 26px;
+    height: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background-color: var(--tertiary);
+    color: var(--primary-text);
+}
+
+.icon_tile svg {
+    color: inherit;
+}
+
+.title {
+    margin: 0;
+    min-width: 0;
+    font-family: var(--font-inter), sans-serif;
+    font-size: 0.88rem;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--primary-text);
+}
+
+.description {
+    margin: 0;
+    font-family: var(--font-inter), sans-serif;
+    font-size: 0.78rem;
+    line-height: 1.45;
+    color: var(--secondary-text);
+    hyphens: auto;
+    -webkit-hyphens: auto;
+    text-wrap: pretty;
+}
+
+/* Matches the sidebar's inverted primary pill button (.action_primary). */
+.cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    height: 34px;
+    padding: 0 14px;
+    border: none;
+    border-radius: 999px;
+    background-color: var(--primary-text);
+    color: var(--main-bg);
+    font-family: var(--font-inter), sans-serif;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+        opacity 0.15s ease,
+        transform 0.15s ease;
+}
+
+.cta span,
+.cta svg {
+    color: inherit;
+}
+
+@media (hover: hover) {
+    .cta:hover {
+        opacity: 0.9;
+        transform: translateY(-1px);
+    }
+}
+
+.cta:active {
+    transform: scale(0.98);
+}
+
+.cta:focus-visible,
+.dismiss:focus-visible {
+    outline: 2px solid var(--primary-text);
+    outline-offset: 2px;
+}

@@ -102,7 +102,8 @@
         "targetCloudOff": "Sin sincronizar",
         "cloudUpgrade": "Cambiar a Cloud",
         "cloudSignInUpgrade": "Sincronizar en la nube",
-        "fileUseExisting": "Usar un archivo existente…"
+        "fileUseExisting": "Usar un archivo existente…",
+        "ruler": "Regla"
     },
     "timer": {
         "title": "Sesión de escritura",
@@ -482,7 +483,13 @@
             "storage": "Almacenamiento"
         },
         "communityBtn": "Comunidad",
-        "adminBtn": "Admin"
+        "adminBtn": "Admin",
+        "syncCard": {
+            "title": "Escribe donde quieras",
+            "description": "Copias en la nube, sincronización y colaboración en vivo.",
+            "cta": "Activar sincronización",
+            "dismiss": "Cerrar"
+        }
     },
     "editorSidebar": {
         "scenes": "Escenas",
@@ -1309,5 +1316,10 @@
         "webDescription": "Scenarly se ha actualizado. Recarga la página para seguir trabajando.",
         "update": "Actualizar",
         "reload": "Recargar"
+    },
+    "ruler": {
+        "leftMargin": "Margen izquierdo",
+        "rightMargin": "Margen derecho",
+        "resetHint": "doble clic para restablecer"
     }
 }

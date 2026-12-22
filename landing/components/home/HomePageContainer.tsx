@@ -339,11 +339,12 @@ export default function HomePageContainer() {
                         <details className={styles.faqItem}>
                             <summary className={styles.faqQuestion}>Is Scenarly open source?</summary>
                             <p className={styles.faqAnswer}>
-                                Scenarly is source-available. You can inspect the full codebase on{" "}
+                                No, Scenarly is source-available. You can inspect, copy, self-host, and modify the full
+                                codebase on{" "}
                                 <a href="https://github.com/Lycoon/scenarly" target="_blank">
                                     GitHub
-                                </a>
-                                .
+                                </a>{" "}
+                                for personal, non-commercial use. Commercial use is not permitted.
                             </p>
                         </details>
                     </div>

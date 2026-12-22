@@ -14,10 +14,8 @@ import { createProjectShell, importFileAsProject } from "@src/lib/import/import-
 import { useImportAccept } from "@src/lib/import/use-import-accept";
 import { useAppNavigation } from "@src/lib/utils/navigation";
 import { isFileBindingSupported } from "@src/lib/persistence/file-binding";
-import { FileDown, FolderOpen, Plus, ShieldCheck, Users } from "lucide-react";
+import { FileDown, FolderOpen, Plus, ShieldCheck } from "lucide-react";
 import { isTauri } from "@tauri-apps/api/core";
-import { openExternal } from "@src/lib/utils/open-external";
-import { COMMUNITY_WEB_URL } from "@src/lib/community/constants";
 import { UserRole } from "../../src/generated/client/browser";
 import { useTranslations } from "next-intl";
 
@@ -28,6 +26,7 @@ import Loading from "../utils/Loading";
 
 import LibrarySidebar from "./LibrarySidebar";
 import EmptyLibrary from "./EmptyLibrary";
+import CloudSyncCard from "./CloudSyncCard";
 
 import page from "./ProjectPageContainer.module.css";
 
@@ -160,6 +159,12 @@ const ProjectPageContainer = ({ sidebarOpen, setSidebarOpen }: ProjectPageContai
     // the empty list must not flash before the editor appears.
     if (isLoading || !projects || isQuickstarting) return <Loading />;
 
+    const showSyncCard =
+        !isCreating &&
+        !isPlanLoading &&
+        !hasCloudPlan &&
+        projects.some((membership) => membership.isLocalOnly);
+
     const renderMain = () => {
         if (isCreating) {
             return <NewProjectPage setIsCreating={setIsCreating} />;
@@ -198,6 +203,11 @@ const ProjectPageContainer = ({ sidebarOpen, setSidebarOpen }: ProjectPageContai
                             />
                         ))}
                     </div>
+                    {showSyncCard && isPhone && (
+                        <div className={page.sync_card_slot}>
+                            <CloudSyncCard inline />
+                        </div>
+                    )}
                 </div>
             </div>
         );
@@ -247,11 +257,11 @@ const ProjectPageContainer = ({ sidebarOpen, setSidebarOpen }: ProjectPageContai
                         {importError}
                     </p>
                 )}
-                {/* Community lives on the web app only: the Tauri shells open it in
-                    the browser, the web app navigates. Admin is rendered in-app by
-                    the projects page on the shells (see admin-route.ts). */}
-                <div className={page.sidebar_footer}>
-                    {user?.role === UserRole.ADMIN && (
+                {/* Admin is rendered in-app by the projects page on the Tauri
+                    shells (see admin-route.ts). Community entry point is hidden
+                    for now; routes and API remain intact. */}
+                {user?.role === UserRole.ADMIN && (
+                    <div className={page.sidebar_footer}>
                         <button
                             className={page.action_btn}
                             onClick={() => (isTauri() ? goToAdmin({ section: "overview" }) : router.push("/admin"))}
@@ -259,19 +269,13 @@ const ProjectPageContainer = ({ sidebarOpen, setSidebarOpen }: ProjectPageContai
                             <ShieldCheck size={16} />
                             <span>{t("adminBtn")}</span>
                         </button>
-                    )}
-                    <button
-                        className={page.action_btn}
-                        onClick={() => (isTauri() ? openExternal(`${COMMUNITY_WEB_URL}/showcase`) : router.push("/community/showcase"))}
-                    >
-                        <Users size={16} />
-                        <span>{t("communityBtn")}</span>
-                    </button>
-                </div>
+                    </div>
+                )}
             </LibrarySidebar>
 
             <main className={page.main}>
                 {renderMain()}
+                {showSyncCard && !isPhone && <CloudSyncCard />}
             </main>
         </div>
     );

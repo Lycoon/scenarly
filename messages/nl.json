@@ -102,7 +102,8 @@
         "targetCloudOff": "Niet gesynchroniseerd",
         "cloudUpgrade": "Upgraden naar Cloud",
         "cloudSignInUpgrade": "Synchroniseren met cloud",
-        "fileUseExisting": "Bestaand bestand gebruiken…"
+        "fileUseExisting": "Bestaand bestand gebruiken…",
+        "ruler": "Liniaal"
     },
     "timer": {
         "title": "Schrijfsessie",
@@ -482,7 +483,13 @@
             "storage": "Opslag"
         },
         "communityBtn": "Community",
-        "adminBtn": "Beheer"
+        "adminBtn": "Beheer",
+        "syncCard": {
+            "title": "Schrijf overal",
+            "description": "Cloudback-ups, sync tussen apparaten en live samenwerken.",
+            "cta": "Synchronisatie aanzetten",
+            "dismiss": "Sluiten"
+        }
     },
     "editorSidebar": {
         "scenes": "Scènes",
@@ -1309,5 +1316,10 @@
         "webDescription": "Scenarly is bijgewerkt. Laad de pagina opnieuw om door te werken.",
         "update": "Bijwerken",
         "reload": "Herladen"
+    },
+    "ruler": {
+        "leftMargin": "Linkermarge",
+        "rightMargin": "Rechtermarge",
+        "resetHint": "dubbelklik om te resetten"
     }
 }

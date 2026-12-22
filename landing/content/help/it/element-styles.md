@@ -7,7 +7,7 @@ order: 520
 
 Ogni [elemento della sceneggiatura](/help/screenplay-elements) ha il proprio aspetto: la posizione sulla pagina, se è in maiuscolo e così via. Puoi cambiarlo per l'intero progetto in **Impostazioni > Layout > Configurazione elementi**.
 
-Scegli un elemento dall'elenco, regolane le impostazioni, poi seleziona **Salva**. La modifica si applica a ogni riga di quell'elemento nella sceneggiatura e alle esportazioni. **Ripristina** torna al formato standard di sceneggiatura.
+Scegli un elemento dall'elenco, regolane le impostazioni, poi seleziona **Salva**. La modifica si applica a ogni riga di quell'elemento nella sceneggiatura e alle esportazioni. **Ripristina** torna al formato standard di sceneggiatura. Per regolare i margini di un singolo blocco, usa [Il righello](/help/ruler).
 
 ## Per ogni elemento
 

@@ -42,6 +42,7 @@ Jedes Panel hat oben links eine **Menü-Schaltfläche**. Darüber können Sie:
 - zwischen **Skriptansicht**, **Karteikartenansicht** und **Seitenansicht** wechseln
 - über **Panel teilen** zwei Panels nebeneinander anzeigen und mit **Panels tauschen** wechseln
 - die **Zeitleiste** ein- oder ausblenden
+- das **Lineal** ein- oder ausblenden (auf Computern und Tablets)
 - hinein- und heraus**zoomen** (**Vergrößern** / **Verkleinern**)
 
 Siehe [Ansichten und Fokus](/help/views-and-focus).

@@ -186,6 +186,24 @@
     flex-shrink: 0;
 }
 
+/* Search's slot in the right-hand pill. `contents` so the wrapper is invisible
+ * to the pill's flex layout. Unfolded, the tools pill (chevron + four tools,
+ * 216px) next to back (48px) and search + burger (90px) needs ~390px of row,
+ * more than a 360–400px phone has — so there the search button steps out while
+ * the tools are open and returns as they fold. Search rather than back: the
+ * right pill is pinned right and the tools grow from the left, so dropping
+ * search moves nothing under the thumb, where losing back would slide the
+ * chevron away from the finger that just tapped it. */
+.mobile_search_slot {
+    display: contents;
+}
+
+@media (max-width: 419px) {
+    .mobile_search_yield {
+        display: none;
+    }
+}
+
 /* The home navbar reuses the pill clusters (.mobile_left/.mobile_right) but has
  * no .mobile_bar wrapper, so re-apply the flush-icon treatment here, scoped to
  * the home bar, so its burger/settings sit on the pill exactly like the project

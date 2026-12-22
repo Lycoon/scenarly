@@ -91,8 +91,8 @@
         margin-top: var(--line-height);
         margin-bottom: 0;
         min-height: 1lh;
-        padding-left: calc(var(--action-l-margin) * var(--display-margin-scale));
-        padding-right: calc(var(--action-r-margin) * var(--display-margin-scale));
+        padding-left: calc(var(--node-l-margin, var(--action-l-margin)) * var(--display-margin-scale));
+        padding-right: calc(var(--node-r-margin, var(--action-r-margin)) * var(--display-margin-scale));
         box-sizing: border-box;
     }
 
@@ -215,8 +215,8 @@
         text-decoration: var(--scene-decoration, none);
         text-align: var(--scene-align, left) !important;
         counter-increment: scenenumber;
-        padding-left: calc(var(--scene-l-margin) * var(--display-margin-scale)) !important;
-        padding-right: calc(var(--scene-r-margin) * var(--display-margin-scale)) !important;
+        padding-left: calc(var(--node-l-margin, var(--scene-l-margin)) * var(--display-margin-scale)) !important;
+        padding-right: calc(var(--node-r-margin, var(--scene-r-margin)) * var(--display-margin-scale)) !important;
     }
 
     /* Left scene number (CSS counter via ::before). The offset scales with
@@ -390,8 +390,8 @@
         text-decoration: var(--dialogue-decoration, none);
         text-transform: var(--dialogue-transform, none);
         text-align: var(--dialogue-align, left) !important;
-        padding-left: calc(var(--dialogue-l-margin) * var(--display-margin-scale)) !important;
-        padding-right: calc(var(--dialogue-r-margin) * var(--display-margin-scale)) !important;
+        padding-left: calc(var(--node-l-margin, var(--dialogue-l-margin)) * var(--display-margin-scale)) !important;
+        padding-right: calc(var(--node-r-margin, var(--dialogue-r-margin)) * var(--display-margin-scale)) !important;
     }
 
     .character {
@@ -400,8 +400,8 @@
         text-decoration: var(--character-decoration, none);
         text-transform: var(--character-transform, uppercase);
         text-align: var(--character-align, left) !important;
-        padding-left: calc(var(--character-l-margin) * var(--display-margin-scale)) !important;
-        padding-right: calc(var(--character-r-margin) * var(--display-margin-scale)) !important;
+        padding-left: calc(var(--node-l-margin, var(--character-l-margin)) * var(--display-margin-scale)) !important;
+        padding-right: calc(var(--node-r-margin, var(--character-r-margin)) * var(--display-margin-scale)) !important;
     }
 
     .character::after {
@@ -428,8 +428,8 @@
         text-decoration: var(--parenthetical-decoration, none);
         text-transform: var(--parenthetical-transform, none);
         text-align: var(--parenthetical-align, left) !important;
-        padding-left: calc(var(--parenthetical-l-margin) * var(--display-margin-scale)) !important;
-        padding-right: calc(var(--parenthetical-r-margin) * var(--display-margin-scale)) !important;
+        padding-left: calc(var(--node-l-margin, var(--parenthetical-l-margin)) * var(--display-margin-scale)) !important;
+        padding-right: calc(var(--node-r-margin, var(--parenthetical-r-margin)) * var(--display-margin-scale)) !important;
     }
 
     .parenthetical::before {
@@ -438,7 +438,7 @@
         /* Shenanigans to have cursor between both parenthesis otherwise it appears before first */
         position: absolute;
         /*top: 0;*/
-        left: calc(var(--parenthetical-l-margin) * var(--display-margin-scale));
+        left: calc(var(--node-l-margin, var(--parenthetical-l-margin)) * var(--display-margin-scale));
         margin-left: calc(-1ch);
         pointer-events: none;
     }
@@ -470,8 +470,8 @@
         font-style: var(--transition-style, normal);
         text-decoration: var(--transition-decoration, none);
         text-align: var(--transition-align, right) !important;
-        padding-left: calc(var(--transition-l-margin) * var(--display-margin-scale)) !important;
-        padding-right: calc(var(--transition-r-margin) * var(--display-margin-scale)) !important;
+        padding-left: calc(var(--node-l-margin, var(--transition-l-margin)) * var(--display-margin-scale)) !important;
+        padding-right: calc(var(--node-r-margin, var(--transition-r-margin)) * var(--display-margin-scale)) !important;
     }
 
     .transition::after {
@@ -485,8 +485,8 @@
         font-weight: var(--section-weight, normal);
         font-style: var(--section-style, normal);
         text-decoration: var(--section-decoration, underline);
-        padding-left: calc(var(--section-l-margin) * var(--display-margin-scale)) !important;
-        padding-right: calc(var(--section-r-margin) * var(--display-margin-scale)) !important;
+        padding-left: calc(var(--node-l-margin, var(--section-l-margin)) * var(--display-margin-scale)) !important;
+        padding-right: calc(var(--node-r-margin, var(--section-r-margin)) * var(--display-margin-scale)) !important;
     }
 
     /* Note */
@@ -671,6 +671,12 @@
     &.dialogue-tuner-active .dialogue-tuner-current {
         position: relative;
         z-index: 6;
+        /* On phone the tuner is a sheet over the top of the page, so the speech
+           has to centre in the strip below it, not behind it. Its scroll-margin
+           widens the box scrollIntoView({ block: "center" }) aligns: a margin of
+           the covered height lands the line halfway down the uncovered part.
+           The panel publishes the height on <html>; 0 (unset) elsewhere. */
+        scroll-margin-top: var(--dialogue-tuner-cover, 0px);
     }
 
     /* Keep page breaks/headers/footers crisp above the veil (below revision

@@ -14,6 +14,7 @@ import {
     Bookmark,
     Loader2,
     Lock,
+    Check,
 } from "lucide-react";
 import type { SavesProvider } from "@src/lib/saves/saves-provider";
 import type { SaveEntry } from "@src/lib/saves/types";
@@ -281,11 +282,11 @@ const SavesPanel = ({ projectId, isOpen, onClose, hasCloudPlan, triggerRef }: Sa
                                 {manualSaves.map((save) => (
                                     <div key={save.key} className={styles.item}>
                                         {editingKey === save.key ? (
-                                            <div className={styles.name_input_row}>
+                                            <div className={`${styles.create_input_wrap} ${styles.rename_wrap}`}>
                                                 <input
                                                     ref={editInputRef}
                                                     type="text"
-                                                    className={styles.name_input}
+                                                    className={styles.create_input}
                                                     value={editName}
                                                     onChange={(e) => setEditName(e.target.value)}
                                                     onKeyDown={(e) => {
@@ -294,6 +295,16 @@ const SavesPanel = ({ projectId, isOpen, onClose, hasCloudPlan, triggerRef }: Sa
                                                     }}
                                                     onBlur={() => handleRename(save.key)}
                                                 />
+                                                <button
+                                                    className={styles.save_btn}
+                                                    // Keep focus in the input so its blur doesn't commit first.
+                                                    onMouseDown={(e) => e.preventDefault()}
+                                                    onClick={() => handleRename(save.key)}
+                                                    disabled={!editName.trim()}
+                                                    title={t("rename")}
+                                                >
+                                                    <Check size={14} />
+                                                </button>
                                             </div>
                                         ) : confirmRestoreKey === save.key ? (
                                             <div className={styles.confirm_row}>

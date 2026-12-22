@@ -169,13 +169,15 @@ const DashboardModal = () => {
                             )}
                             <h3>{t(`tabs.${activeTab}` as Parameters<typeof t>[0])}</h3>
                         </div>
-                        <button
-                            className={styles.close_btn}
-                            onClick={closeDashboard}
-                            aria-label={tNav("close")}
-                        >
-                            <X size={18} />
-                        </button>
+                        {!isPhone && (
+                            <button
+                                className={styles.close_btn}
+                                onClick={closeDashboard}
+                                aria-label={tNav("close")}
+                            >
+                                <X size={18} />
+                            </button>
+                        )}
                     </header>
 
                     <div className={`${styles.scrollArea} ${isScrolled ? styles.scrolled : ""}`} onScroll={handleScroll}>

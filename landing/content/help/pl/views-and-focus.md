@@ -31,6 +31,10 @@ Powiększenie nie dotyczy scenariusza przy włączonym Nieskończonym przewijani
 
 Wybierz **Oś czasu** w menu panelu, aby pokazać pasek osi czasu pod panelami.
 
+## Linijka
+
+Na komputerach i tabletach przełącz opcję **Linijka** w menu panelu, aby dostosować lewy i prawy margines pojedynczego bloku. Zobacz [Linijka](/help/ruler).
+
 ## Kontrolki w stopce
 
 - **Sesja pisania**: odliczanie lub stoper dla Twoich sesji pisania.

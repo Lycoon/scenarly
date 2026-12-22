@@ -76,26 +76,6 @@
     color: var(--primary-text);
 }
 
-/* Only shown on phone, where the sections list is a standalone drawer screen. */
-.sidebarClose {
-    display: none;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    width: 36px;
-    height: 36px;
-    border: none;
-    border-radius: 10px;
-    background: none;
-    color: var(--secondary-text);
-    cursor: pointer;
-}
-
-.sidebarClose:hover {
-    background-color: var(--secondary-hover);
-    color: var(--primary-text);
-}
-
 .groupLabel {
     font-family: var(--font-inter);
     font-size: 0.7rem;
@@ -260,8 +240,7 @@
     font-family: inherit;
 }
 
-/* Same look as the sections-list close (.sidebarClose) so the drawer's two close
- * buttons don't differ (and matches the project sidebar + burger drawers). */
+/* Desktop/tablet modal close button (omitted on phone, where drawers sit below the navbar). */
 .close_btn {
     display: flex;
     align-items: center;
@@ -314,9 +293,7 @@
 
     .modal {
         /* Single horizontal gutter for both drawer screens (sections list and
-         * section content). Both use it for their outer edges so the close button
-         * and the panel content sit on the same lines whichever screen is up —
-         * switching screens must not shift the close button. */
+         * section content) so outer edges stay aligned when switching screens. */
         --drawer-gutter: 16px;
         width: var(--mobile-drawer-width);
         max-width: var(--mobile-drawer-width);
@@ -347,8 +324,7 @@
         background: var(--main-bg);
     }
 
-    /* No horizontal padding of its own: the close button must land on the drawer
-     * gutter, exactly where the content screen's close button sits. */
+    /* Align horizontally with the content header on the same drawer gutter. */
     .sidebarHeader {
         padding: 4px 0 8px;
     }
@@ -370,10 +346,6 @@
         border-top: 1px solid var(--separator);
     }
 
-    .sidebarClose {
-        display: flex;
-    }
-
     .modal.mobileSections .sidebar {
         display: flex;
     }
@@ -384,9 +356,8 @@
 
     .content {
         flex: 1;
-        /* Symmetric horizontal gutter + the right safe-area inset so the close
-         * button and settings panels (Keybinds, Layout, …) never crowd the screen
-         * edge. */
+        /* Symmetric horizontal gutter + the right safe-area inset so settings
+         * panels (Keybinds, Layout, …) never crowd the screen edge. */
         padding: 12px calc(var(--drawer-gutter) + var(--safe-right)) calc(16px + var(--safe-bottom))
             var(--drawer-gutter);
         /* Nudge inherited/em-based text down a touch for a denser, phone-friendly

@@ -15,6 +15,9 @@
     /* Horizontal padding so hovered items inset from the menu's left/right edges. */
     padding-inline: 6px;
     overflow-y: auto;
+    /* Keep scroll gestures at a menu's edge from chaining to the list behind it
+       and triggering the host's close-on-outside-scroll listener. */
+    overscroll-behavior: contain;
     border-radius: 12px;
     background-color: var(--context-menu-bg);
     border: 1px solid var(--separator);

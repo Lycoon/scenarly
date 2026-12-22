@@ -102,7 +102,8 @@
         "targetCloudOff": "Not synced",
         "cloudUpgrade": "Upgrade to Cloud",
         "cloudSignInUpgrade": "Sync to cloud",
-        "fileUseExisting": "Use an existing file…"
+        "fileUseExisting": "Use an existing file…",
+        "ruler": "Ruler"
     },
     "timer": {
         "title": "Writing session",
@@ -482,7 +483,13 @@
             "storage": "Storage"
         },
         "communityBtn": "Community",
-        "adminBtn": "Admin"
+        "adminBtn": "Admin",
+        "syncCard": {
+            "title": "Write anywhere",
+            "description": "Cloud backups, desktop & mobile sync, and live collaboration.",
+            "cta": "Turn on sync",
+            "dismiss": "Dismiss"
+        }
     },
     "editorSidebar": {
         "scenes": "Scenes",
@@ -1309,5 +1316,10 @@
         "webDescription": "Scenarly has been updated. Reload the page to keep working.",
         "update": "Update",
         "reload": "Reload"
+    },
+    "ruler": {
+        "leftMargin": "Left margin",
+        "rightMargin": "Right margin",
+        "resetHint": "double-click to reset"
     }
 }

@@ -133,9 +133,15 @@
 
 /* The fold itself. Animating the body's grid row from 0fr to 1fr grows it to
    exactly its own height without anyone having to measure it, so a section that
-   opens or closes slides instead of jumping. */
+   opens or closes slides instead of jumping.
+   The column is pinned to the panel's width: left `auto`, it would grow to the
+   body's min-content width once the clip is dropped (overflow: visible restores
+   the grid item's automatic minimum size), so a row with unbreakable content —
+   a nowrap label, an input's intrinsic width — pushed the whole section wider
+   than a phone screen. */
 .sectionFold {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: 0fr;
     transition: grid-template-rows 0.2s ease;
 }
@@ -150,6 +156,7 @@
 .sectionClip {
     overflow: hidden;
     min-height: 0;
+    min-width: 0;
 }
 
 .sectionClipOff {

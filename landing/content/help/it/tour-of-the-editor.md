@@ -42,6 +42,7 @@ Ogni pannello ha un **pulsante menu** nell'angolo in alto a sinistra. Da lì puo
 - passare tra **Vista sceneggiatura**, **Vista schede** e **Vista pagine**
 - usare **Dividi pannello** per affiancare due pannelli e **Scambia pannelli** per invertirli
 - mostrare o nascondere la **Timeline**
+- mostrare o nascondere il **Righello** (su computer e tablet)
 - usare **Ingrandisci** e **Riduci** (**Zoom**)
 
 Vedi [Viste e modalità focus](/help/views-and-focus).

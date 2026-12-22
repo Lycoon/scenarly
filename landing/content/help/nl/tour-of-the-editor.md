@@ -42,6 +42,7 @@ Elk paneel heeft linksboven een **menuknop**. Hiermee kun je:
 - wisselen tussen **Scenarioweergave**, **Indexkaartenweergave** en **Paginaweergave**
 - het scherm in twee panelen verdelen met **Paneel splitsen** en **Panelen wisselen**
 - de **Tijdlijn** tonen of verbergen
+- de **Liniaal** tonen of verbergen (op computers en tablets)
 - **Inzoomen** en **Uitzoomen**
 
 Zie [Weergaven en focus](/help/views-and-focus).

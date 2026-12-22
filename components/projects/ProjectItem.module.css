@@ -109,6 +109,7 @@
 
 .storage_label {
     font-size: 0.9rem;
+    color: inherit;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -126,6 +127,12 @@
     font-size: 0.85rem;
     color: var(--secondary-text);
     font-variant-numeric: tabular-nums;
+}
+
+/* Override global `span { color: var(--primary-text) }` in globals.css. */
+.collaborators > span,
+.meta_inline > span {
+    color: inherit;
 }
 
 /* On phone it sits in the inline meta line, which sets its own smaller size. */

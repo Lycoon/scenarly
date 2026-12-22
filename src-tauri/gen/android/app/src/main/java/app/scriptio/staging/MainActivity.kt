@@ -2,10 +2,40 @@ package app.scriptio.staging
 
 import android.os.Bundle
 import androidx.activity.enableEdgeToEdge
+import com.google.android.play.core.review.ReviewManagerFactory
+import java.lang.ref.WeakReference
 
 class MainActivity : TauriActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     enableEdgeToEdge()
     super.onCreate(savedInstanceState)
+    currentActivity = WeakReference(this)
+  }
+
+  override fun onDestroy() {
+    if (currentActivity?.get() === this) {
+      currentActivity = null
+    }
+    super.onDestroy()
+  }
+
+  companion object {
+    @Volatile
+    private var currentActivity: WeakReference<MainActivity>? = null
+
+    /** Called from Rust via JNI (`src-tauri/src/store_review.rs`). */
+    @JvmStatic
+    fun requestInAppReview() {
+      val activity = currentActivity?.get() ?: return
+      activity.runOnUiThread {
+        if (activity.isFinishing || activity.isDestroyed) return@runOnUiThread
+        val manager = ReviewManagerFactory.create(activity)
+        manager.requestReviewFlow().addOnCompleteListener { task ->
+          if (task.isSuccessful && !activity.isFinishing && !activity.isDestroyed) {
+            manager.launchReviewFlow(activity, task.result)
+          }
+        }
+      }
+    }
   }
 }

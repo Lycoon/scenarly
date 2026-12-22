@@ -150,6 +150,12 @@
     grid-column: 1 / -1;
 }
 
+/* Identical to .card on desktop; spans full width inside the 2-up mobile grid
+   so doughnut charts keep room for their right-aligned legend. */
+.cardWide {
+    composes: card;
+}
+
 .cardTitle {
     font-size: 0.75rem;
     font-weight: 600;
@@ -164,6 +170,17 @@
     font-weight: 700;
     color: var(--primary-text);
     line-height: 1;
+}
+
+.cardUnit {
+    font-size: 1.2rem;
+    opacity: 0.6;
+}
+
+.cardValueText {
+    font-size: 1.4rem;
+    line-height: 1.15;
+    word-break: break-word;
 }
 
 .cardChart {
@@ -280,12 +297,64 @@
     color: var(--primary-text);
 }
 
-/* Scrollable body — padded on the right so content clears the scrollbar. */
+/* Scrollable body — compact spacing and 2-up KPI cards so more stats fit
+   on a phone screen without scrolling. */
 .mobileScroll {
     flex: 1;
     min-height: 0;
     overflow-y: auto;
-    padding: 16px 20px 16px 16px;
+    padding: 12px 14px 16px;
+}
+
+.mobileScroll .section + .section {
+    margin-top: 20px;
+    padding-top: 16px;
+}
+
+.mobileScroll .sectionTitle {
+    margin-bottom: 10px;
+    font-size: 0.9rem;
+    gap: 6px;
+}
+
+.mobileScroll .statsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.mobileScroll .card {
+    padding: 11px 12px;
+    gap: 6px;
+    border-radius: 10px;
+}
+
+.mobileScroll .cardWide {
+    grid-column: 1 / -1;
+}
+
+.mobileScroll .cardTitle {
+    font-size: 0.66rem;
+    letter-spacing: 0.05em;
+}
+
+.mobileScroll .cardValue {
+    font-size: 1.5rem;
+}
+
+.mobileScroll .cardUnit {
+    font-size: 0.95rem;
+}
+
+.mobileScroll .cardValueText {
+    font-size: 1rem;
+}
+
+.mobileScroll .cardChart {
+    height: 116px;
+}
+
+.mobileScroll .cardChartTall {
+    height: 185px;
 }
 
 /* Single column: two-up grids can't fit a phone-width panel. */

@@ -31,6 +31,10 @@ Le zoom ne s'applique pas au scénario en Défilement infini, ni sur téléphone
 
 Choisissez **Chronologie** dans le menu du panneau pour afficher la bande de chronologie sous les panneaux.
 
+## La règle
+
+Sur ordinateur et tablette, activez **Règle** dans le menu du panneau pour ajuster les marges gauche et droite d'un bloc isolé. Voir [La règle](/help/ruler).
+
 ## Contrôles du pied de page
 
 - **Minuteur d'écriture** : un compte à rebours ou un chronomètre pour vos sessions d'écriture.

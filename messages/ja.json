@@ -102,7 +102,8 @@
         "targetCloudOff": "未同期",
         "cloudUpgrade": "Cloud にアップグレード",
         "cloudSignInUpgrade": "クラウドに同期",
-        "fileUseExisting": "既存のファイルを使う…"
+        "fileUseExisting": "既存のファイルを使う…",
+        "ruler": "ルーラー"
     },
     "timer": {
         "title": "執筆セッション",
@@ -482,7 +483,13 @@
             "storage": "保存先"
         },
         "communityBtn": "コミュニティ",
-        "adminBtn": "管理"
+        "adminBtn": "管理",
+        "syncCard": {
+            "title": "どこでも執筆",
+            "description": "クラウドバックアップ、端末間の同期、リアルタイム共同作業。",
+            "cta": "同期を有効にする",
+            "dismiss": "閉じる"
+        }
     },
     "editorSidebar": {
         "scenes": "シーン",
@@ -1309,5 +1316,10 @@
         "webDescription": "Scenarlyが更新されました。作業を続けるにはページを再読み込みしてください。",
         "update": "アップデート",
         "reload": "再読み込み"
+    },
+    "ruler": {
+        "leftMargin": "左余白",
+        "rightMargin": "右余白",
+        "resetHint": "ダブルクリックでリセット"
     }
 }

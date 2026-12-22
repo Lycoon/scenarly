@@ -31,6 +31,10 @@ Yakınlaştırma, Sonsuz Kaydırma modundaki senaryoda veya sayfanın ekrana sı
 
 Panellerin altında zaman çizelgesi şeridini göstermek için panel menüsünden **Zaman Çizelgesi** seçeneğini seçin.
 
+## Cetvel
+
+Bilgisayarlarda ve tabletlerde, tek bir bloğun sol ve sağ kenar boşluklarını ayarlamak için panel menüsünden **Cetvel** seçeneğini açıp kapatın. Bkz. [Cetvel](/help/ruler).
+
 ## Alt çubuk denetimleri
 
 - **Yazım oturumu**: yazma oturumlarınız için bir geri sayım veya kronometre.

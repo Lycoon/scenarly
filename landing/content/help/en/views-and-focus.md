@@ -31,6 +31,10 @@ Zoom doesn't apply to the script in Endless Scroll, or on phones, where the page
 
 Choose **Timeline** in the panel menu to show the timeline strip under the panels.
 
+## The ruler
+
+On computers and tablets, toggle **Ruler** in the panel menu to adjust an individual block's left and right margins. See [The ruler](/help/ruler).
+
 ## Footer controls
 
 - **Writing timer**: a countdown or a stopwatch for your writing sessions.

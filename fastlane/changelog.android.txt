@@ -1,8 +1,14 @@
 New
-- 2 New Languages: Hindi & Traditional Chinese (14 total) with dictation.
-- 14-Language Help Center: Help articles now translated in all 14 languages.
-- Smaller App & On-Demand CJK Fonts: Lighter download; CJK fonts download on demand.
-- Safer Cloud Migration: Migrates manual snapshots and protects local data on errors.
+- Margin Ruler: Line margins with cloud sync & Help guide.
+- Dialogue Tuner on phones: Review lines one by one.
+
+Improvements
+- Compact analytics charts on phones.
+- Timeline & Ruler toggle checkboxes.
+- Easier snapshot renaming.
+- Cleaner mobile menus & About screen.
 
 Fixes
-- Dialogue Tuner: Fixed freezes and improved performance on long scripts.
+- Menus stay scrollable and close on outside scroll.
+- "Go to scene" works from boards, title page & overviews.
+- Fixed small-screen overflows, cut-off fonts & card text color.

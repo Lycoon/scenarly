@@ -21,7 +21,7 @@ Cambia lo que necesites y selecciona **Guardar cambios**. **Restablecer** vuelve
 - **Vertical**: los márgenes superior e inferior de cada página.
 - **Horizontal**: los márgenes izquierdo y derecho de cada página.
 
-Usa las flechas junto a cada valor o escríbelo directamente. Para cambiar la sangría de un solo elemento, como el diálogo, consulta [Estilo de los elementos](/help/element-styles).
+Usa las flechas junto a cada valor o escríbelo directamente. Para cambiar la sangría de un solo elemento, como el diálogo, consulta [Estilo de los elementos](/help/element-styles). Para ajustar un solo bloque en la página, consulta [La regla](/help/ruler).
 
 ## Etiquetas de continuación
 

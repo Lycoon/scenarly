@@ -5,6 +5,9 @@ use tauri::{Emitter, Manager};
 #[cfg(any(target_os = "macos", target_os = "ios"))]
 mod apple_auth;
 
+#[cfg(any(target_os = "ios", target_os = "android"))]
+mod store_review;
+
 #[cfg(windows)]
 mod webview_permissions;
 
@@ -300,7 +303,9 @@ pub fn run() {
             #[cfg(any(target_os = "macos", target_os = "ios"))]
             apple_auth::sign_in_with_apple,
             #[cfg(any(target_os = "macos", target_os = "ios"))]
-            apple_auth::start_web_auth_session
+            apple_auth::start_web_auth_session,
+            #[cfg(any(target_os = "ios", target_os = "android"))]
+            store_review::request_in_app_review
         ])
         .build(tauri::generate_context!())
         .expect("error while running tauri application");

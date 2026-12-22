@@ -12,6 +12,23 @@
     overflow: visible;
 }
 
+/* Phone: a full-width sheet pinned below the navbar, like the other tool
+   sheets (see ProductionPanel) — portaled to <body> by the mobile navbar, so
+   fixed positioning is viewport-relative. Unlike them it has to leave the page
+   readable: the faded script with its one lit speech *is* the tool, so the list
+   is kept short (below) and the speech is centred in the strip left uncovered
+   (see the panel's --dialogue-tuner-cover). */
+@media (max-width: 767px) {
+    .container {
+        position: fixed;
+        top: calc(var(--navbar-height) + 4px);
+        left: calc(12px + var(--safe-left));
+        right: calc(12px + var(--safe-right));
+        width: auto;
+        z-index: 60;
+    }
+}
+
 .header {
     display: flex;
     align-items: center;
@@ -168,6 +185,14 @@
     border-bottom-right-radius: inherit;
 }
 
+/* Phone sheet (see .container): short enough that the script keeps the larger
+   part of the screen. After the base rule, which it would otherwise lose to. */
+@media (max-width: 767px) {
+    .list {
+        max-height: min(260px, 30dvh);
+    }
+}
+
 .item {
     display: flex;
     align-items: flex-start;
@@ -242,14 +267,14 @@
     white-space: nowrap;
 }
 
-/* SidebarItem's .title size, clamped to three lines: enough to recognise the
+/* SidebarItem's .title size, clamped to two lines: enough to recognise the
    speech, without one long monologue pushing the rest of the list off the panel. */
 .item_text {
     font-size: 12px;
     line-height: 1.4;
     color: var(--primary-text);
     display: -webkit-box;
-    -webkit-line-clamp: 3;
+    -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
 }

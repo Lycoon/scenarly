@@ -7,7 +7,7 @@ order: 520
 
 Jedes [Drehbuchelement](/help/screenplay-elements) hat sein eigenes Aussehen: wo es auf der Seite steht, ob es in Großbuchstaben erscheint usw. Sie können dies für das gesamte Projekt unter **Einstellungen > Layout > Element-Konfiguration** anpassen.
 
-Wählen Sie ein Element aus der Liste, passen Sie es an und wählen Sie **Änderungen speichern**. Die Änderung gilt für jede Zeile dieses Elements im Drehbuch und bei Exporten. **Zurücksetzen** kehrt zum Standard-Drehbuchformat zurück.
+Wählen Sie ein Element aus der Liste, passen Sie es an und wählen Sie **Änderungen speichern**. Die Änderung gilt für jede Zeile dieses Elements im Drehbuch und bei Exporten. **Zurücksetzen** kehrt zum Standard-Drehbuchformat zurück. Um die Ränder eines einzelnen Blocks anzupassen, nutzen Sie [Das Lineal](/help/ruler).
 
 ## Für jedes Element
 

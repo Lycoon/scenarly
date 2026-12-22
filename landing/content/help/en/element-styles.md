@@ -7,7 +7,7 @@ order: 520
 
 Each [screenplay element](/help/screenplay-elements) has its own look: where it sits on the page, whether it's in capitals, and so on. You can change it for the whole project in **Settings > Layout > Element Configuration**.
 
-Pick an element from the list, adjust it, then select **Save**. The change applies to every line of that element in the script, and to exports. **Reset** goes back to the standard screenplay format.
+Pick an element from the list, adjust it, then select **Save**. The change applies to every line of that element in the script, and to exports. **Reset** goes back to the standard screenplay format. To nudge the margins of a single block instead, use [The ruler](/help/ruler).
 
 ## For every element
 

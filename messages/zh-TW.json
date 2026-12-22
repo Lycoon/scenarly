@@ -102,7 +102,8 @@
         "targetCloudOff": "未同步",
         "cloudUpgrade": "升級至 Cloud",
         "cloudSignInUpgrade": "同步至雲端",
-        "fileUseExisting": "使用現有檔案…"
+        "fileUseExisting": "使用現有檔案…",
+        "ruler": "尺規"
     },
     "timer": {
         "title": "寫作計時器",
@@ -482,7 +483,13 @@
             "storage": "儲存位置"
         },
         "communityBtn": "社群",
-        "adminBtn": "管理員"
+        "adminBtn": "管理員",
+        "syncCard": {
+            "title": "隨處寫作",
+            "description": "雲端備份、多端同步與即時協作。",
+            "cta": "開啟同步",
+            "dismiss": "關閉"
+        }
     },
     "editorSidebar": {
         "scenes": "場次",
@@ -1309,5 +1316,10 @@
         "webDescription": "Scenarly 已更新，請重新載入頁面以繼續使用。",
         "update": "更新",
         "reload": "重新載入"
+    },
+    "ruler": {
+        "leftMargin": "左邊距",
+        "rightMargin": "右邊距",
+        "resetHint": "按兩下重設"
     }
 }

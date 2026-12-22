@@ -21,7 +21,7 @@ Altere o que precisar e selecione **Salvar**. **Restaurar** volta para o layout 
 - **Vertical**: as margens superior e inferior de cada página.
 - **Horizontal**: as margens esquerda e direita de cada página.
 
-Use as setas ao lado de cada valor ou digite o número. Para alterar o recuo de apenas um elemento, como o diálogo, veja [Estilização de elementos](/help/element-styles).
+Use as setas ao lado de cada valor ou digite o número. Para alterar o recuo de apenas um elemento, como o diálogo, veja [Estilização de elementos](/help/element-styles). Para ajustar um único bloco na página, veja [A régua](/help/ruler).
 
 ## Rótulos de continuação
 

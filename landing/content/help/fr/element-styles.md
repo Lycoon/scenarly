@@ -7,7 +7,7 @@ order: 520
 
 Chaque [élément de scénario](/help/screenplay-elements) a sa propre présentation : sa position sur la page, l'usage des majuscules, etc. Vous pouvez la modifier pour tout le projet dans **Paramètres > Mise en page > Configuration des éléments**.
 
-Choisissez un élément dans la liste, ajustez ses réglages, puis cliquez sur **Enregistrer**. La modification s'applique à chaque ligne de cet élément dans le scénario, ainsi qu'aux exports. **Réinitialiser** rétablit le format de scénario standard.
+Choisissez un élément dans la liste, ajustez ses réglages, puis cliquez sur **Enregistrer**. La modification s'applique à chaque ligne de cet élément dans le scénario, ainsi qu'aux exports. **Réinitialiser** rétablit le format de scénario standard. Pour ajuster les marges d'un bloc isolé, utilisez plutôt [La règle](/help/ruler).
 
 ## Pour chaque élément
 

@@ -17,7 +17,8 @@ import {
 import { CharacterData, deleteCharacter } from "@src/lib/screenplay/characters";
 import { LocationData, deleteLocation } from "@src/lib/screenplay/locations";
 import { isTauri } from "@tauri-apps/api/core";
-import { cutText, focusOnPosition, pasteText, selectTextInEditor } from "@src/lib/screenplay/editor";
+import { cutText, pasteText, selectTextInEditor } from "@src/lib/screenplay/editor";
+import { useGoToScreenplayPosition } from "@src/lib/editor/use-go-to-screenplay-position";
 import { addCharacterPopup, editCharacterPopup, editScenePopup } from "@src/lib/screenplay/popup";
 import { ProjectContext } from "@src/context/ProjectContext";
 import { useTranslations } from "next-intl";
@@ -112,6 +113,7 @@ const SceneItemMenu = ({ props }: SubMenuProps<SceneContextProps>) => {
     const t = useTranslations("contextMenu");
     const userCtx = useContext(UserContext);
     const { editor, isReadOnly, repository } = useContext(ProjectContext);
+    const goToPosition = useGoToScreenplayPosition();
     const scene: Scene = props.scene;
 
     const canOmit = !!scene.id && !scene.omitted;
@@ -144,7 +146,7 @@ const SceneItemMenu = ({ props }: SubMenuProps<SceneContextProps>) => {
             <ContextMenuItem
                 text={t("goToScene")}
                 icon={ArrowDownRight}
-                action={() => focusOnPosition(editor!, scene.position)}
+                action={() => goToPosition(scene.position)}
             />
             <ContextMenuItem
                 text={t("selectInEditor")}
@@ -806,14 +808,21 @@ const ContextMenu = () => {
 
     useEffect(() => {
         if (!contextMenu) return;
-        const prevent = (e: WheelEvent) => e.preventDefault();
+        // Close on any scroll outside the menu (so fixed menus don't detach from
+        // their item on touch or desktop), while leaving long menus/submenus
+        // scrollable via wheel and touch. Capture is required because element
+        // `scroll` events don't bubble.
+        const onScroll = (e: Event) => {
+            if (e.target instanceof Element && e.target.closest("[data-context-menu]")) return;
+            updateContextMenu(undefined);
+        };
         const onKey = (e: KeyboardEvent) => {
             if (e.key === "Escape") updateContextMenu(undefined);
         };
-        document.addEventListener("wheel", prevent, { passive: false });
+        window.addEventListener("scroll", onScroll, { capture: true, passive: true });
         document.addEventListener("keydown", onKey);
         return () => {
-            document.removeEventListener("wheel", prevent);
+            window.removeEventListener("scroll", onScroll, true);
             document.removeEventListener("keydown", onKey);
         };
     }, [contextMenu, updateContextMenu]);

@@ -303,10 +303,14 @@
 }
 
 /* ── Screenplay fonts list ── */
+/* The scripts drop under the font name when the row is too narrow for both
+   (phones, longer translations) rather than being cut off. */
 .fontInfo {
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
-    gap: 8px;
+    column-gap: 8px;
+    row-gap: 2px;
     min-width: 0;
 }
 
@@ -318,7 +322,4 @@
     font-size: 0.75rem;
     color: var(--secondary-text);
     opacity: 0.85;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
 }

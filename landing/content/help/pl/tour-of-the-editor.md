@@ -42,6 +42,7 @@ Każdy panel ma w lewym górnym rogu **przycisk menu**. Możesz z niego:
 - przełączać między **Widok scenariusza**, **Widok fiszek** i **Widok stron**
 - wybrać **Podziel panel**, aby mieć dwa panele obok siebie, i **Zamień panele**
 - pokazać lub ukryć **Oś czasu**
+- pokazać lub ukryć **Linijkę** (na komputerach i tabletach)
 - **Powiększ** i **Pomniejsz** widok (**Powiększenie**)
 
 Zobacz [Widoki i skupienie](/help/views-and-focus).

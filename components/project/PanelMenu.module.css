@@ -53,6 +53,41 @@
     flex: 1;
 }
 
+.item_checked {
+    color: var(--primary-text);
+}
+
+/* Trailing checkbox indicator for independent on/off toggles (Timeline, Ruler),
+   distinguishing them from mutually exclusive panel switches above. */
+.checkbox {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 15px;
+    height: 15px;
+    border-radius: 4px;
+    border: 1.5px solid var(--secondary-text);
+    background-color: transparent;
+    opacity: 0.7;
+    transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease,
+        opacity 0.15s ease;
+}
+
+.checkbox_checked {
+    background-color: var(--primary-text);
+    border-color: var(--primary-text);
+    opacity: 1;
+}
+
+/* Override global `svg { color: var(--primary-text) }` in globals.css so the
+   checkmark stays high-contrast against the filled box in every theme. */
+.checkbox_checked svg {
+    color: var(--secondary);
+}
+
 /* The display-zoom stepper. Laid out on .dropdown_item's grid — same padding,
    same icon-then-label columns — so its icon and text line up with the toggles
    above it; it just carries a value on the right instead of being clickable
