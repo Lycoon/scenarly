@@ -3,8 +3,10 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 40px;
-    padding: 60px 0;
+    gap: 32px;
+    /* Extra bottom padding offsets .contentHeader (~56px taller than the bottom
+     * padding) so the block looks optically centred in the modal itself. */
+    padding: 16px 0 64px;
     /* A floor rather than a fixed height: centred when the panel has room, and
      * taller than .scrollArea when it doesn't. A fixed height squeezes the cards
      * instead, since their overflow:hidden drops their flex minimum to zero and
@@ -28,22 +30,10 @@
     animation: fade-in-up 0.5s ease-out forwards;
 }
 
-.logoWrapper {
-    display: flex;
-    align-items: center;
-    justify-content: center;
+.logo {
     width: 80px;
     height: 80px;
-    background: var(--secondary);
-    border: 1px solid var(--separator);
-    border-radius: 20px;
-    box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.2);
-}
-
-.logo {
-    width: 44px;
-    height: 44px;
-    color: var(--primary-text);
+    object-fit: contain;
 }
 
 .title {
@@ -59,7 +49,7 @@
 .copyright {
     font-size: 0.9rem;
     color: var(--secondary-text);
-    margin: 0;
+    margin: -10px 0 0;
 }
 
 .infoSection {
@@ -74,10 +64,6 @@
     box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.1);
     animation: fade-in-up 0.5s ease-out 0.1s forwards;
     opacity: 0;
-}
-
-.infoSection + .infoSection {
-    animation-delay: 0.2s;
 }
 
 .row {
@@ -131,13 +117,60 @@
     text-decoration: underline;
 }
 
-.linkRow {
-    text-decoration: none;
-    color: inherit;
+.linksRow {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    width: 100%;
+    max-width: 420px;
+    margin-top: -12px;
+    background-color: var(--secondary);
+    border: 1px solid var(--separator);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.1);
+    animation: fade-in-up 0.5s ease-out 0.2s forwards;
+    opacity: 0;
 }
 
-.linkRow:hover .label {
+.inlineLink {
+    flex: 1 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 13px 12px;
+    font-family: var(--font-inter), sans-serif;
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--secondary-text);
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease;
+}
+
+.inlineLink:not(:last-child) {
+    border-right: 1px solid var(--separator);
+}
+
+.inlineLinkIcon {
+    color: inherit;
+    flex-shrink: 0;
+}
+
+.inlineLink:hover {
+    background-color: var(--secondary-hover);
     color: var(--primary-text);
+}
+
+@media (max-width: 767px) {
+    .inlineLink {
+        gap: 5px;
+        padding: 11px 8px;
+        font-size: 0.82rem;
+    }
 }
 
 @keyframes fade-in-up {

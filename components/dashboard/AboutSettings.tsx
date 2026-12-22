@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import ScenarlyLogo from "@public/images/scenarly.svg";
+import Image from "next/image";
 import { Tag, GitCommit, MonitorSmartphone, Globe, Mail, Shield, ExternalLink } from "lucide-react";
 import ExternalAnchor from "@components/utils/ExternalAnchor";
 import { appVersion, buildId as readBuildId, commitUrl as readCommitUrl, platformLabel } from "@src/lib/utils/diagnostics";
@@ -29,9 +29,14 @@ const AboutSettings = () => {
     return (
         <div className={styles.container}>
             <div className={styles.brandSection}>
-                <div className={styles.logoWrapper}>
-                    <ScenarlyLogo className={styles.logo} />
-                </div>
+                <Image
+                    src="/images/scenarly-icon.png"
+                    alt="Scenarly"
+                    width={80}
+                    height={80}
+                    className={styles.logo}
+                    priority
+                />
                 <h1 className={styles.title}>Scenarly</h1>
                 <p className={styles.copyright}>© {new Date().getFullYear()} Arko Logic</p>
             </div>
@@ -67,14 +72,11 @@ const AboutSettings = () => {
                 </div>
             </div>
 
-            <div className={styles.infoSection}>
+            <div className={styles.linksRow}>
                 {LINKS.map(({ label, href, Icon }) => (
-                    <ExternalAnchor key={label} href={href} className={`${styles.row} ${styles.linkRow}`}>
-                        <div className={styles.labelGroup}>
-                            <Icon size={18} className={styles.icon} />
-                            <span className={styles.label}>{label}</span>
-                        </div>
-                        <ExternalLink size={16} className={styles.icon} />
+                    <ExternalAnchor key={label} href={href} className={styles.inlineLink}>
+                        <Icon size={14} className={styles.inlineLinkIcon} />
+                        {label}
                     </ExternalAnchor>
                 ))}
             </div>

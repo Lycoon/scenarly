@@ -32,18 +32,23 @@ const PALETTE = {
 
 const CHART_TEXT_COLOR = "rgba(180, 180, 180, 0.9)";
 
-const doughnutOpts = {
+const buildDoughnutOptions = (compact: boolean) => ({
     responsive: true,
     maintainAspectRatio: false,
     plugins: {
         legend: {
-            position: "bottom" as const,
-            labels: { color: CHART_TEXT_COLOR, boxWidth: 14, padding: 14, font: { size: 12 } },
+            position: (compact ? "right" : "bottom") as "right" | "bottom",
+            labels: {
+                color: CHART_TEXT_COLOR,
+                boxWidth: compact ? 10 : 14,
+                padding: compact ? 8 : 14,
+                font: { size: compact ? 11 : 12 },
+            },
         },
     },
-};
+});
 
-const barOpts = {
+const buildBarOptions = (compact: boolean) => ({
     responsive: true,
     maintainAspectRatio: false,
     indexAxis: "y" as const,
@@ -51,15 +56,15 @@ const barOpts = {
     scales: {
         x: {
             beginAtZero: true,
-            ticks: { color: CHART_TEXT_COLOR, precision: 0, font: { size: 11 } },
+            ticks: { color: CHART_TEXT_COLOR, precision: 0, font: { size: compact ? 10 : 11 } },
             grid: { color: "rgba(255,255,255,0.06)" },
         },
         y: {
-            ticks: { color: CHART_TEXT_COLOR, font: { size: 11 } },
+            ticks: { color: CHART_TEXT_COLOR, font: { size: compact ? 10 : 11 } },
             grid: { display: false },
         },
     },
-};
+});
 
 // ── Dialogue counting ─────────────────────────────────────────────────────────
 
@@ -106,8 +111,10 @@ function countDialoguePerCharacter(screenplay: ScreenplayNode[]): Record<string,
 
 // ── Component ─────────────────────────────────────────────────────────────────
 
-export default function CharactersStats() {
+export default function CharactersStats({ compact = false }: { compact?: boolean }) {
     const { screenplay, characters } = useContext(ProjectContext);
+    const doughnutOptions = useMemo(() => buildDoughnutOptions(compact), [compact]);
+    const barOptions = useMemo(() => buildBarOptions(compact), [compact]);
 
     const stats = useMemo(() => {
         const dialogueCounts = countDialoguePerCharacter(screenplay);
@@ -185,10 +192,10 @@ export default function CharactersStats() {
             </div>
 
             {/* Gender distribution */}
-            <div className={styles.card}>
+            <div className={styles.cardWide}>
                 <span className={styles.cardTitle}>Gender Distribution</span>
                 <div className={styles.cardChart}>
-                    <Doughnut data={genderData} options={doughnutOpts} />
+                    <Doughnut data={genderData} options={doughnutOptions} />
                 </div>
             </div>
 
@@ -196,7 +203,7 @@ export default function CharactersStats() {
             <div className={styles.cardFull}>
                 <span className={styles.cardTitle}>Top Characters by Dialogue Lines</span>
                 <div className={styles.cardChartTall}>
-                    <Bar data={barData} options={barOpts} />
+                    <Bar data={barData} options={barOptions} />
                 </div>
             </div>
         </div>

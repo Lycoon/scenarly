@@ -36,19 +36,24 @@ const PALETTE = {
 
 const CHART_TEXT_COLOR = "rgba(180, 180, 180, 0.9)";
 
-const doughnutDefaults = {
+const buildDoughnutOptions = (compact: boolean) => ({
     responsive: true,
     maintainAspectRatio: false,
     plugins: {
         legend: {
-            position: "bottom" as const,
-            labels: { color: CHART_TEXT_COLOR, boxWidth: 14, padding: 14, font: { size: 12 } },
+            position: (compact ? "right" : "bottom") as "right" | "bottom",
+            labels: {
+                color: CHART_TEXT_COLOR,
+                boxWidth: compact ? 10 : 14,
+                padding: compact ? 8 : 14,
+                font: { size: compact ? 11 : 12 },
+            },
         },
         tooltip: { enabled: true },
     },
-};
+});
 
-const barDefaults = {
+const buildBarOptions = (compact: boolean) => ({
     responsive: true,
     maintainAspectRatio: false,
     plugins: {
@@ -57,16 +62,16 @@ const barDefaults = {
     },
     scales: {
         x: {
-            ticks: { color: CHART_TEXT_COLOR, font: { size: 11 } },
+            ticks: { color: CHART_TEXT_COLOR, font: { size: compact ? 10 : 11 } },
             grid: { color: "rgba(255,255,255,0.06)" },
         },
         y: {
             beginAtZero: true,
-            ticks: { color: CHART_TEXT_COLOR, precision: 0, font: { size: 11 } },
+            ticks: { color: CHART_TEXT_COLOR, precision: 0, font: { size: compact ? 10 : 11 } },
             grid: { color: "rgba(255,255,255,0.06)" },
         },
     },
-};
+});
 
 // ── Parsing helpers ────────────────────────────────────────────────────────────
 
@@ -96,8 +101,10 @@ function parseSceneTitle(title: string): ParsedScene {
 
 // ── Component ─────────────────────────────────────────────────────────────────
 
-export default function ScenesStats() {
+export default function ScenesStats({ compact = false }: { compact?: boolean }) {
     const { scenes } = useContext(ProjectContext);
+    const doughnutOptions = useMemo(() => buildDoughnutOptions(compact), [compact]);
+    const barOptions = useMemo(() => buildBarOptions(compact), [compact]);
 
     const stats = useMemo(() => {
         const settingCount: Record<string, number> = { INT: 0, EXT: 0, "INT./EXT.": 0, OTHER: 0 };
@@ -190,23 +197,23 @@ export default function ScenesStats() {
                 <span className={styles.cardTitle}>Interior Scenes</span>
                 <span className={styles.cardValue}>
                     {stats.total > 0 ? Math.round((stats.settingCount.INT / stats.total) * 100) : 0}
-                    <span style={{ fontSize: "1.2rem", opacity: 0.6 }}>%</span>
+                    <span className={styles.cardUnit}>%</span>
                 </span>
             </div>
 
             {/* Setting distribution */}
-            <div className={styles.card}>
+            <div className={styles.cardWide}>
                 <span className={styles.cardTitle}>Setting Distribution</span>
                 <div className={styles.cardChart}>
-                    <Doughnut data={settingData} options={doughnutDefaults} />
+                    <Doughnut data={settingData} options={doughnutOptions} />
                 </div>
             </div>
 
             {/* Time of day */}
-            <div className={styles.card}>
+            <div className={styles.cardWide}>
                 <span className={styles.cardTitle}>Time of Day</span>
                 <div className={styles.cardChart}>
-                    <Doughnut data={timeData} options={doughnutDefaults} />
+                    <Doughnut data={timeData} options={doughnutOptions} />
                 </div>
             </div>
 
@@ -214,7 +221,7 @@ export default function ScenesStats() {
             <div className={styles.cardFull}>
                 <span className={styles.cardTitle}>Scene Length Distribution (nodes)</span>
                 <div className={styles.cardChartTall}>
-                    <Bar data={lengthData} options={barDefaults} />
+                    <Bar data={lengthData} options={barOptions} />
                 </div>
             </div>
         </div>

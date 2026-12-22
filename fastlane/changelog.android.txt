@@ -1,12 +1,14 @@
 New
-- Margin Ruler: Toggle from the panel menu to adjust individual line margins with cloud sync.
-- Dialogue Tuner on phones: Review a character's lines one by one.
+- Margin Ruler: Line margins with cloud sync & Help guide.
+- Dialogue Tuner on phones: Review lines one by one.
 
 Improvements
-- Checkboxes for Timeline and Ruler toggles in the panel menu.
-- Easier snapshot renaming with a confirm button.
-- Mobile menu shows your project title at the top.
+- Compact analytics charts on phones.
+- Timeline & Ruler toggle checkboxes.
+- Easier snapshot renaming.
+- Cleaner mobile menus & About screen.
 
 Fixes
-- "Go to scene" works from boards, title page and overviews.
-- Fixed settings overflow and cut-off font details on small screens.
+- Menus stay scrollable and close on outside scroll.
+- "Go to scene" works from boards, title page & overviews.
+- Fixed small-screen overflows, cut-off fonts & card text color.

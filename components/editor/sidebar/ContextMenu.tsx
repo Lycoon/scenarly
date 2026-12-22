@@ -808,14 +808,21 @@ const ContextMenu = () => {
 
     useEffect(() => {
         if (!contextMenu) return;
-        const prevent = (e: WheelEvent) => e.preventDefault();
+        // Close on any scroll outside the menu (so fixed menus don't detach from
+        // their item on touch or desktop), while leaving long menus/submenus
+        // scrollable via wheel and touch. Capture is required because element
+        // `scroll` events don't bubble.
+        const onScroll = (e: Event) => {
+            if (e.target instanceof Element && e.target.closest("[data-context-menu]")) return;
+            updateContextMenu(undefined);
+        };
         const onKey = (e: KeyboardEvent) => {
             if (e.key === "Escape") updateContextMenu(undefined);
         };
-        document.addEventListener("wheel", prevent, { passive: false });
+        window.addEventListener("scroll", onScroll, { capture: true, passive: true });
         document.addEventListener("keydown", onKey);
         return () => {
-            document.removeEventListener("wheel", prevent);
+            window.removeEventListener("scroll", onScroll, true);
             document.removeEventListener("keydown", onKey);
         };
     }, [contextMenu, updateContextMenu]);
