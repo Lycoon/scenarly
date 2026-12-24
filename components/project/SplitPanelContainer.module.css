@@ -123,11 +123,11 @@
     .drag_handle::before {
         content: "";
         position: absolute;
-        /* Start below the panel-switcher row (top: 8px, up to 44px tall on touch),
+        /* Start below the panel-switcher row (top: 0, up to 44px tall on touch),
          * whose left-hand edge the overlay would otherwise clip. The visible 6px
          * divider is still grabbable up there; only the widened margin stops
          * short. */
-        top: 52px;
+        top: 44px;
         bottom: 0;
         left: -11px;
         right: -11px;
@@ -148,7 +148,9 @@
 /* Panel switcher anchor */
 .panel_switcher_anchor {
     position: absolute;
-    top: 8px;
+    /* Flush with the top of the sidebars, scrollbar, and editor page on desktop/tablet;
+     * phone rules below offset past the fixed overlay navbar (or 8px below the timeline). */
+    top: 0;
     /* Distance from the panel's left edge, in one place because the off-screen
      * slide below has to travel exactly this far plus the row's own width.
      * Phone hugs the edge like the right-hand toggle does (ProjectWorkspace's

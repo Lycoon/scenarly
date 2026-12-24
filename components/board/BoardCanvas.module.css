@@ -686,6 +686,17 @@
     color: var(--primary-text);
 }
 
+/* Desktop/tablet: line the board toolbar pills up with .panel_switcher_anchor,
+ * which sits flush at top: 0 (phone keeps top: 8px inside its padded wrapper). */
+@media (min-width: 768px) {
+    .recording_indicator,
+    .asset_error,
+    .zoom_controls,
+    .tool_controls {
+        top: 0;
+    }
+}
+
 /* ── Toolbar row geometry on a finger ───────────────────────────────────────
    Everything above is anchored off the desktop panel-switcher handles: 20x36
    each, so two of them plus a 4px gap from left:8 end at 52px. On a coarse
@@ -710,6 +721,11 @@
 }
 
 @media (pointer: coarse) and (min-width: 768px) {
+    /* 8px below the 44px top: 0 toolbar row. */
+    .recording_indicator {
+        top: 52px;
+    }
+
     /* 4px right of the handles' new 68px edge, and squared off against them. */
     .zoom_controls {
         left: 72px;
