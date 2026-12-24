@@ -28,7 +28,9 @@
 
 .right_sidebar_toggle {
     position: absolute;
-    top: 8px;
+    /* Flush with the top of the sidebars, scrollbar, and editor page on desktop/tablet;
+     * phone rules below offset past the fixed overlay navbar (or 8px below the timeline). */
+    top: 0;
     /* Phone: near the edge (the native scrollbar is hidden there, so no overlap).
      * Desktop offset is bumped below to clear the scrollbar gutter. */
     right: 8px;
