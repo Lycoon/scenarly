@@ -1,5 +1,5 @@
 .ruler {
-    /* Fixed --main-bg backdrop overlaying the top 50px of the full-height scroll
+    /* Fixed --main-bg backdrop overlaying the top 42px of the full-height scroll
        container: hides pages scrolling alongside the rounded capsule ends while
        keeping the scrollbar full height and unshifted on toggle. `right` is set
        imperatively in ScreenplayRuler to stop before any classic scrollbar. */
@@ -7,7 +7,7 @@
     top: 0;
     left: 0;
     right: 0;
-    height: 50px;
+    height: 42px;
     background-color: var(--main-bg);
     border: none;
     box-sizing: border-box;
@@ -25,10 +25,10 @@
 }
 
 /* Coordinate box matches the rendered page width 1:1 (0..pageWidthPx).
-   Vertical midline (14 + 14 = 28px) aligns with the flanking sidebar toggles. */
+   Vertical midline (6 + 14 = 20px) aligns with the flanking sidebar toggles. */
 .ruler_track {
     position: absolute;
-    top: 14px;
+    top: 6px;
     height: 28px;
     left: 0;
     pointer-events: auto;
