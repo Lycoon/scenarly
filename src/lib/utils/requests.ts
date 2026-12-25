@@ -162,8 +162,16 @@ export const verifySignInCode = (body: VerifySignInCodeBody) => {
     return request(`/api/auth/sign-in-code/verify`, "POST", body);
 };
 
-export const submitDesktopToken = (nonce: string) => {
-    return request(`/api/desktop/token`, "POST", { nonce });
+export const getDesktopBridgeInfo = (bridgeId: string) => {
+    return request(`/api/desktop/token?bridgeId=${encodeURIComponent(bridgeId)}`, "GET");
+};
+
+export const submitDesktopToken = (bridgeId: string) => {
+    return request(`/api/desktop/token`, "POST", { bridgeId });
+};
+
+export const submitDesktopAuthCode = (codeChallenge: string, state: string) => {
+    return request(`/api/desktop/token`, "POST", { codeChallenge, state });
 };
 
 /** The session token for a credential from the native Sign in with Apple sheet; null when the server refused it. */

@@ -243,7 +243,7 @@ const BoardCanvas = ({ isVisible, docId }: { isVisible: boolean; docId: string }
             <input
                 ref={setImageInput}
                 type="file"
-                accept="image/*"
+                accept="image/png,image/jpeg,image/gif,image/webp,image/avif,image/bmp"
                 style={{ display: "none" }}
                 onChange={handleImageInputChange}
             />

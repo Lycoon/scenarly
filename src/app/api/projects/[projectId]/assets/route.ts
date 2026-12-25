@@ -17,6 +17,11 @@ import {
 } from "@src/lib/utils/api-utils";
 import { requireCloudPlan } from "@src/lib/utils/plan-utils";
 import { sha256Hex } from "@src/lib/assets/asset-hash";
+import {
+    ASSET_HASH_PATTERN,
+    normalizeAssetMime,
+    verifyAssetBytesMatchMime,
+} from "@src/lib/assets/asset-mime";
 import { MAX_ASSET_SIZE_BYTES, USER_STORAGE_QUOTA_BYTES } from "@src/lib/utils/storage-limits";
 
 import z from "zod";
@@ -27,7 +32,7 @@ const ParamsSchema = z.object({
 
 const QuerySchema = z.object({
     projectId: z.string(),
-    hash: z.string().regex(/^[0-9a-f]{64}$/i, "Invalid asset hash"),
+    hash: z.string().regex(ASSET_HASH_PATTERN, "Invalid asset hash"),
     mime: z.string().min(1).max(128),
     w: z.coerce.number().int().min(0).default(0),
     h: z.coerce.number().int().min(0).default(0),
@@ -67,30 +72,37 @@ async function uploadAsset(req: NextRequest, { routeParams, searchParams, user }
     if (!ownerId) throw new InternalServerError();
     await requireCloudPlan(ownerId);
 
+    const normalizedMime = normalizeAssetMime(mime);
+    if (!normalizedMime) throw new BodyFieldError("Unsupported asset media type");
+    const normalizedHash = hash.toLowerCase();
+
     const bytes = new Uint8Array(await req.arrayBuffer());
     if (bytes.byteLength === 0) throw new BodyFieldError("Empty asset body");
     if (bytes.byteLength > MAX_ASSET_SIZE_BYTES) throw new BodyFieldError("Asset exceeds maximum size");
+    if (!verifyAssetBytesMatchMime(bytes, normalizedMime)) {
+        throw new BodyFieldError("Asset content does not match declared media type");
+    }
 
     // Integrity: the bytes must match the claimed content-addressed hash.
     const actualHash = await sha256Hex(bytes.buffer as ArrayBuffer);
-    if (actualHash !== hash.toLowerCase()) throw new BodyFieldError("Asset hash mismatch");
+    if (actualHash !== normalizedHash) throw new BodyFieldError("Asset hash mismatch");
 
     // Dedup: identical bytes already tracked for this project — no upload, no recharge.
-    const existing = await ProjectService.getAsset(projectId, hash);
+    const existing = await ProjectService.getAsset(projectId, normalizedHash);
     if (existing) return SuccessCreated({ deduped: true });
 
     // Quota: owner-centric, summed across every project they own.
     const used = await ProjectService.getOwnerStorageUsed(ownerId);
     if (used + bytes.byteLength > USER_STORAGE_QUOTA_BYTES) throw new StorageQuotaExceededError();
 
-    const ok = await S3.putObject(`assets/${projectId}/${hash}`, bytes, mime);
+    const ok = await S3.putObject(`assets/${projectId}/${normalizedHash}`, bytes, normalizedMime);
     if (!ok) throw new InternalServerError();
 
     try {
         await ProjectService.createAsset({
             projectId,
-            hash,
-            mime,
+            hash: normalizedHash,
+            mime: normalizedMime,
             size: bytes.byteLength,
             width: w,
             height: h,

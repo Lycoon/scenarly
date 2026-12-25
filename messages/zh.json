@@ -968,7 +968,18 @@
         "continueWithApple": "使用 Apple 继续",
         "waiting": "等待浏览器…",
         "timeout": "登录超时，请重试。",
-        "error": "登录失败，请重试。"
+        "error": "登录失败，请重试。",
+        "bridgeTitle": "登录",
+        "bridgeChecking": "正在验证登录请求…",
+        "bridgeLegacy": "Google 和 Apple 登录需要更新版本的 Scenarly。请先使用邮箱验证码登录，待应用商店发布后及时更新。",
+        "bridgeInvalid": "此登录链接已过期或无效。请从 Scenarly 应用重新开始。",
+        "bridgeRedirecting": "正在跳转到 {provider}…",
+        "bridgeConfirmCode": "继续前，请确认此验证码与 Scenarly 应用中显示的完全一致。",
+        "bridgeContinueWith": "使用 {provider} 继续",
+        "bridgeFinishing": "正在完成登录…",
+        "bridgeDone": "您已登录，可以返回 Scenarly 应用。",
+        "bridgeCompleteError": "无法完成登录。请从 Scenarly 应用重新开始。",
+        "bridgeLegacyTitle": "重要提示"
     },
     "dates": {
         "justNow": "刚刚",

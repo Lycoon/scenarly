@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { signIn } from "next-auth/react";
 import { isTauri } from "@tauri-apps/api/core";
 import { useTranslations } from "next-intl";
 import { useDesktopBridgeAuth } from "@src/lib/utils/hooks";
 import { isAppleStoreBuild } from "@src/lib/apple-iap";
+import { osName } from "@src/lib/utils/platform";
 import { signInWithAppleCredential } from "@src/lib/utils/requests";
 
 import GoogleIcon from "@components/icons/GoogleIcon";
@@ -21,21 +22,29 @@ type Props = {
 };
 
 /**
- * Google and Apple sign-in, by three routes:
+ * Google and Apple sign-in, by four routes:
  *
  *  - Web: Auth.js, in this page.
- *  - Windows, Linux and Android apps: the website's sign-in opened in the
- *    default browser, and the session picked up from the bridge by polling.
+ *  - Windows and Linux apps: RFC 8252 temporary `127.0.0.1:0` loopback callback.
+ *  - Android app: RFC 8252 `scenarly://oauth-complete` deep-link callback.
  *  - macOS and iOS apps, which App Review does not let leave the app: Apple
- *    through the system's own sheet, Google through the same bridge but with
- *    the website shown in the app's web sign-in sheet.
+ *    through the system's own sheet, Google through `ASWebAuthenticationSession`
+ *    intercepting `scenarly://oauth-complete`.
  */
 const OAuthButtons = ({ callbackUrl = "/projects" }: Props) => {
-    const { completeBridgeAuth, cancelBridgeAuth, acceptDesktopToken } = useDesktopBridgeAuth();
+    const { completeBridgeAuth, acceptDesktopToken } = useDesktopBridgeAuth();
     const t = useTranslations("oauth");
     const tAuth = useTranslations("auth");
     const [pendingProvider, setPendingProvider] = useState<Provider | null>(null);
+    const [pendingCode, setPendingCode] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
+    const waitAbortRef = useRef<AbortController | null>(null);
+
+    useEffect(() => {
+        return () => {
+            waitAbortRef.current?.abort();
+        };
+    }, []);
 
     /** Apple's system sheet. Closing it is not an error: the buttons just come back. */
     const signInWithAppleSheet = async () => {
@@ -49,34 +58,130 @@ const OAuthButtons = ({ callbackUrl = "/projects" }: Props) => {
     };
 
     const signInThroughBridge = async (provider: Provider, inApp: boolean) => {
-        const { generateBridgeNonce, openWebAuthSession } = await import("@src/lib/desktop-auth");
-
-        const nonce = generateBridgeNonce();
         const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
-        const bridgeUrl = `${apiBase}/desktop-oauth/start?provider=${provider}&nonce=${encodeURIComponent(nonce)}`;
 
-        if (!inApp) {
-            const { openUrl } = await import("@tauri-apps/plugin-opener");
-            await openUrl(bridgeUrl);
-            return completeBridgeAuth(nonce);
+        // macOS & iOS: ASWebAuthenticationSession intercepts the callback URL
+        // directly (RFC 8252), so no polling, no verification code, and no extra
+        // confirmation click are needed.
+        if (inApp) {
+            const { generatePkceParams, openWebAuthSession, exchangeDesktopAuthCode } = await import(
+                "@src/lib/desktop-auth"
+            );
+            const { codeVerifier, codeChallenge, state } = await generatePkceParams();
+            const startUrl = `${apiBase}/desktop-oauth/start?provider=${provider}&native=1&codeChallenge=${encodeURIComponent(codeChallenge)}&state=${encodeURIComponent(state)}`;
+
+            const callbackUrl = await openWebAuthSession(startUrl);
+            if (!callbackUrl) return "aborted" as const;
+
+            const parsed = new URL(callbackUrl);
+            const code = parsed.searchParams.get("code");
+            const returnedState = parsed.searchParams.get("state");
+            if (!code || returnedState !== state) {
+                throw new Error("Invalid OAuth callback state or missing code");
+            }
+
+            const token = await exchangeDesktopAuthCode(code, codeVerifier);
+            await acceptDesktopToken(token);
+            return "success" as const;
         }
 
-        // The poll delivers the session here too: the sheet only shows the
-        // website, and the callback it comes back with carries nothing. So both
-        // run side by side, and a sheet the user closed ends the poll.
-        const [result] = await Promise.all([
-            completeBridgeAuth(nonce),
-            openWebAuthSession(`${bridgeUrl}&native=1`).then(
-                (completed) => {
-                    if (!completed) cancelBridgeAuth();
-                },
-                (err) => {
-                    cancelBridgeAuth();
-                    throw err;
-                },
-            ),
-        ]);
-        return result;
+        // Windows & Linux: temporary 127.0.0.1:0 loopback callback (RFC 8252),
+        // also zero extra clicks, zero code box, and zero polling.
+        const os = osName();
+        if (os === "Windows" || os === "Linux") {
+            const {
+                generatePkceParams,
+                startLoopbackOAuth,
+                waitLoopbackOAuth,
+                cancelLoopbackOAuth,
+                exchangeDesktopAuthCode,
+            } = await import("@src/lib/desktop-auth");
+            const { codeVerifier, codeChallenge, state } = await generatePkceParams();
+            const port = await startLoopbackOAuth();
+
+            try {
+                const startUrl = `${apiBase}/desktop-oauth/start?provider=${provider}&loopbackPort=${port}&codeChallenge=${encodeURIComponent(codeChallenge)}&state=${encodeURIComponent(state)}`;
+                const { openUrl } = await import("@tauri-apps/plugin-opener");
+                await openUrl(startUrl);
+
+                const query = await waitLoopbackOAuth();
+                if (!query) return "aborted" as const;
+
+                const params = new URLSearchParams(query);
+                const code = params.get("code");
+                const returnedState = params.get("state");
+                if (!code || returnedState !== state) {
+                    throw new Error("Invalid OAuth callback state or missing code");
+                }
+
+                const token = await exchangeDesktopAuthCode(code, codeVerifier);
+                await acceptDesktopToken(token);
+                return "success" as const;
+            } catch (err) {
+                await cancelLoopbackOAuth();
+                if (err === "timeout") return "timeout" as const;
+                throw err;
+            }
+        }
+
+        // Android: RFC 8252 deep-link callback (`scenarly://oauth-complete`),
+        // also zero extra clicks, zero code box, and zero server polling.
+        if (os === "Android") {
+            const {
+                generatePkceParams,
+                takeAndroidOAuthCallback,
+                waitForAndroidOAuthCallback,
+                exchangeDesktopAuthCode,
+            } = await import("@src/lib/desktop-auth");
+
+            // Drop any stale buffered callback before starting a fresh sign-in.
+            await takeAndroidOAuthCallback().catch(() => {});
+
+            const { codeVerifier, codeChallenge, state } = await generatePkceParams();
+            const startUrl = `${apiBase}/desktop-oauth/start?provider=${provider}&native=1&codeChallenge=${encodeURIComponent(codeChallenge)}&state=${encodeURIComponent(state)}`;
+
+            waitAbortRef.current?.abort();
+            const abortController = new AbortController();
+            waitAbortRef.current = abortController;
+
+            try {
+                const { openUrl } = await import("@tauri-apps/plugin-opener");
+                await openUrl(startUrl);
+
+                const callbackUrl = await waitForAndroidOAuthCallback({
+                    signal: abortController.signal,
+                });
+                if (!callbackUrl) {
+                    return abortController.signal.aborted ? ("aborted" as const) : ("timeout" as const);
+                }
+
+                const parsed = new URL(callbackUrl);
+                const code = parsed.searchParams.get("code");
+                const returnedState = parsed.searchParams.get("state");
+                if (!code || returnedState !== state) {
+                    throw new Error("Invalid OAuth callback state or missing code");
+                }
+
+                const token = await exchangeDesktopAuthCode(code, codeVerifier);
+                await acceptDesktopToken(token);
+                return "success" as const;
+            } finally {
+                if (waitAbortRef.current === abortController) {
+                    waitAbortRef.current = null;
+                }
+            }
+        }
+
+        // Fallback for any older/unexpected environment: PKCE + userCode
+        // confirmation polling bridge (RFC 8628).
+        const { initDesktopBridge } = await import("@src/lib/desktop-auth");
+        const { bridgeId, userCode, codeVerifier } = await initDesktopBridge();
+        const bridgeUrl = `${apiBase}/desktop-oauth/start?provider=${provider}&bridgeId=${encodeURIComponent(bridgeId)}`;
+
+        setPendingCode(userCode);
+        const { openUrl } = await import("@tauri-apps/plugin-opener");
+        await openUrl(bridgeUrl);
+        return completeBridgeAuth(bridgeId, codeVerifier);
     };
 
     const startOAuth = async (provider: Provider) => {
@@ -88,6 +193,7 @@ const OAuthButtons = ({ callbackUrl = "/projects" }: Props) => {
         }
 
         setPendingProvider(provider);
+        setPendingCode(null);
         try {
             const inApp = isAppleStoreBuild();
             if (inApp && provider === "apple") {
@@ -101,6 +207,7 @@ const OAuthButtons = ({ callbackUrl = "/projects" }: Props) => {
             setError(t("error"));
         } finally {
             setPendingProvider(null);
+            setPendingCode(null);
         }
     };
 
@@ -130,6 +237,11 @@ const OAuthButtons = ({ callbackUrl = "/projects" }: Props) => {
                     {pendingProvider === "apple" ? waitingLabel : t("continueWithApple")}
                 </button>
             </div>
+            {pendingCode && (
+                <div className={styles.bridgeCodeBox} aria-live="polite">
+                    <span className={styles.bridgeCodeValue}>{pendingCode}</span>
+                </div>
+            )}
             {error && <div className={`${styles.message} ${styles.error}`}>{error}</div>}
         </>
     );

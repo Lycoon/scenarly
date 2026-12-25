@@ -1,10 +1,58 @@
+# Version control, editor & AI tooling
 .git/
+.github/
 .gitignore
-.next/                # Existing Next.js builds
-.dockerignore
+.vscode/
+.claude/
+.DS_Store
+**/.DS_Store
+
+# Secrets, environment files & signing keys (never bake into images)
+.env
+.env.*
+**/.env
+**/.env.*
+**/.dev.vars
+*.pem
+*.p8
+*.p12
+*.jks
+*.keystore
+*.key
+*.provisionprofile
+*.mobileprovision
+
+# Local & VPS database directories
+db_dev/
+db_prod/
+db_staging/
+
+# Dependencies & build/test outputs
+node_modules/
+**/node_modules/
+.next/
+out/
+build/
+target/
+coverage/
+src/generated/
+**/.wrangler/
+*.tsbuildinfo
+
+# Non-webapp subprojects & local assets
+landing/
+src-tauri/
+fastlane/
+monitoring/
+nginx/
+video/
+src/tests/
+
+# Docs & container metadata
 README.md
+LICENSE
+Gemfile
+vitest.config.ts
 Dockerfile
 docker-compose.yml
-node_modules/         # Installed inside container
-nginx/                # We'll create this directory soon
-landing/              # Standalone static homepage — built & deployed separately
+.dockerignore

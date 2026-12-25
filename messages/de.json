@@ -969,7 +969,18 @@
         "continueWithApple": "Mit Apple fortfahren",
         "waiting": "Warten auf Browser…",
         "timeout": "Zeitüberschreitung bei der Anmeldung. Bitte erneut versuchen.",
-        "error": "Anmeldung fehlgeschlagen. Bitte erneut versuchen."
+        "error": "Anmeldung fehlgeschlagen. Bitte erneut versuchen.",
+        "bridgeTitle": "Anmelden",
+        "bridgeChecking": "Anmeldeanfrage wird geprüft…",
+        "bridgeLegacy": "Für die Anmeldung mit Google und Apple ist eine neuere Version von Scenarly erforderlich. Nutze vorerst deinen E-Mail-Code und aktualisiere die App, sobald sie im Store verfügbar ist.",
+        "bridgeInvalid": "Dieser Anmeldelink ist abgelaufen oder ungültig. Bitte starte erneut über die Scenarly-App.",
+        "bridgeRedirecting": "Weiterleitung zu {provider}…",
+        "bridgeConfirmCode": "Bestätige vor dem Fortfahren, dass dieser Code mit dem in der Scenarly-App angezeigten Code übereinstimmt.",
+        "bridgeContinueWith": "Mit {provider} fortfahren",
+        "bridgeFinishing": "Anmeldung wird abgeschlossen…",
+        "bridgeDone": "Du bist angemeldet. Du kannst zur Scenarly-App zurückkehren.",
+        "bridgeCompleteError": "Die Anmeldung konnte nicht abgeschlossen werden. Bitte starte erneut über die Scenarly-App.",
+        "bridgeLegacyTitle": "Wichtiger Hinweis"
     },
     "dates": {
         "justNow": "Gerade eben",

@@ -968,7 +968,18 @@
         "continueWithApple": "Kontynuuj z Apple",
         "waiting": "Oczekiwanie na przeglądarkę…",
         "timeout": "Czas logowania upłynął. Spróbuj ponownie.",
-        "error": "Logowanie nie powiodło się. Spróbuj ponownie."
+        "error": "Logowanie nie powiodło się. Spróbuj ponownie.",
+        "bridgeTitle": "Logowanie",
+        "bridgeChecking": "Sprawdzanie żądania logowania…",
+        "bridgeLegacy": "Logowanie przez Google i Apple wymaga nowszej wersji Scenarly. Na razie użyj kodu e-mail i zaktualizuj aplikację, gdy będzie dostępna w sklepie.",
+        "bridgeInvalid": "Ten link logowania wygasł lub jest nieprawidłowy. Zacznij ponownie z aplikacji Scenarly.",
+        "bridgeRedirecting": "Przekierowywanie do {provider}…",
+        "bridgeConfirmCode": "Przed kontynuowaniem upewnij się, że ten kod zgadza się z kodem wyświetlanym w aplikacji Scenarly.",
+        "bridgeContinueWith": "Kontynuuj z {provider}",
+        "bridgeFinishing": "Kończenie logowania…",
+        "bridgeDone": "Zalogowano pomyślnie. Możesz wrócić do aplikacji Scenarly.",
+        "bridgeCompleteError": "Nie udało się dokończyć logowania. Zacznij ponownie z aplikacji Scenarly.",
+        "bridgeLegacyTitle": "Ważna informacja"
     },
     "dates": {
         "justNow": "Przed chwilą",

@@ -968,7 +968,18 @@
         "continueWithApple": "Apple ile devam et",
         "waiting": "Tarayıcı bekleniyor…",
         "timeout": "Giriş zaman aşımına uğradı. Lütfen tekrar deneyin.",
-        "error": "Giriş başarısız oldu. Lütfen tekrar deneyin."
+        "error": "Giriş başarısız oldu. Lütfen tekrar deneyin.",
+        "bridgeTitle": "Giriş yap",
+        "bridgeChecking": "Giriş isteği kontrol ediliyor…",
+        "bridgeLegacy": "Google ve Apple ile giriş yapmak için Scenarly’nin daha yeni bir sürümü gerekiyor. Şimdilik e-posta kodunuzu kullanın ve mağazada yayınlandığında güncelleyin.",
+        "bridgeInvalid": "Bu giriş bağlantısının süresi dolmuş veya geçersiz. Lütfen Scenarly uygulamasından yeniden başlayın.",
+        "bridgeRedirecting": "{provider} sayfasına yönlendiriliyorsunuz…",
+        "bridgeConfirmCode": "Devam etmeden önce bu kodun Scenarly uygulamasında gösterilen kodla eşleştiğini doğrulayın.",
+        "bridgeContinueWith": "{provider} ile devam et",
+        "bridgeFinishing": "Giriş tamamlanıyor…",
+        "bridgeDone": "Giriş yaptınız. Scenarly uygulamasına dönebilirsiniz.",
+        "bridgeCompleteError": "Giriş tamamlanamadı. Lütfen Scenarly uygulamasından yeniden başlayın.",
+        "bridgeLegacyTitle": "Önemli duyuru"
     },
     "dates": {
         "justNow": "Az önce",

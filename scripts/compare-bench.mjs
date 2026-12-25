@@ -1,9 +1,14 @@
 #!/usr/bin/env node
 /**
- * Compare two bench-results.json files and output an HTML regression report.
- * Usage: node scripts/compare-bench.mjs <baseline.json> <current.json>
- * Exit code 1 if regressions are found, 0 otherwise.
- * Pipe stdout to $GITHUB_STEP_SUMMARY to render in GitHub Actions.
+ * Compare two bench-results.json files and output a GitHub Flavored Markdown
+ * regression report suitable for $GITHUB_STEP_SUMMARY.
+ *
+ * Usage: node scripts/compare-bench.mjs [--warn-only] [--same-runner] <baseline.json> <current.json>
+ *
+ * - Default mode: exits 1 if statistically significant regressions are found.
+ * - --warn-only:  exits 0 on regressions and emits GitHub Actions `::warning::`
+ *                 annotations to stderr (still exits 1 on invalid arguments/JSON).
+ * - --same-runner: notes that baseline and current ran on the same VM per browser.
  */
 
 import { readFileSync } from "node:fs";
@@ -11,19 +16,31 @@ import { readFileSync } from "node:fs";
 const REGRESSION_THRESHOLD = 0.20;
 const WARNING_THRESHOLD = 0.10;
 const IMPROVEMENT_THRESHOLD = 0.10;
+/** Ignore swings smaller than 50 µs — sub-50 µs deltas are dominated by noise. */
+const MIN_ABS_DELTA_MS = 0.05;
+const MAX_ANNOTATIONS = 20;
 
-const [, , baselinePath, currentPath] = process.argv;
-if (!baselinePath || !currentPath) {
-    console.error("Usage: compare-bench.mjs <baseline.json> <current.json>");
+// ── CLI parsing ───────────────────────────────────────────────────────────────
+
+const rawArgs = process.argv.slice(2);
+const warnOnly = rawArgs.includes("--warn-only");
+const sameRunner = rawArgs.includes("--same-runner");
+const positional = rawArgs.filter((arg) => arg !== "--warn-only" && arg !== "--same-runner");
+
+const [baselinePath, currentPath] = positional;
+if (!baselinePath || !currentPath || positional.length !== 2) {
+    console.error("Usage: compare-bench.mjs [--warn-only] [--same-runner] <baseline.json> <current.json>");
     process.exit(1);
 }
 
 const baseline = JSON.parse(readFileSync(baselinePath, "utf-8"));
-const current  = JSON.parse(readFileSync(currentPath,  "utf-8"));
+const current = JSON.parse(readFileSync(currentPath, "utf-8"));
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
 
 function flatten(data) {
     const map = new Map();
-    for (const [groupKey, entries] of Object.entries(data.grouped)) {
+    for (const [groupKey, entries] of Object.entries(data.grouped ?? {})) {
         for (const entry of entries) {
             map.set(`${groupKey} > ${entry.name}`, entry);
         }
@@ -31,163 +48,485 @@ function flatten(data) {
     return map;
 }
 
+function isBaselineSuite(suite) {
+    return /^baseline\b/i.test(String(suite ?? "").trim());
+}
+
+/** 95% CI half-width in milliseconds (matches tinybench `moe`, or derived from `rme`). */
+function halfWidthMs(entry) {
+    if (!entry) return null;
+    if (typeof entry.moeMs === "number" && Number.isFinite(entry.moeMs) && entry.moeMs >= 0) {
+        return entry.moeMs;
+    }
+    if (typeof entry.rme === "number" && Number.isFinite(entry.rme) && entry.rme >= 0 && typeof entry.meanMs === "number") {
+        return Math.abs(entry.meanMs) * (entry.rme / 100);
+    }
+    return null;
+}
+
+/**
+ * Classify a delta using three guards:
+ *  1. relative change crosses threshold
+ *  2. absolute change clears MIN_ABS_DELTA_MS
+ *  3. change exceeds the combined 95% CI half-width (when RME/MOE is available)
+ */
+function classify(baseMs, currMs, baseHwMs, currHwMs) {
+    if (!Number.isFinite(baseMs) || baseMs <= 0) {
+        return { kind: "new", pct: null, deltaMs: null, combinedHwMs: null };
+    }
+    const deltaMs = currMs - baseMs;
+    const pct = deltaMs / baseMs;
+    const absDelta = Math.abs(deltaMs);
+    const combinedHwMs =
+        baseHwMs != null && currHwMs != null ? Math.hypot(baseHwMs, currHwMs) : null;
+    const significant = combinedHwMs == null || absDelta > combinedHwMs;
+
+    if (absDelta < MIN_ABS_DELTA_MS) {
+        return { kind: "stable", pct, deltaMs, combinedHwMs };
+    }
+    if (pct >= REGRESSION_THRESHOLD) {
+        return { kind: significant ? "regression" : "noisy", pct, deltaMs, combinedHwMs };
+    }
+    if (pct >= WARNING_THRESHOLD) {
+        return { kind: significant ? "warning" : "noisy", pct, deltaMs, combinedHwMs };
+    }
+    if (pct <= -IMPROVEMENT_THRESHOLD) {
+        return { kind: significant ? "improvement" : "noisy", pct, deltaMs, combinedHwMs };
+    }
+    return { kind: "stable", pct, deltaMs, combinedHwMs };
+}
+
+function fmtMs(ms) {
+    if (ms == null || !Number.isFinite(ms)) return "—";
+    const abs = Math.abs(ms);
+    const sign = ms < 0 ? "-" : "";
+    return abs < 1 ? `${sign}${(abs * 1000).toFixed(0)} µs` : `${sign}${abs.toFixed(2)} ms`;
+}
+
+function fmtSignedMs(ms) {
+    if (ms == null || !Number.isFinite(ms)) return "—";
+    const sign = ms >= 0 ? "+" : "";
+    return `${sign}${fmtMs(ms)}`;
+}
+
+function fmtPct(pct) {
+    if (pct == null || !Number.isFinite(pct)) return "—";
+    const sign = pct >= 0 ? "+" : "";
+    return `${sign}${(pct * 100).toFixed(1)}%`;
+}
+
+function fmtWithRme(entry) {
+    if (!entry) return "—";
+    const val = fmtMs(entry.meanMs);
+    if (typeof entry.rme === "number" && Number.isFinite(entry.rme)) {
+        return `${val} (±${entry.rme.toFixed(1)}%)`;
+    }
+    return val;
+}
+
+function fmtSamples(entry) {
+    if (!entry || typeof entry.samples !== "number" || entry.samples <= 0) return "—";
+    return String(entry.samples);
+}
+
+function mdCell(s) {
+    return String(s ?? "")
+        .replace(/\|/g, "\\|")
+        .replace(/\r?\n/g, " ");
+}
+
+function shortSha(sha) {
+    return typeof sha === "string" && sha.length >= 7 ? sha.slice(0, 7) : sha ?? "unknown";
+}
+
+function escAnnotation(s) {
+    return String(s)
+        .replace(/%/g, "%25")
+        .replace(/\r/g, "%0D")
+        .replace(/\n/g, "%0A");
+}
+
+function median(values) {
+    if (values.length === 0) return null;
+    const sorted = values.slice().sort((a, b) => a - b);
+    const mid = Math.floor(sorted.length / 2);
+    return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+}
+
+// ── Build primary comparisons ─────────────────────────────────────────────────
+
 const baseMap = flatten(baseline);
 const currMap = flatten(current);
 
 const rows = [];
 for (const [key, curr] of currMap) {
     const base = baseMap.get(key);
-    if (!base) { rows.push({ key, kind: "new",  curr, base: null, pct: null }); continue; }
-    const pct = (curr.meanMs - base.meanMs) / base.meanMs;
-    const kind =
-        pct >= REGRESSION_THRESHOLD   ? "regression" :
-        pct >= WARNING_THRESHOLD      ? "warning"    :
-        pct <= -IMPROVEMENT_THRESHOLD ? "improvement": "stable";
-    rows.push({ key, kind, curr, base, pct });
+    if (!base) {
+        rows.push({
+            key,
+            kind: "new",
+            browser: curr.browser,
+            suite: curr.suite,
+            name: curr.name,
+            base: null,
+            curr,
+            pct: null,
+            deltaMs: null,
+        });
+        continue;
+    }
+    const { kind, pct, deltaMs } = classify(
+        base.meanMs,
+        curr.meanMs,
+        halfWidthMs(base),
+        halfWidthMs(curr),
+    );
+    rows.push({
+        key,
+        kind,
+        browser: curr.browser,
+        suite: curr.suite,
+        name: curr.name,
+        base,
+        curr,
+        pct,
+        deltaMs,
+    });
 }
 
-const regressions  = rows.filter(r => r.kind === "regression");
-const warnings     = rows.filter(r => r.kind === "warning");
-const improvements = rows.filter(r => r.kind === "improvement");
-const stable       = rows.filter(r => r.kind === "stable");
-const newTests     = rows.filter(r => r.kind === "new");
-
-// ── Formatting helpers ────────────────────────────────────────────────────────
-
-function esc(s) {
-    return String(s)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;");
+for (const [key, base] of baseMap) {
+    if (currMap.has(key)) continue;
+    rows.push({
+        key,
+        kind: "removed",
+        browser: base.browser,
+        suite: base.suite,
+        name: base.name,
+        base,
+        curr: null,
+        pct: null,
+        deltaMs: null,
+    });
 }
 
-function fmtMs(ms) {
-    return ms < 1 ? `${(ms * 1000).toFixed(0)} µs` : `${ms.toFixed(2)} ms`;
-}
-
-function fmtPct(pct) {
-    if (pct === null) return "—";
-    const sign = pct >= 0 ? "+" : "";
-    return `${sign}${(pct * 100).toFixed(1)}%`;
-}
-
-// ── Style constants ───────────────────────────────────────────────────────────
-
-const COLORS = {
-    regression:  { row: "#3d0000", border: "#ff4444", badge: "#ff4444", text: "#ff9999" },
-    warning:     { row: "#2d1a00", border: "#ff9500", badge: "#ff9500", text: "#ffcc66" },
-    improvement: { row: "#002200", border: "#22c55e", badge: "#22c55e", text: "#86efac" },
-    stable:      { row: "transparent", border: "transparent", badge: "#555", text: "#aaa" },
-    new:         { row: "#001a2d", border: "#38bdf8", badge: "#38bdf8", text: "#7dd3fc" },
+const bySeverity = {
+    regression: rows.filter((r) => r.kind === "regression").sort((a, b) => (b.pct ?? 0) - (a.pct ?? 0)),
+    warning: rows.filter((r) => r.kind === "warning").sort((a, b) => (b.pct ?? 0) - (a.pct ?? 0)),
+    noisy: rows.filter((r) => r.kind === "noisy").sort((a, b) => Math.abs(b.pct ?? 0) - Math.abs(a.pct ?? 0)),
+    improvement: rows.filter((r) => r.kind === "improvement").sort((a, b) => (a.pct ?? 0) - (b.pct ?? 0)),
+    stable: rows.filter((r) => r.kind === "stable"),
+    new: rows.filter((r) => r.kind === "new"),
+    removed: rows.filter((r) => r.kind === "removed"),
 };
 
-const LABELS = {
-    regression:  "REGRESSION",
-    warning:     "SLOW",
-    improvement: "FASTER",
-    stable:      "OK",
-    new:         "NEW",
+// ── Plugin overhead vs baseline suite (same browser + same case name) ────────
+
+function buildBaselineLookup(dataMap) {
+    const lookup = new Map();
+    for (const entry of dataMap.values()) {
+        if (!isBaselineSuite(entry.suite)) continue;
+        lookup.set(`${entry.browser}::${entry.name}`, entry);
+    }
+    return lookup;
+}
+
+const baseSuiteBase = buildBaselineLookup(baseMap);
+const baseSuiteCurr = buildBaselineLookup(currMap);
+
+const overheadRows = [];
+for (const row of rows) {
+    if (!row.curr || isBaselineSuite(row.suite)) continue;
+    const baseRefCurr = baseSuiteCurr.get(`${row.browser}::${row.name}`);
+    if (!baseRefCurr) continue;
+
+    const currOverhead = row.curr.meanMs - baseRefCurr.meanMs;
+    const baseRefBase = row.base ? baseSuiteBase.get(`${row.browser}::${row.name}`) : null;
+    const baseOverhead = row.base && baseRefBase ? row.base.meanMs - baseRefBase.meanMs : null;
+
+    const currHw = halfWidthMs(row.curr);
+    const refCurrHw = halfWidthMs(baseRefCurr);
+    const currOverheadHw = currHw != null && refCurrHw != null ? Math.hypot(currHw, refCurrHw) : null;
+
+    const baseHw = halfWidthMs(row.base);
+    const refBaseHw = halfWidthMs(baseRefBase);
+    const baseOverheadHw = baseHw != null && refBaseHw != null ? Math.hypot(baseHw, refBaseHw) : null;
+
+    const cls =
+        baseOverhead == null || baseOverhead <= 0
+            ? { kind: "new", pct: null, deltaMs: null }
+            : classify(baseOverhead, currOverhead, baseOverheadHw, currOverheadHw);
+
+    overheadRows.push({
+        browser: row.browser,
+        suite: row.suite,
+        name: row.name,
+        baseOverhead,
+        currOverhead,
+        ...cls,
+    });
+}
+
+// Per-suite overhead rollup (median overhead across cases for each browser + suite)
+const suiteGroups = new Map();
+for (const ov of overheadRows) {
+    const key = `${ov.browser}::${ov.suite}`;
+    if (!suiteGroups.has(key)) {
+        suiteGroups.set(key, { browser: ov.browser, suite: ov.suite, items: [] });
+    }
+    suiteGroups.get(key).items.push(ov);
+}
+
+const suiteSummaries = [];
+for (const group of suiteGroups.values()) {
+    const baseVals = group.items.map((x) => x.baseOverhead).filter((v) => v != null && Number.isFinite(v));
+    const currVals = group.items.map((x) => x.currOverhead).filter((v) => Number.isFinite(v));
+    const medBase = median(baseVals);
+    const medCurr = median(currVals);
+    const deltaMs = medBase != null && medCurr != null ? medCurr - medBase : null;
+    const pct = medBase != null && medBase > 0 && deltaMs != null ? deltaMs / medBase : null;
+    suiteSummaries.push({
+        browser: group.browser,
+        suite: group.suite,
+        medBase,
+        medCurr,
+        deltaMs,
+        pct,
+        regressions: group.items.filter((x) => x.kind === "regression").length,
+        warnings: group.items.filter((x) => x.kind === "warning").length,
+        improvements: group.items.filter((x) => x.kind === "improvement").length,
+    });
+}
+suiteSummaries.sort((a, b) => a.browser.localeCompare(b.browser) || a.suite.localeCompare(b.suite));
+
+// ── Markdown formatting ───────────────────────────────────────────────────────
+
+const BADGE = {
+    regression: "🔴 REGRESSION",
+    warning: "🟠 SLOW",
+    noisy: "〰️ NOISY",
+    improvement: "🟢 FASTER",
+    stable: "⚪ OK",
+    new: "🆕 NEW",
+    removed: "🗑️ REMOVED",
 };
 
-function badge(kind) {
-    const c = COLORS[kind];
-    return `<span style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;background:${c.badge};color:#000;">${LABELS[kind]}</span>`;
+function renderMainTable(list) {
+    const header = [
+        "| Status | Browser | Suite | Case | Baseline (±RME) | Current (±RME) | Δ | p75 | p99 | Samples |",
+        "| :--- | :--- | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: |",
+    ];
+    const body = list.map((r) => {
+        const deltaStr =
+            r.pct == null
+                ? "—"
+                : `\`${fmtPct(r.pct)}\` (${fmtSignedMs(r.deltaMs)})`;
+        return `| ${BADGE[r.kind]} | ${mdCell(r.browser)} | ${mdCell(r.suite)} | ${mdCell(r.name)} | ${fmtWithRme(r.base)} | ${fmtWithRme(r.curr)} | ${deltaStr} | ${fmtMs(r.curr?.p75Ms)} | ${fmtMs(r.curr?.p99Ms)} | ${fmtSamples(r.curr)} |`;
+    });
+    return [...header, ...body].join("\n");
 }
 
-const TH = (label) =>
-    `<th style="padding:6px 10px;text-align:left;font-size:12px;color:#8b949e;font-weight:600;border-bottom:1px solid #30363d;white-space:nowrap;">${label}</th>`;
-
-function tableRow(row) {
-    const { kind, curr, base, pct } = row;
-    const c = COLORS[kind];
-    const rowStyle = `background:${c.row};border-left:3px solid ${c.border};`;
-    const td = (val, mono = false) =>
-        `<td style="padding:5px 10px;font-size:12px;${mono ? "font-family:monospace;" : ""}color:#e6edf3;white-space:nowrap;">${val}</td>`;
-    const deltaStyle = `padding:5px 10px;font-size:12px;font-family:monospace;color:${c.text};font-weight:600;white-space:nowrap;`;
-
-    return [
-        `<tr style="${rowStyle}">`,
-        td(badge(kind)),
-        td(esc(curr.browser)),
-        td(esc(curr.suite)),
-        td(esc(curr.name)),
-        td(base ? fmtMs(base.meanMs) : "—", true),
-        td(fmtMs(curr.meanMs), true),
-        `<td style="${deltaStyle}">${fmtPct(pct)}</td>`,
-        `</tr>`,
-    ].join("");
+function renderOverheadSummaryTable(list) {
+    const header = [
+        "| Browser | Suite | Baseline median overhead | Current median overhead | Δ | Reg / Slow / Faster |",
+        "| :--- | :--- | ---: | ---: | ---: | :---: |",
+    ];
+    const body = list.map((s) => {
+        const deltaStr =
+            s.deltaMs == null
+                ? "—"
+                : `${s.pct != null ? `\`${fmtPct(s.pct)}\` ` : ""}(${fmtSignedMs(s.deltaMs)})`;
+        return `| ${mdCell(s.browser)} | ${mdCell(s.suite)} | ${fmtMs(s.medBase)} | ${fmtMs(s.medCurr)} | ${deltaStr} | ${s.regressions} / ${s.warnings} / ${s.improvements} |`;
+    });
+    return [...header, ...body].join("\n");
 }
 
-function table(rows) {
-    return `
-<table style="width:100%;border-collapse:collapse;background:#0d1117;border:1px solid #30363d;border-radius:6px;overflow:hidden;">
-  <thead>
-    <tr style="background:#161b22;">
-      ${["", "Browser", "Suite", "Test", "Baseline", "Current", "Δ"].map(TH).join("")}
-    </tr>
-  </thead>
-  <tbody>
-    ${rows.map(tableRow).join("\n    ")}
-  </tbody>
-</table>`;
+function renderOverheadDetailTable(list) {
+    const header = [
+        "| Status | Browser | Suite | Case | Base overhead | Curr overhead | Δ |",
+        "| :--- | :--- | :--- | :--- | ---: | ---: | ---: |",
+    ];
+    const body = list.map((o) => {
+        const deltaStr =
+            o.pct == null
+                ? "—"
+                : `\`${fmtPct(o.pct)}\` (${fmtSignedMs(o.deltaMs)})`;
+        return `| ${BADGE[o.kind]} | ${mdCell(o.browser)} | ${mdCell(o.suite)} | ${mdCell(o.name)} | ${fmtMs(o.baseOverhead)} | ${fmtMs(o.currOverhead)} | ${deltaStr} |`;
+    });
+    return [...header, ...body].join("\n");
 }
 
-function statPill(count, label, color) {
-    return `<span style="display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border-radius:20px;border:1px solid ${color};font-size:13px;color:${color};font-weight:600;">`
-        + `<strong>${count}</strong> ${label}</span>`;
+// ── Metadata block ────────────────────────────────────────────────────────────
+
+function describeRun(label, data) {
+    const sha = data.meta?.sha ? `\`${shortSha(data.meta.sha)}\`` : "unknown SHA";
+    const ref = data.meta?.ref ? ` (${data.meta.ref})` : "";
+    const ts = data.generated ? ` · ${data.generated}` : "";
+    return `**${label}:** ${sha}${ref}${ts}`;
 }
 
-// ── Build HTML ────────────────────────────────────────────────────────────────
+function describeRunner(data) {
+    const meta = data.meta;
+    if (!meta) return null;
+    const parts = [];
+    if (meta.runner) parts.push(meta.runner);
+    if (meta.cpu) parts.push(`${meta.cpu}${meta.cpuCount ? ` ×${meta.cpuCount}` : ""}`);
+    if (meta.nodeVersion) parts.push(`Node ${meta.nodeVersion}`);
+    return parts.length ? parts.join(" · ") : null;
+}
 
-const hasIssues = regressions.length > 0 || warnings.length > 0;
+const baseRunner = describeRunner(baseline);
+const currRunner = describeRunner(current);
+const runnerLine =
+    sameRunner && currRunner
+        ? `**Runner:** ${currRunner} *(baseline & current ran on the same VM per browser)*`
+        : baseRunner && currRunner && baseRunner !== currRunner
+        ? `**Runners:** baseline \`${baseRunner}\` vs current \`${currRunner}\` *(different runners — treat raw deltas with caution)*`
+        : currRunner
+        ? `**Runner:** ${currRunner}`
+        : sameRunner
+        ? `**Runner:** baseline & current ran on the same VM per browser`
+        : null;
 
-const bannerBg    = regressions.length ? "#3d0000" : warnings.length ? "#2d1a00" : "#002200";
-const bannerBorder= regressions.length ? "#ff4444" : warnings.length ? "#ff9500" : "#22c55e";
-const bannerText  = regressions.length
-    ? `🚨 ${regressions.length} regression${regressions.length > 1 ? "s" : ""} detected`
-    : warnings.length
-    ? `⚠️ ${warnings.length} warning${warnings.length > 1 ? "s" : ""} — no hard regressions`
-    : "✅ No regressions detected";
+const regs = bySeverity.regression;
+const warns = bySeverity.warning;
+const noisy = bySeverity.noisy;
+const imps = bySeverity.improvement;
+const newItems = bySeverity.new;
+const removed = bySeverity.removed;
 
-const allSorted = [...regressions, ...warnings, ...stable, ...improvements, ...newTests];
+const lines = [];
+lines.push("## Benchmark Results");
+lines.push("");
+lines.push(`${describeRun("Baseline", baseline)} → ${describeRun("Current", current)}`);
+if (runnerLine) lines.push("");
+if (runnerLine) lines.push(runnerLine);
+lines.push("");
+lines.push(
+    `Thresholds: regression ≥ \`+${REGRESSION_THRESHOLD * 100}%\` · slow ≥ \`+${WARNING_THRESHOLD * 100}%\` · faster ≤ \`-${IMPROVEMENT_THRESHOLD * 100}%\` · min floor \`${fmtMs(MIN_ABS_DELTA_MS)}\` · must exceed combined 95% CI (\`±RME\`).`,
+);
+lines.push("");
 
-const html = `
-<h2 style="font-size:18px;margin-bottom:8px;">Benchmark Results</h2>
+if (regs.length > 0) {
+    lines.push("> [!WARNING]");
+    lines.push(
+        `> **${regs.length} regression${regs.length > 1 ? "s" : ""}** detected${warns.length > 0 ? ` and ${warns.length} slower case${warns.length > 1 ? "s" : ""}` : ""}${warnOnly ? " (warn-only mode — job remains green)." : "."}`,
+    );
+} else if (warns.length > 0) {
+    lines.push("> [!NOTE]");
+    lines.push(`> **${warns.length} slower case${warns.length > 1 ? "s" : ""}** detected — no regressions over \`+${REGRESSION_THRESHOLD * 100}%\`.`);
+} else {
+    lines.push("> [!TIP]");
+    lines.push("> No statistically significant regressions detected.");
+}
+lines.push("");
 
-<p style="font-size:12px;color:#8b949e;margin:0 0 12px;">
-  Baseline: <code>${esc(baseline.generated)}</code> &rarr; Current: <code>${esc(current.generated)}</code><br>
-  Thresholds: regression &gt;${REGRESSION_THRESHOLD * 100}%  &middot;  warning &gt;${WARNING_THRESHOLD * 100}%  &middot;  improvement &gt;${IMPROVEMENT_THRESHOLD * 100}% faster
-</p>
+lines.push(
+    [
+        `🔴 **${regs.length}** regression(s)`,
+        `🟠 **${warns.length}** slow`,
+        `〰️ **${noisy.length}** noisy`,
+        `🟢 **${imps.length}** faster`,
+        `⚪ **${bySeverity.stable.length}** ok`,
+        `🆕 **${newItems.length}** new`,
+        `🗑️ **${removed.length}** removed`,
+    ].join(" · "),
+);
+lines.push("");
 
-<div style="padding:10px 16px;margin-bottom:16px;border-radius:6px;border-left:4px solid ${bannerBorder};background:${bannerBg};font-size:14px;font-weight:700;color:#e6edf3;">
-  ${bannerText}
-</div>
+if (regs.length > 0 || warns.length > 0) {
+    lines.push("### Regressions & Slow Cases");
+    lines.push("");
+    lines.push(renderMainTable([...regs, ...warns]));
+    lines.push("");
+}
 
-<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px;">
-  ${statPill(regressions.length,  "regression(s)",  "#ff4444")}
-  ${statPill(warnings.length,     "warning(s)",     "#ff9500")}
-  ${statPill(improvements.length, "improvement(s)", "#22c55e")}
-  ${statPill(stable.length,       "stable",         "#555")}
-  ${statPill(newTests.length,     "new",            "#38bdf8")}
-</div>
+if (suiteSummaries.length > 0) {
+    lines.push("### Plugin Overhead vs Baseline Suite");
+    lines.push("");
+    lines.push(
+        "Subtracts the matching `Baseline` suite time on the same browser and case so core/pagination shifts do not mask individual plugins.",
+    );
+    lines.push("");
+    lines.push(renderOverheadSummaryTable(suiteSummaries));
+    lines.push("");
 
-${hasIssues ? `
-<h3 style="font-size:14px;margin:0 0 8px;color:#e6edf3;">Regressions &amp; Warnings</h3>
-${table([...regressions, ...warnings])}
-<br>` : ""}
+    const overheadAlerts = overheadRows.filter((o) => o.kind === "regression" || o.kind === "warning");
+    if (overheadAlerts.length > 0) {
+        lines.push("<details>");
+        lines.push(`<summary>Plugin overhead alerts (${overheadAlerts.length})</summary>`);
+        lines.push("");
+        lines.push(renderOverheadDetailTable(overheadAlerts));
+        lines.push("");
+        lines.push("</details>");
+        lines.push("");
+    }
+}
 
-${improvements.length > 0 ? `
-<h3 style="font-size:14px;margin:0 0 8px;color:#e6edf3;">Improvements</h3>
-${table(improvements)}
-<br>` : ""}
+if (imps.length > 0) {
+    lines.push("<details>");
+    lines.push(`<summary>Improvements (${imps.length})</summary>`);
+    lines.push("");
+    lines.push(renderMainTable(imps));
+    lines.push("");
+    lines.push("</details>");
+    lines.push("");
+}
 
-<details>
-<summary style="cursor:pointer;font-size:13px;color:#8b949e;margin-bottom:8px;">
-  All results (${rows.length} benchmarks)
-</summary>
-${table(allSorted)}
-</details>
-`.trim();
+if (noisy.length > 0) {
+    lines.push("<details>");
+    lines.push(`<summary>Noisy swings within 95% CI (${noisy.length})</summary>`);
+    lines.push("");
+    lines.push(renderMainTable(noisy));
+    lines.push("");
+    lines.push("</details>");
+    lines.push("");
+}
 
-console.log(html);
-process.exit(regressions.length > 0 ? 1 : 0);
+if (newItems.length > 0 || removed.length > 0) {
+    lines.push("<details>");
+    lines.push(`<summary>New (${newItems.length}) & Removed (${removed.length})</summary>`);
+    lines.push("");
+    lines.push(renderMainTable([...newItems, ...removed]));
+    lines.push("");
+    lines.push("</details>");
+    lines.push("");
+}
+
+const browsers = [...new Set(rows.map((r) => r.browser))].sort();
+for (const browser of browsers) {
+    const browserRows = [
+        ...regs,
+        ...warns,
+        ...noisy,
+        ...bySeverity.stable,
+        ...imps,
+        ...newItems,
+        ...removed,
+    ].filter((r) => r.browser === browser);
+
+    lines.push("<details>");
+    lines.push(`<summary>All results — ${mdCell(browser)} (${browserRows.length})</summary>`);
+    lines.push("");
+    lines.push(renderMainTable(browserRows));
+    lines.push("");
+    lines.push("</details>");
+    lines.push("");
+}
+
+console.log(lines.join("\n").trimEnd());
+
+// ── Annotations & exit status ─────────────────────────────────────────────────
+
+if (warnOnly && regs.length > 0) {
+    for (const r of regs.slice(0, MAX_ANNOTATIONS)) {
+        const msg = `[${r.browser}] ${r.suite} > ${r.name}: ${fmtMs(r.base?.meanMs)} -> ${fmtMs(r.curr?.meanMs)} (${fmtPct(r.pct)}, ${fmtSignedMs(r.deltaMs)})`;
+        console.error(`::warning title=Benchmark regression::${escAnnotation(msg)}`);
+    }
+    if (regs.length > MAX_ANNOTATIONS) {
+        console.error(
+            `::warning title=Benchmark regression::${regs.length - MAX_ANNOTATIONS} additional regression(s) omitted — see job summary.`,
+        );
+    }
+}
+
+process.exit(!warnOnly && regs.length > 0 ? 1 : 0);

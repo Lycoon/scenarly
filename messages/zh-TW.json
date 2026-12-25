@@ -968,7 +968,18 @@
         "continueWithApple": "使用 Apple 繼續",
         "waiting": "等待瀏覽器回應…",
         "timeout": "登入逾時，請再試一次。",
-        "error": "登入失敗，請再試一次。"
+        "error": "登入失敗，請再試一次。",
+        "bridgeTitle": "登入",
+        "bridgeChecking": "正在驗證登入請求…",
+        "bridgeLegacy": "Google 與 Apple 登入需要較新版本的 Scenarly。請先使用電子郵件驗證碼登入，待商店推出後再行更新。",
+        "bridgeInvalid": "此登入連結已過期或無效。請從 Scenarly 應用程式重新開始。",
+        "bridgeRedirecting": "正在重新導向至 {provider}…",
+        "bridgeConfirmCode": "繼續前，請確認此驗證碼與 Scenarly 應用程式中顯示的相同。",
+        "bridgeContinueWith": "使用 {provider} 繼續",
+        "bridgeFinishing": "正在完成登入…",
+        "bridgeDone": "您已登入，可以返回 Scenarly 應用程式。",
+        "bridgeCompleteError": "無法完成登入。請從 Scenarly 應用程式重新開始。",
+        "bridgeLegacyTitle": "重要通知"
     },
     "dates": {
         "justNow": "剛剛",

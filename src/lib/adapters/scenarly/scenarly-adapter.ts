@@ -5,6 +5,12 @@ import { replaceScreenplay } from "../../screenplay/editor";
 import { Editor } from "@tiptap/react";
 import { ProjectRepository } from "../../project/project-repository";
 import { collectReferencedHashes } from "@src/lib/assets/asset-gc";
+import { sha256Hex } from "@src/lib/assets/asset-hash";
+import {
+    ASSET_HASH_PATTERN,
+    extensionForAssetMime,
+    normalizeAssetMime,
+} from "@src/lib/assets/asset-mime";
 import {
     getStorageProvider,
     type StoredAsset,
@@ -86,41 +92,6 @@ function isZipArchive(data: Uint8Array): boolean {
     return data.length >= ZIP_MAGIC.length && ZIP_MAGIC.every((b, i) => data[i] === b);
 }
 
-/** File extension (with leading dot) for a bundled asset of the given mime. */
-function extensionForMime(mime: string): string {
-    switch (mime) {
-        case "image/png":
-            return ".png";
-        case "image/jpeg":
-            return ".jpg";
-        case "image/gif":
-            return ".gif";
-        case "image/webp":
-            return ".webp";
-        case "image/avif":
-            return ".avif";
-        case "image/bmp":
-            return ".bmp";
-        case "image/svg+xml":
-            return ".svg";
-        case "audio/mp4":
-            return ".m4a";
-        case "audio/aac":
-            return ".aac";
-        case "audio/mpeg":
-            return ".mp3";
-        case "audio/wav":
-        case "audio/x-wav":
-            return ".wav";
-        case "audio/ogg":
-            return ".ogg";
-        case "audio/webm":
-            return ".webm";
-        default:
-            return "";
-    }
-}
-
 // ── Reading the document entry ───────────────────────────────────────────────────
 
 /** Decompress just the document entry (skip assets) from a ZIP archive. */
@@ -199,14 +170,17 @@ async function buildAssetEntries(
         const asset = await provider.getAsset(projectId, hash);
         if (!asset) continue; // referenced but not stored locally — skip
 
-        const file = `${ZIP_ASSET_DIR}${hash}${extensionForMime(asset.mime)}`;
+        const safeMime = normalizeAssetMime(asset.mime);
+        if (!safeMime) continue;
+
+        const file = `${ZIP_ASSET_DIR}${hash}${extensionForAssetMime(safeMime)}`;
         // Images are already compressed; storing them with level 0 avoids a
         // pointless second deflate pass over the whole archive's bytes.
         entries[file] = [new Uint8Array(asset.data), { level: 0 }];
         manifest.assets.push({
             file,
             hash,
-            mime: asset.mime,
+            mime: safeMime,
             width: asset.width,
             height: asset.height,
             size: asset.size,
@@ -250,23 +224,38 @@ export async function restoreScenarlyAssets(
         return;
     }
 
+    if (!Array.isArray(manifest?.assets)) return;
+
     const provider = await getStorageProvider();
     await Promise.all(
         manifest.assets.map(async (entry) => {
+            if (!entry || typeof entry.file !== "string" || typeof entry.hash !== "string") return;
+            if (!ASSET_HASH_PATTERN.test(entry.hash)) return;
+
+            const safeMime = normalizeAssetMime(entry.mime);
+            if (!safeMime) return;
+
             const bytes = unzipped[entry.file];
             if (!bytes) return;
 
             // `slice()` copies the bytes into a standalone ArrayBuffer so the
             // stored asset doesn't retain the entire decompressed archive.
+            const data = bytes.slice().buffer;
+            const normalizedHash = entry.hash.toLowerCase();
+            if ((await sha256Hex(data)) !== normalizedHash) return;
+
+            const width = Number.isFinite(entry.width) && entry.width >= 0 ? Math.trunc(entry.width) : 0;
+            const height = Number.isFinite(entry.height) && entry.height >= 0 ? Math.trunc(entry.height) : 0;
+
             const asset: StoredAsset = {
-                key: `${projectId}/${entry.hash}`,
+                key: `${projectId}/${normalizedHash}`,
                 projectId,
-                hash: entry.hash,
-                mime: entry.mime,
-                size: entry.size ?? bytes.byteLength,
-                width: entry.width,
-                height: entry.height,
-                data: bytes.slice().buffer,
+                hash: normalizedHash,
+                mime: safeMime,
+                size: data.byteLength,
+                width,
+                height,
+                data,
                 createdAt: Date.now(),
             };
             await provider.putAsset(asset);

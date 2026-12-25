@@ -1,68 +1,188 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { signIn, signOut } from "next-auth/react";
+import { useTranslations } from "next-intl";
 
+import { getDesktopBridgeInfo } from "@src/lib/utils/requests";
+import type { ApiResponse } from "@src/lib/utils/api-utils";
 import ScenarlyLogo from "@public/images/scenarly.svg";
 import layout from "../../utils/Layout.module.css";
 import auth from "../auth/AuthPage.module.css";
 import form from "../../utils/Form.module.css";
 
-const ALLOWED_PROVIDERS = new Set(["google", "apple"]);
+const PROVIDER_LABELS: Record<string, string> = {
+    google: "Google",
+    apple: "Apple",
+};
+
+const CODE_CHALLENGE_PATTERN = /^[A-Za-z0-9_-]{43}$/;
+const OAUTH_STATE_PATTERN = /^[0-9a-f]{32,64}$/;
+
+const parseLoopbackPort = (raw: string | null): number | null => {
+    if (!raw || !/^\d+$/.test(raw)) return null;
+    const port = Number(raw);
+    return Number.isInteger(port) && port >= 1024 && port <= 65535 ? port : null;
+};
+
+type Stage = "loading" | "ready" | "redirecting" | "legacy" | "invalid";
 
 /**
- * Bridge entry point for desktop OAuth.
+ * Bridge entry point for desktop/mobile OAuth.
  *
- * The desktop client opens this URL in the user's default browser with `?provider=...&nonce=...`.
- * We immediately hand off to NextAuth, asking it to redirect to /desktop-oauth/complete (carrying
- * the nonce) once the OAuth dance succeeds.
- *
- * The macOS and iOS apps open it in their own web sign-in sheet instead and add `&native=1`,
- * which /desktop-oauth/complete reads back to know it has a sheet to close.
+ * Three secure flows share this page:
+ *   1. macOS/iOS in-app sheet & Android deep link (`native=1&codeChallenge=...&state=...`, RFC 8252):
+ *      Auto-redirects to the provider; `/complete` returns a 60s single-use auth
+ *      code straight into `scenarly://oauth-complete`.
+ *   2. Windows/Linux loopback (`loopbackPort=<port>&codeChallenge=...&state=...`, RFC 8252):
+ *      Auto-redirects to the provider; `/complete` returns the 60s single-use
+ *      auth code straight to `http://127.0.0.1:<port>/callback`.
+ *   3. External browser fallback (`bridgeId=...`, RFC 8628):
+ *      Displays the matching `userCode` and waits for an explicit click.
  */
 const DesktopOAuthStart = () => {
+    const t = useTranslations("oauth");
     const searchParams = useSearchParams();
     const provider = searchParams.get("provider");
-    const nonce = searchParams.get("nonce");
+    const bridgeId = searchParams.get("bridgeId");
+    const codeChallenge = searchParams.get("codeChallenge");
+    const state = searchParams.get("state");
     const native = searchParams.get("native") === "1";
+    const loopbackPort = parseLoopbackPort(searchParams.get("loopbackPort"));
 
+    const hasValidProvider = Boolean(provider && Object.hasOwn(PROVIDER_LABELS, provider));
+    const hasValidPkce = Boolean(
+        codeChallenge &&
+            state &&
+            CODE_CHALLENGE_PATTERN.test(codeChallenge) &&
+            OAUTH_STATE_PATTERN.test(state),
+    );
+    const isNativeDirectFlow = Boolean(hasValidProvider && hasValidPkce && (native || loopbackPort !== null));
+    const hasLegacyNonce = Boolean(!bridgeId && !isNativeDirectFlow && searchParams.get("nonce"));
+    const validBridgeParams = Boolean(hasValidProvider && bridgeId && !isNativeDirectFlow);
+
+    const [stage, setStage] = useState<Stage>("loading");
+    const [userCode, setUserCode] = useState<string | null>(null);
+    const nativeStartedRef = useRef(false);
+
+    // Direct RFC 8252 redirect (macOS/iOS sheet or Windows/Linux 127.0.0.1 loopback).
     useEffect(() => {
-        if (!provider || !nonce || !ALLOWED_PROVIDERS.has(provider)) return;
-        // Kept in sessionStorage like the nonce below, and for the same reason. Cleared
-        // otherwise, so a browser tab reused after a sheet does not inherit its flag.
-        if (native) sessionStorage.setItem("desktop-oauth-native", "1");
-        else sessionStorage.removeItem("desktop-oauth-native");
-        // Drop any pre-existing browser session before starting OAuth. If the browser
-        // was previously signed in as user A and the OAuth account being linked here
-        // resolves to user B, handle-login.ts throws OAuthAccountNotLinked because
-        // sessionToken.user.id !== getUserByAccount().id. Starting clean avoids that.
+        if (!isNativeDirectFlow || !provider || !codeChallenge || !state || nativeStartedRef.current) return;
+        nativeStartedRef.current = true;
+
+        sessionStorage.removeItem("desktop-oauth-bridge-id");
+        sessionStorage.setItem("desktop-oauth-native-challenge", codeChallenge);
+        sessionStorage.setItem("desktop-oauth-native-state", state);
+
+        if (loopbackPort !== null) {
+            sessionStorage.setItem("desktop-oauth-loopback-port", String(loopbackPort));
+            sessionStorage.removeItem("desktop-oauth-native");
+        } else {
+            sessionStorage.removeItem("desktop-oauth-loopback-port");
+            sessionStorage.setItem("desktop-oauth-native", "1");
+        }
+
+        const callbackUrl =
+            loopbackPort !== null
+                ? "/desktop-oauth/complete?loopback=1"
+                : "/desktop-oauth/complete?native=1";
+
         (async () => {
-            const callbackUrl = `/desktop-oauth/complete?nonce=${encodeURIComponent(nonce)}`;
-            // Persist the nonce in sessionStorage so /desktop-oauth/complete can recover
-            // it even when Apple's response_mode=form_post drops the callbackUrl cookie.
-            sessionStorage.setItem("desktop-oauth-nonce", nonce);
             await signOut({ redirect: false });
             await signIn(provider, { callbackUrl });
         })();
-    }, [provider, nonce, native]);
+    }, [isNativeDirectFlow, provider, codeChallenge, state, loopbackPort]);
 
-    const invalid = !provider || !nonce || !ALLOWED_PROVIDERS.has(provider);
+    // External-browser RFC 8628 bridge lookup.
+    useEffect(() => {
+        if (!validBridgeParams || !bridgeId) return;
+
+        let cancelled = false;
+        getDesktopBridgeInfo(bridgeId)
+            .then(async (res) => {
+                if (cancelled) return;
+                if (!res.ok) {
+                    setStage("invalid");
+                    return;
+                }
+                const json = (await res.json()) as ApiResponse<{ userCode?: string }>;
+                if (!json.data?.userCode) {
+                    setStage("invalid");
+                    return;
+                }
+                setUserCode(json.data.userCode);
+                setStage("ready");
+            })
+            .catch(() => {
+                if (!cancelled) setStage("invalid");
+            });
+
+        return () => {
+            cancelled = true;
+        };
+    }, [validBridgeParams, bridgeId]);
+
+    const effectiveStage: Stage = isNativeDirectFlow
+        ? "redirecting"
+        : hasLegacyNonce
+          ? "legacy"
+          : validBridgeParams
+            ? stage
+            : "invalid";
+
+    const handleContinue = async () => {
+        if (!provider || !bridgeId || effectiveStage !== "ready") return;
+        setStage("redirecting");
+
+        sessionStorage.removeItem("desktop-oauth-native-challenge");
+        sessionStorage.removeItem("desktop-oauth-native-state");
+        sessionStorage.removeItem("desktop-oauth-loopback-port");
+        sessionStorage.removeItem("desktop-oauth-native");
+        sessionStorage.setItem("desktop-oauth-bridge-id", bridgeId);
+
+        const callbackUrl = `/desktop-oauth/complete?bridgeId=${encodeURIComponent(bridgeId)}`;
+        // Drop any pre-existing browser session before starting OAuth so linking
+        // to another account cannot trigger OAuthAccountNotLinked.
+        await signOut({ redirect: false });
+        await signIn(provider, { callbackUrl });
+    };
+
+    const providerLabel = provider ? PROVIDER_LABELS[provider] : "";
+    const title = effectiveStage === "legacy" ? t("bridgeLegacyTitle") : t("bridgeTitle");
 
     return (
         <div className={layout.center_middle}>
             <div className={auth.authPage}>
                 <ScenarlyLogo className={auth.authLogo} />
-                <div className={form.home}>
-                    <div className={form.header}>
-                        <h1>Sign in</h1>
-                        <hr />
-                        <p className={`${auth.info} segoe`}>
-                            {invalid
-                                ? "This page should be opened from the Scenarly app."
-                                : "Redirecting you to your provider…"}
+                <div className={auth.bridgeCard}>
+                    <h1 className={auth.bridgeTitle}>{title}</h1>
+                    <hr className={auth.divider} />
+                    {effectiveStage === "loading" && (
+                        <p className={auth.info}>{t("bridgeChecking")}</p>
+                    )}
+                    {effectiveStage === "legacy" && (
+                        <p className={auth.info}>{t("bridgeLegacy")}</p>
+                    )}
+                    {effectiveStage === "invalid" && (
+                        <p className={auth.info}>{t("bridgeInvalid")}</p>
+                    )}
+                    {effectiveStage === "redirecting" && (
+                        <p className={auth.info}>
+                            {t("bridgeRedirecting", { provider: providerLabel })}
                         </p>
-                    </div>
+                    )}
+                    {effectiveStage === "ready" && userCode && (
+                        <>
+                            <p className={auth.info}>{t("bridgeConfirmCode")}</p>
+                            <div className={auth.verificationCode}>{userCode}</div>
+                            <div className={auth.actions}>
+                                <button type="button" className={form.btn} onClick={handleContinue}>
+                                    {t("bridgeContinueWith", { provider: providerLabel })}
+                                </button>
+                            </div>
+                        </>
+                    )}
                 </div>
             </div>
         </div>
