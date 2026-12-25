@@ -53,4 +53,6 @@ function makeEditor(content: JSONContent[]) {
     );
 }
 
+// NOTE: spellcheck debounces worker requests by CHECK_DEBOUNCE_MS (300ms), so
+// tight synchronous iterations mainly measure apply() + debounce resets.
 pluginBenchSuite("spellcheck — apply() timing", makeEditor);
