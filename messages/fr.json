@@ -969,7 +969,18 @@
         "continueWithApple": "Continuer avec Apple",
         "waiting": "En attente du navigateur…",
         "timeout": "Le délai de connexion a expiré. Veuillez réessayer.",
-        "error": "Échec de la connexion. Veuillez réessayer."
+        "error": "Échec de la connexion. Veuillez réessayer.",
+        "bridgeTitle": "Connexion",
+        "bridgeChecking": "Vérification de la demande de connexion…",
+        "bridgeLegacy": "La connexion avec Google et Apple nécessite une version plus récente de Scenarly. Utilisez votre code par e-mail pour le moment, puis mettez à jour l’application dès qu’elle sera disponible.",
+        "bridgeInvalid": "Ce lien de connexion a expiré ou n’est pas valide. Veuillez recommencer depuis l’application Scenarly.",
+        "bridgeRedirecting": "Redirection vers {provider}…",
+        "bridgeConfirmCode": "Vérifiez que ce code correspond à celui affiché dans l’application Scenarly avant de continuer.",
+        "bridgeContinueWith": "Continuer avec {provider}",
+        "bridgeFinishing": "Finalisation de la connexion…",
+        "bridgeDone": "Vous êtes connecté. Vous pouvez retourner dans l’application Scenarly.",
+        "bridgeCompleteError": "La connexion n’a pas pu être finalisée. Veuillez recommencer depuis l’application Scenarly.",
+        "bridgeLegacyTitle": "Avis important"
     },
     "dates": {
         "justNow": "À l'instant",

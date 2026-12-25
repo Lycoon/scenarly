@@ -968,7 +968,18 @@
         "continueWithApple": "Continue with Apple",
         "waiting": "Waiting for browser…",
         "timeout": "Sign-in timed out. Please try again.",
-        "error": "Sign-in failed. Please try again."
+        "error": "Sign-in failed. Please try again.",
+        "bridgeTitle": "Sign in",
+        "bridgeChecking": "Checking sign-in request…",
+        "bridgeLegacy": "Google and Apple sign-in require a newer version of Scenarly. Use your email code for now, and update once available in your app store.",
+        "bridgeInvalid": "This sign-in link has expired or is invalid. Please start again from the Scenarly app.",
+        "bridgeRedirecting": "Redirecting you to {provider}…",
+        "bridgeConfirmCode": "Confirm this code matches the one shown in the Scenarly app before continuing.",
+        "bridgeContinueWith": "Continue with {provider}",
+        "bridgeFinishing": "Finishing sign-in…",
+        "bridgeDone": "You're signed in. You can return to the Scenarly app.",
+        "bridgeCompleteError": "Sign-in could not be completed. Please start again from the Scenarly app.",
+        "bridgeLegacyTitle": "Important notice"
     },
     "dates": {
         "justNow": "Just now",

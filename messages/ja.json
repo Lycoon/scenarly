@@ -968,7 +968,18 @@
         "continueWithApple": "Apple で続行",
         "waiting": "ブラウザを待機中…",
         "timeout": "サインインがタイムアウトしました。もう一度お試しください。",
-        "error": "サインインに失敗しました。もう一度お試しください。"
+        "error": "サインインに失敗しました。もう一度お試しください。",
+        "bridgeTitle": "サインイン",
+        "bridgeChecking": "サインインリクエストを確認しています…",
+        "bridgeLegacy": "Google および Apple でのサインインには新しいバージョンの Scenarly が必要です。しばらくはメールコードをご利用いただき、ストアで公開され次第アップデートしてください。",
+        "bridgeInvalid": "このサインインリンクは期限切れか無効です。Scenarly アプリからやり直してください。",
+        "bridgeRedirecting": "{provider} にリダイレクトしています…",
+        "bridgeConfirmCode": "続行する前に、このコードが Scenarly アプリに表示されているコードと一致することを確認してください。",
+        "bridgeContinueWith": "{provider} で続行",
+        "bridgeFinishing": "サインインを完了しています…",
+        "bridgeDone": "サインインが完了しました。Scenarly アプリに戻ることができます。",
+        "bridgeCompleteError": "サインインを完了できませんでした。Scenarly アプリからやり直してください。",
+        "bridgeLegacyTitle": "重要なお知らせ"
     },
     "dates": {
         "justNow": "たった今",

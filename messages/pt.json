@@ -968,7 +968,18 @@
         "continueWithApple": "Continuar com Apple",
         "waiting": "Aguardando navegador…",
         "timeout": "O login expirou. Tente novamente.",
-        "error": "Falha no login. Tente novamente."
+        "error": "Falha no login. Tente novamente.",
+        "bridgeTitle": "Entrar",
+        "bridgeChecking": "Verificando solicitação de login…",
+        "bridgeLegacy": "O login com Google e Apple exige uma versão mais recente do Scenarly. Use seu código por e-mail por enquanto e atualize assim que estiver disponível na loja.",
+        "bridgeInvalid": "Este link de login expirou ou é inválido. Comece novamente pelo app Scenarly.",
+        "bridgeRedirecting": "Redirecionando para {provider}…",
+        "bridgeConfirmCode": "Confirme que este código corresponde ao exibido no app Scenarly antes de continuar.",
+        "bridgeContinueWith": "Continuar com {provider}",
+        "bridgeFinishing": "Finalizando login…",
+        "bridgeDone": "Você entrou. Já pode voltar ao app Scenarly.",
+        "bridgeCompleteError": "Não foi possível concluir o login. Comece novamente pelo app Scenarly.",
+        "bridgeLegacyTitle": "Aviso importante"
     },
     "dates": {
         "justNow": "Agora mesmo",

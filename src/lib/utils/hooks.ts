@@ -862,18 +862,21 @@ const useDesktopBridgeAuth = () => {
         await mutate("/api/users");
     }, [mutate]);
 
-    const completeBridgeAuth = useCallback(async (nonce: string): Promise<"success" | "timeout" | "aborted"> => {
-        pollAbortRef.current?.abort();
-        const controller = new AbortController();
-        pollAbortRef.current = controller;
+    const completeBridgeAuth = useCallback(
+        async (bridgeId: string, codeVerifier: string): Promise<"success" | "timeout" | "aborted"> => {
+            pollAbortRef.current?.abort();
+            const controller = new AbortController();
+            pollAbortRef.current = controller;
 
-        const { pollBridgeToken } = await import("@src/lib/desktop-auth");
-        const token = await pollBridgeToken(nonce, { signal: controller.signal });
-        if (!token) return controller.signal.aborted ? "aborted" : "timeout";
+            const { pollBridgeToken } = await import("@src/lib/desktop-auth");
+            const token = await pollBridgeToken(bridgeId, codeVerifier, { signal: controller.signal });
+            if (!token) return controller.signal.aborted ? "aborted" : "timeout";
 
-        await acceptDesktopToken(token);
-        return "success";
-    }, [acceptDesktopToken]);
+            await acceptDesktopToken(token);
+            return "success";
+        },
+        [acceptDesktopToken],
+    );
 
     /** Stop waiting on the bridge: the sign-in it was polling for has been given up. */
     const cancelBridgeAuth = useCallback(() => pollAbortRef.current?.abort(), []);

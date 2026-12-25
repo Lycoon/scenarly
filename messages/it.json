@@ -968,7 +968,18 @@
         "continueWithApple": "Continua con Apple",
         "waiting": "In attesa del browser…",
         "timeout": "Accesso scaduto. Riprova.",
-        "error": "Accesso non riuscito. Riprova."
+        "error": "Accesso non riuscito. Riprova.",
+        "bridgeTitle": "Accedi",
+        "bridgeChecking": "Verifica della richiesta di accesso…",
+        "bridgeLegacy": "L’accesso con Google e Apple richiede una versione più recente di Scenarly. Usa il codice e-mail per ora e aggiorna l’app appena disponibile nello store.",
+        "bridgeInvalid": "Questo link di accesso è scaduto o non è valido. Ricomincia dall’app Scenarly.",
+        "bridgeRedirecting": "Reindirizzamento a {provider}…",
+        "bridgeConfirmCode": "Conferma che questo codice corrisponda a quello mostrato nell’app Scenarly prima di continuare.",
+        "bridgeContinueWith": "Continua con {provider}",
+        "bridgeFinishing": "Completamento dell’accesso…",
+        "bridgeDone": "Accesso effettuato. Puoi tornare all’app Scenarly.",
+        "bridgeCompleteError": "Impossibile completare l’accesso. Ricomincia dall’app Scenarly.",
+        "bridgeLegacyTitle": "Avviso importante"
     },
     "dates": {
         "justNow": "Proprio ora",

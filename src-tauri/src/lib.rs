@@ -8,6 +8,12 @@ mod apple_auth;
 #[cfg(any(target_os = "ios", target_os = "android"))]
 mod store_review;
 
+#[cfg(target_os = "android")]
+mod android_oauth;
+
+#[cfg(any(target_os = "windows", target_os = "linux"))]
+mod loopback_oauth;
+
 #[cfg(windows)]
 mod webview_permissions;
 
@@ -274,6 +280,9 @@ pub fn run() {
     #[cfg(desktop)]
     let builder = builder.plugin(tauri_plugin_persisted_scope::init());
 
+    #[cfg(any(target_os = "windows", target_os = "linux"))]
+    let builder = builder.manage(loopback_oauth::LoopbackOAuthState::default());
+
     let app = builder
         .manage(PendingOpens::default())
         .setup(|app| {
@@ -305,7 +314,15 @@ pub fn run() {
             #[cfg(any(target_os = "macos", target_os = "ios"))]
             apple_auth::start_web_auth_session,
             #[cfg(any(target_os = "ios", target_os = "android"))]
-            store_review::request_in_app_review
+            store_review::request_in_app_review,
+            #[cfg(target_os = "android")]
+            android_oauth::take_android_oauth_callback,
+            #[cfg(any(target_os = "windows", target_os = "linux"))]
+            loopback_oauth::start_loopback_oauth,
+            #[cfg(any(target_os = "windows", target_os = "linux"))]
+            loopback_oauth::wait_loopback_oauth,
+            #[cfg(any(target_os = "windows", target_os = "linux"))]
+            loopback_oauth::cancel_loopback_oauth
         ])
         .build(tauri::generate_context!())
         .expect("error while running tauri application");

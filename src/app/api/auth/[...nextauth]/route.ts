@@ -15,8 +15,8 @@ export const GET = handlers.GET;
  * We intercept the 302 response before it leaves the server: if it would send
  * the user to the bare homepage (no ?error param, meaning sign-in succeeded),
  * we rewrite the Location to /desktop-oauth/complete. That page recovers the
- * nonce from sessionStorage (stored by DesktopOAuthStart) for the Tauri flow,
- * or redirects to /projects for plain web users.
+ * bridge session id from sessionStorage (stored by DesktopOAuthStart) for the
+ * Tauri flow, or redirects to /projects for plain web users.
  */
 export async function POST(req: NextRequest) {
     const response = await handlers.POST(req);

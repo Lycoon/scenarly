@@ -13,6 +13,8 @@
  * seen — which is what keeps opening a copy of a large project cheap.
  */
 
+import { sha256Hex } from "@src/lib/assets/asset-hash";
+import { ASSET_HASH_PATTERN, normalizeAssetMime } from "@src/lib/assets/asset-mime";
 import { getStorageProvider } from "../storage-provider/storage-provider";
 import { readAssetBytes, type ProjectFile, type ReadRange } from "./reader";
 
@@ -29,23 +31,34 @@ export async function restoreAssetsInto(
     const held = new Set(await provider.listAssetHashes(projectId));
 
     for (const [hash, record] of file.index.assets) {
-        if (held.has(hash)) continue;
+        if (!ASSET_HASH_PATTERN.test(hash)) continue;
+        const normalizedHash = hash.toLowerCase();
+        if (held.has(normalizedHash)) continue;
+
+        const safeMime = normalizeAssetMime(record.mime);
+        if (!safeMime) continue;
 
         const bytes = await readAssetBytes(read, file, hash);
         if (!bytes) continue;
 
+        const data = bytes.buffer.slice(
+            bytes.byteOffset,
+            bytes.byteOffset + bytes.byteLength,
+        ) as ArrayBuffer;
+        if ((await sha256Hex(data)) !== normalizedHash) continue;
+
+        const width = Number.isFinite(record.w) && record.w >= 0 ? Math.trunc(record.w) : 0;
+        const height = Number.isFinite(record.h) && record.h >= 0 ? Math.trunc(record.h) : 0;
+
         await provider.putAsset({
-            key: `${projectId}/${hash}`,
+            key: `${projectId}/${normalizedHash}`,
             projectId,
-            hash,
-            mime: record.mime,
-            size: record.size,
-            width: record.w,
-            height: record.h,
-            data: bytes.buffer.slice(
-                bytes.byteOffset,
-                bytes.byteOffset + bytes.byteLength,
-            ) as ArrayBuffer,
+            hash: normalizedHash,
+            mime: safeMime,
+            size: data.byteLength,
+            width,
+            height,
+            data,
             createdAt: Date.now(),
         });
     }

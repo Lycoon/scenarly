@@ -968,7 +968,18 @@
         "continueWithApple": "Doorgaan met Apple",
         "waiting": "Wachten op browser…",
         "timeout": "Inloggen verlopen. Probeer het opnieuw.",
-        "error": "Inloggen mislukt. Probeer het opnieuw."
+        "error": "Inloggen mislukt. Probeer het opnieuw.",
+        "bridgeTitle": "Inloggen",
+        "bridgeChecking": "Inlogverzoek controleren…",
+        "bridgeLegacy": "Inloggen met Google en Apple vereist een nieuwere versie van Scenarly. Gebruik voorlopig je e-mailcode en werk de app bij zodra deze beschikbaar is in je store.",
+        "bridgeInvalid": "Deze inloglink is verlopen of ongeldig. Begin opnieuw vanuit de Scenarly-app.",
+        "bridgeRedirecting": "Doorsturen naar {provider}…",
+        "bridgeConfirmCode": "Controleer voordat je doorgaat of deze code overeenkomt met de code in de Scenarly-app.",
+        "bridgeContinueWith": "Doorgaan met {provider}",
+        "bridgeFinishing": "Inloggen voltooien…",
+        "bridgeDone": "Je bent ingelogd. Je kunt terugkeren naar de Scenarly-app.",
+        "bridgeCompleteError": "Het inloggen kon niet worden voltooid. Begin opnieuw vanuit de Scenarly-app.",
+        "bridgeLegacyTitle": "Belangrijke melding"
     },
     "dates": {
         "justNow": "Zojuist",

@@ -2,18 +2,71 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 90px;
-    padding: 40px;
+    width: 100%;
+    gap: 48px;
+    padding: 40px 24px;
 }
 
 .authLogo {
     width: auto;
-    height: 50px;
+    height: 46px;
+}
+
+.bridgeCard {
+    width: 100%;
+    max-width: 440px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 16px;
+}
+
+.bridgeTitle {
+    font-size: 1.55rem;
+    line-height: 1.3;
+    text-wrap: balance;
+    margin: 0;
+}
+
+.divider {
+    width: 100%;
+    height: 1px;
+    border: 0;
+    margin: 0;
+    background-color: var(--separator);
 }
 
 .info {
     color: var(--secondary-text);
-    overflow-wrap: anywhere;
+    font-size: 0.95rem;
+    line-height: 1.6;
     text-align: center;
-    margin-top: 15px;
+    text-wrap: pretty;
+    overflow-wrap: break-word;
+    max-width: 42ch;
+    margin: 0;
+}
+
+.verificationCode {
+    margin: 4px 0;
+    padding: 14px 20px;
+    border-radius: 10px;
+    background: var(--secondary);
+    border: 1px solid var(--tertiary);
+    text-align: center;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    color: var(--primary-text);
+}
+
+.actions {
+    width: 100%;
+    max-width: 300px;
+    margin-top: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
 }
