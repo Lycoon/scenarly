@@ -399,27 +399,16 @@ const SubscriptionSettings = () => {
 
         const period = periodOf(plan);
         const purchasing = isBusy(plan, "upgrade");
-        const labelFor = (option: Period) => {
-            const price = prices[plan]?.[option];
-            return price
-                ? t("upgradeBtnPrice", { price, period: t(option === "MONTHLY" ? "perMonth" : "perYear") })
-                : t("upgradeBtn");
-        };
-        // Every label the button can show is rendered, stacked in one grid cell
+        // Both labels the button can show are rendered, stacked in one grid cell
         // with only the current one visible, so the button keeps the size of
-        // its widest label: switching period or starting a purchase never
-        // resizes it. The arrow likewise stays in place, just hidden, while busy.
+        // its widest label: starting a purchase never resizes it. The arrow
+        // likewise stays in place, just hidden, while busy.
         const purchaseButton = (onClick: () => void, busyLabel: string) => (
             <button className={styles.upgradeBtn} onClick={onClick} disabled={busy !== null}>
                 <span className={styles.upgradeBtnLabels}>
-                    {PERIODS.map((option) => (
-                        <span
-                            key={option}
-                            className={`${styles.upgradeBtnLabel} ${purchasing || option !== period ? styles.upgradeBtnLabelHidden : ""}`}
-                        >
-                            {labelFor(option)}
-                        </span>
-                    ))}
+                    <span className={`${styles.upgradeBtnLabel} ${purchasing ? styles.upgradeBtnLabelHidden : ""}`}>
+                        {t("upgradeBtn")}
+                    </span>
                     <span className={`${styles.upgradeBtnLabel} ${purchasing ? "" : styles.upgradeBtnLabelHidden}`}>
                         {busyLabel}
                     </span>
@@ -458,36 +447,22 @@ const SubscriptionSettings = () => {
                 purchaseButton(() => handleStorePurchase(plan), t("purchasing"))
             );
             return (
-                <>
-                    {authResolved && !isSignedIn && (
-                        <p className={styles.infoText}>{t("signInRequired")}</p>
-                    )}
-                    <div className={styles.purchaseRow}>
-                        {periodToggle}
-                        {actionButton}
-                    </div>
-                    <p className={styles.legalText}>
-                        {t(isAppleBuild ? "appleTerms" : "googleTerms")}{" "}
-                        <a onClick={() => openExternal(TERMS_URL)}>{t("termsLink")}</a>
-                        {" · "}
-                        <a onClick={() => openExternal(PRIVACY_URL)}>{t("privacyLink")}</a>
-                    </p>
-                </>
+                <div className={styles.purchaseRow}>
+                    {periodToggle}
+                    {actionButton}
+                </div>
             );
         }
 
         if (authResolved && !isSignedIn) {
             return (
-                <>
-                    <p className={styles.infoText}>{t("signInRequired")}</p>
-                    <div className={styles.purchaseRow}>
-                        {periodToggle}
-                        <button className={styles.upgradeBtn} onClick={() => setActiveTab("Auth")}>
-                            <span className={styles.upgradeBtnLabel}>{t("signInToSubscribe")}</span>
-                            <ArrowRight size={16} className={styles.upgradeBtnArrow} />
-                        </button>
-                    </div>
-                </>
+                <div className={styles.purchaseRow}>
+                    {periodToggle}
+                    <button className={styles.upgradeBtn} onClick={() => setActiveTab("Auth")}>
+                        <span className={styles.upgradeBtnLabel}>{t("signInToSubscribe")}</span>
+                        <ArrowRight size={16} className={styles.upgradeBtnArrow} />
+                    </button>
+                </div>
             );
         }
 
@@ -503,16 +478,17 @@ const SubscriptionSettings = () => {
         const subscription = getSubscription(user, plan);
         const active = isSubscriptionActive(subscription);
         const period = periodOf(plan);
-        const previewPrice = !active && authResolved && !isSignedIn ? prices[plan]?.[period] : undefined;
+        const planPrice =
+            !active && authResolved && PLANS_ON_SALE.includes(plan) ? prices[plan]?.[period] : undefined;
         return (
             <div key={plan} className={styles.card} data-active={String(active)}>
                 <div className={styles.header}>
                     <span className={styles.planName}>{t(`plans.${plan}.title` as Parameters<typeof t>[0])}</span>
                     {active && <span className={styles.activeBadge}>{t("activeBadge")}</span>}
-                    {previewPrice && (
+                    {planPrice && (
                         <span className={styles.planPrice}>
                             {t("pricePerPeriod", {
-                                price: previewPrice,
+                                price: planPrice,
                                 period: t(period === "MONTHLY" ? "perMonth" : "perYear"),
                             })}
                         </span>
@@ -552,6 +528,10 @@ const SubscriptionSettings = () => {
         );
     };
 
+    const showStoreTerms =
+        isAppStoreBuild &&
+        visiblePlans.some((plan) => PLANS_ON_SALE.includes(plan) && !isSubscriptionActive(getSubscription(user, plan)));
+
     return (
         <div className={styles.list}>
             {visiblePlans.map(renderCard)}
@@ -560,6 +540,14 @@ const SubscriptionSettings = () => {
                 <button className={styles.secondaryBtn} onClick={handleRestore} disabled={busy !== null}>
                     {busy === "restore" ? t("restoring") : t("restorePurchases")}
                 </button>
+            )}
+            {showStoreTerms && (
+                <p className={styles.legalText}>
+                    {t(isAppleBuild ? "appleTerms" : "googleTerms")}{" "}
+                    <a onClick={() => openExternal(TERMS_URL)}>{t("termsLink")}</a>
+                    {" · "}
+                    <a onClick={() => openExternal(PRIVACY_URL)}>{t("privacyLink")}</a>
+                </p>
             )}
             {notice && <p className={styles.notice}>{notice}</p>}
             {error && <p className={styles.errorMessage}>{error}</p>}

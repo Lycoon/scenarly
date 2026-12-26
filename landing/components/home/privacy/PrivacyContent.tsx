@@ -12,7 +12,7 @@ export default function PrivacyContent() {
 
                 <section>
                     <p className={styles.pageText}>
-                        <i>Last updated November 10, 2026</i>
+                        <i>Last updated December 26, 2026</i>
                     </p>
                     <p className={styles.pageText}>
                         We are committed to protecting the privacy and security of the people who use our screenwriting
@@ -36,24 +36,26 @@ export default function PrivacyContent() {
                 <section>
                     <h2 className={styles.pageSectionTitle}>Data residency</h2>
                     <p className={styles.pageText}>
-                        The privacy of your creative work starts with where it is stored. We have purposefully designed
-                        our infrastructure to ensure that your data remains in control, hosted entirely on European
-                        soil.
+                        Our core database, stored project assets, backups, and emails are hosted in the European
+                        Union. Real-time collaboration rooms and optional third-party services (sign-in and payments)
+                        operate as described below.
                     </p>
                     <ul>
                         <li className={styles.pageText}>
-                            <b>User Accounts & Core Database</b> — Your identity and account details are hosted on
-                            servers located in France, operated by OVHcloud. By choosing a French infrastructure
-                            provider, we ensure your core data never leaves the country.
+                            <b>User Accounts & Core Database</b> — Your identity, account details, and project
+                            metadata are hosted on servers located in France, operated by OVHcloud.
                         </li>
                         <li className={styles.pageText}>
-                            <b>Project Assets & Backups</b> — Every screenplay, asset, and backup you create is stored
-                            in the <b>Western Europe (WEUR)</b> region via Cloudflare R2.
+                            <b>Project Assets & Backups</b> — Stored screenplay snapshots, images, audio recordings,
+                            and posters are kept in the <b>European Union (EU)</b> jurisdiction via Cloudflare R2.
                         </li>
                         <li className={styles.pageText}>
-                            <b>Emailing & Communications</b> — All notifications and support exchanges are managed
-                            through Zoho.eu. This means your metadata and communications are processed within secure
-                            data centers located in Europe.
+                            <b>Real-Time Collaboration</b> — Active cloud project state and live edits are
+                            synchronized through Cloudflare Workers and Durable Objects.
+                        </li>
+                        <li className={styles.pageText}>
+                            <b>Emailing & Communications</b> — Notifications, sign-in codes, and support exchanges are
+                            managed through Zoho.eu within data centers located in Europe.
                         </li>
                     </ul>
                 </section>
@@ -62,11 +64,10 @@ export default function PrivacyContent() {
                     <h2 className={styles.pageSectionTitle}>Information we collect</h2>
                     <p className={styles.pageText}>
                         We limit collection to the minimum required to deliver the service, including <b>account</b> and
-                        <b> project</b> information. Scenarly® is passwordless — we do not store passwords or any other
-                        credentials. Signing in is entirely optional, on desktop, mobile and in the browser alike, and
-                        is only needed to enable cloud synchronization and collaboration features. The only sign-in
-                        methods available are a one-time code sent to your e-mail address and OAuth sign-in with Apple or
-                        Google.
+                        <b> project</b> information. Scenarly® is passwordless — we do not store passwords. Signing in
+                        is entirely optional, on desktop, mobile and in the browser alike, and is only needed to enable
+                        cloud synchronization and collaboration features. The only sign-in methods available are a
+                        one-time code sent to your e-mail address and OAuth sign-in with Apple or Google.
                     </p>
                     <p className={styles.pageText}>
                         Screenplays, user preferences, boards, notes and other creative content you create or edit in
@@ -77,6 +78,11 @@ export default function PrivacyContent() {
                         improve the product (for example, basic error reports). We do not collect advertising or
                         behavioral tracking data. Desktop use can be entirely offline and does not require an account,
                         signing in on desktop is optional and enables cloud synchronization.
+                    </p>
+                    <p className={styles.pageText}>
+                        Dictation: Scenarly® does not run a speech recognition service of its own. Voice dictation uses
+                        the speech engine built into your device or browser (such as Apple’s or Google’s). We never
+                        receive or store your voice; only the resulting text typed into your script is saved.
                     </p>
                 </section>
 
@@ -98,12 +104,42 @@ export default function PrivacyContent() {
                 <section>
                     <h2 className={styles.pageSectionTitle}>Sharing and disclosure</h2>
                     <p className={styles.pageText}>
-                        No sale of data. We do not sell, trade, or otherwise monetize user personal data. Project files
-                        and screenplay content are never shared with other users unless the project owner explicitly
-                        grants access. Project content is not transferred to external third parties for commercial or
-                        marketing purposes. We may disclose information if required by law, governmental request, or to
-                        protect the rights, property or safety of Scenarly®, our users, or others — only to the extent
-                        required.
+                        No sale of data, no AI training. We do not sell, trade, or otherwise monetize user personal
+                        data, and we do not use your screenplays or project content to train AI models or send them to
+                        third-party AI services. Project files and screenplay content are never shared with other users
+                        unless the project owner explicitly grants access. Project content is not transferred to
+                        external third parties for commercial or marketing purposes. We may disclose information if
+                        required by law, governmental request, or to protect the rights, property or safety of
+                        Scenarly®, our users, or others — only to the extent required.
+                    </p>
+                    <p className={styles.pageText}>
+                        To operate Scenarly®, we rely on the following service providers:
+                    </p>
+                    <ul>
+                        <li className={styles.pageText}>
+                            <b>OVHcloud</b> (France) — hosting for user accounts, project metadata, and the core
+                            database.
+                        </li>
+                        <li className={styles.pageText}>
+                            <b>Cloudflare</b> — object storage (R2, EU jurisdiction), real-time collaboration (Workers
+                            and Durable Objects), and edge delivery.
+                        </li>
+                        <li className={styles.pageText}>
+                            <b>Zoho.eu</b> (Europe) — transactional emails, sign-in codes, and support messages.
+                        </li>
+                        <li className={styles.pageText}>
+                            <b>Stripe</b> — subscription billing on the web. We never see or store your full card
+                            details.
+                        </li>
+                        <li className={styles.pageText}>
+                            <b>Apple & Google</b> — optional OAuth sign-in, app distribution, and in-app subscription
+                            billing through the App Store and Google Play.
+                        </li>
+                    </ul>
+                    <p className={styles.pageText}>
+                        Some of these providers (such as Cloudflare, Stripe, Apple, and Google) are headquartered in the
+                        United States and operate globally under their own privacy policies and applicable data
+                        protection safeguards.
                     </p>
                 </section>
 
@@ -111,12 +147,12 @@ export default function PrivacyContent() {
                     <h2 className={styles.pageSectionTitle}>Security</h2>
                     <p className={styles.pageText}>
                         We apply reasonable technical and organizational measures to protect your personal data and
-                        project content from unauthorized access, alteration, disclosure or destruction. These measures
-                        include industry-standard protections such as encrypted communications (TLS) for data in transit
-                        and secure storage practices for data at rest. As Scenarly® is passwordless, we never store
-                        passwords or other credentials that could be compromised. In the unlikely event of a security
-                        breach affecting personal data, we will follow applicable law and promptly notify affected
-                        users and authorities where required.
+                        project content from unauthorized access, alteration, disclosure or destruction. All cloud and
+                        collaboration communications are encrypted in transit using TLS, and stored data is protected
+                        using provider-managed encryption at rest and strict access controls. As Scenarly® is
+                        passwordless, we never store passwords that could be compromised. In the unlikely event of a
+                        security breach affecting personal data, we will follow applicable law and promptly notify
+                        affected users and authorities where required.
                     </p>
                 </section>
 

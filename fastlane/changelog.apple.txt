@@ -1,2 +1,7 @@
+Improvements
+- Dialogue Tuner: Opening the panel with no character selected now defaults to the first character in your script, highlighting their first line right away.
+- Subscription Settings: Cleaner plan cards with the price moved to the header, a simpler Subscribe button, and more concise auto-renewal terms below the list.
+- About Screen: Streamlined the links row into clean inline links that wrap naturally on smaller screens.
+
 Fixes
 - Security fixes and stability improvements.

@@ -439,6 +439,14 @@ const DialogueTunerPanel = ({ isOpen, onClose, triggerRef }: DialogueTunerPanelP
         [editor, setDialogueTunerCharacter],
     );
 
+    // When opened with no character chosen yet, default to the first character
+    // in the list (leaving any saved selection or sidebar request untouched).
+    // Waiting for `editor` ensures the initial jump highlights and scrolls too.
+    useEffect(() => {
+        if (!isOpen || !editor || dialogueTunerCharacter || characterNames.length === 0) return;
+        handleCharacterChange(characterNames[0]);
+    }, [isOpen, editor, dialogueTunerCharacter, characterNames, handleCharacterChange]);
+
     // Closing the panel is what ends tuning (there is no separate stop): drop
     // the fade so the script is back in full, keeping the character and index
     // in context so reopening lands on the same speech.
@@ -534,7 +542,7 @@ const DialogueTunerPanel = ({ isOpen, onClose, triggerRef }: DialogueTunerPanelP
                 <div className={styles.character_row}>
                     <div className={styles.character_field}>
                         <Dropdown
-                            value={dialogueTunerCharacter ?? ""}
+                            value={dialogueTunerCharacter ?? characterNames[0] ?? ""}
                             onChange={handleCharacterChange}
                             options={characterOptions}
                             placeholder={t("chooseCharacter")}
@@ -573,12 +581,7 @@ const DialogueTunerPanel = ({ isOpen, onClose, triggerRef }: DialogueTunerPanelP
                     <MessagesSquare size={20} className={styles.empty_icon} />
                     <p className={styles.empty_text}>{t("noCharacters")}</p>
                 </div>
-            ) : !dialogueTunerCharacter ? (
-                <div className={styles.empty}>
-                    <MessagesSquare size={20} className={styles.empty_icon} />
-                    <p className={styles.empty_text}>{t("emptyState")}</p>
-                </div>
-            ) : count === 0 ? (
+            ) : !dialogueTunerCharacter ? null : count === 0 ? (
                 isScanning ? null : (
                     <div className={styles.empty}>
                         <MessagesSquare size={20} className={styles.empty_icon} />

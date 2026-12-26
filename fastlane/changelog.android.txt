@@ -1,2 +1,7 @@
+Improvements
+- Dialogue Tuner: Opens with the first character selected.
+- Subscription: Cleaner cards with prices in the header & shorter renewal note.
+- About: Cleaner inline links layout.
+
 Fixes
 - Security fixes and stability improvements.
