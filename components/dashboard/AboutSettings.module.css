@@ -120,39 +120,31 @@
 .linksRow {
     display: flex;
     flex-direction: row;
-    align-items: stretch;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0 12px;
     width: 100%;
     max-width: 420px;
     margin-top: -12px;
-    background-color: var(--secondary);
-    border: 1px solid var(--separator);
-    border-radius: 12px;
-    overflow: hidden;
-    box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.1);
     animation: fade-in-up 0.5s ease-out 0.2s forwards;
     opacity: 0;
 }
 
 .inlineLink {
-    flex: 1 1 auto;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 6px;
-    padding: 13px 12px;
+    padding: 6px 3px;
     font-family: var(--font-inter), sans-serif;
     font-size: 0.88rem;
     font-weight: 500;
     color: var(--secondary-text);
-    text-align: center;
     text-decoration: none;
-    transition:
-        background-color 0.2s ease,
-        color 0.2s ease;
-}
-
-.inlineLink:not(:last-child) {
-    border-right: 1px solid var(--separator);
+    text-underline-offset: 3px;
+    white-space: nowrap;
+    transition: color 0.2s ease;
 }
 
 .inlineLinkIcon {
@@ -161,25 +153,8 @@
 }
 
 .inlineLink:hover {
-    background-color: var(--secondary-hover);
     color: var(--primary-text);
-}
-
-@media (max-width: 767px) {
-    .linksRow {
-        flex-direction: column;
-    }
-
-    .inlineLink {
-        gap: 8px;
-        padding: 13px 16px;
-        font-size: 0.9rem;
-    }
-
-    .inlineLink:not(:last-child) {
-        border-right: none;
-        border-bottom: 1px solid var(--separator);
-    }
+    text-decoration: underline;
 }
 
 @keyframes fade-in-up {
