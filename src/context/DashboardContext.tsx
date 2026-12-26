@@ -8,7 +8,7 @@ export type DashboardContextType = {
     activeTab: Category;
     /** Section key to unfold once when opening or switching to a tab (e.g. `"fonts"` in Language). */
     targetSection: string | null;
-    openDashboard: (tab?: Category, opts?: { fromMenu?: boolean; section?: string }) => void;
+    openDashboard: (tab?: Category, opts?: { fromMenu?: boolean; section?: string; direct?: boolean }) => void;
     closeDashboard: () => void;
     setActiveTab: (tab: Category, opts?: { section?: string }) => void;
     /**
@@ -17,6 +17,12 @@ export type DashboardContextType = {
      * "mobile dashboard") instead of just closing.
      */
     openedFromMenu: boolean;
+    /**
+     * Phone: whether the open dashboard targeted a specific section directly
+     * (without a burger menu behind it), so it opens straight onto content
+     * while the back arrow still returns to the dashboard's own sections list.
+     */
+    openedDirect: boolean;
     /**
      * Phone: the navbar burger menu's open state, lifted here so the dashboard's
      * back arrow can reopen the menu it was launched from. Owned by
@@ -44,6 +50,7 @@ const contextDefaults: DashboardContextType = {
     closeDashboard: () => {},
     setActiveTab: () => {},
     openedFromMenu: false,
+    openedDirect: false,
     mobileMenuOpen: false,
     setMobileMenuOpen: () => {},
     swapDrawerScreen: () => {},
@@ -54,6 +61,7 @@ export function DashboardContextProvider({ children }: { children: ReactNode }) 
     const [activeTab, setActiveTabState] = useState<Category>("General");
     const [targetSection, setTargetSection] = useState<string | null>(null);
     const [openedFromMenu, setOpenedFromMenu] = useState<boolean>(false);
+    const [openedDirect, setOpenedDirect] = useState<boolean>(false);
     const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
 
     const setActiveTab = useCallback((tab: Category, opts?: { section?: string }) => {
@@ -61,14 +69,18 @@ export function DashboardContextProvider({ children }: { children: ReactNode }) 
         setTargetSection(opts?.section ?? null);
     }, []);
 
-    const openDashboard = useCallback((tab?: Category, opts?: { fromMenu?: boolean; section?: string }) => {
-        if (tab) {
-            setActiveTabState(tab);
-        }
-        setTargetSection(opts?.section ?? null);
-        setOpenedFromMenu(!!opts?.fromMenu);
-        setIsOpen(true);
-    }, []);
+    const openDashboard = useCallback(
+        (tab?: Category, opts?: { fromMenu?: boolean; section?: string; direct?: boolean }) => {
+            if (tab) {
+                setActiveTabState(tab);
+            }
+            setTargetSection(opts?.section ?? null);
+            setOpenedFromMenu(!!opts?.fromMenu);
+            setOpenedDirect(!!opts?.direct);
+            setIsOpen(true);
+        },
+        []
+    );
 
     const closeDashboard = useCallback(() => {
         setIsOpen(false);
@@ -83,6 +95,7 @@ export function DashboardContextProvider({ children }: { children: ReactNode }) 
             if (tab) setActiveTabState(tab);
             setTargetSection(null);
             setOpenedFromMenu(true);
+            setOpenedDirect(false);
             setMobileMenuOpen(false);
             setIsOpen(true);
         } else {
@@ -101,6 +114,7 @@ export function DashboardContextProvider({ children }: { children: ReactNode }) 
             closeDashboard,
             setActiveTab,
             openedFromMenu,
+            openedDirect,
             mobileMenuOpen,
             setMobileMenuOpen,
             swapDrawerScreen,
@@ -113,6 +127,7 @@ export function DashboardContextProvider({ children }: { children: ReactNode }) 
             closeDashboard,
             setActiveTab,
             openedFromMenu,
+            openedDirect,
             mobileMenuOpen,
             swapDrawerScreen,
         ]

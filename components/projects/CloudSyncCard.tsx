@@ -5,7 +5,6 @@ import { useTranslations } from "next-intl";
 import { ArrowRight, Cloud, X } from "lucide-react";
 import { DashboardContext } from "@src/context/DashboardContext";
 import { useLocale } from "@src/context/LocaleContext";
-import { useCookieUser } from "@src/lib/utils/hooks";
 
 import styles from "./CloudSyncCard.module.css";
 
@@ -43,7 +42,6 @@ const CloudSyncCard = ({ inline = false }: CloudSyncCardProps) => {
     const t = useTranslations("projects.syncCard");
     const { locale } = useLocale();
     const { openDashboard } = useContext(DashboardContext);
-    const { user } = useCookieUser();
     const isDismissed = useSyncExternalStore(
         subscribeDismissed,
         getDismissedSnapshot,
@@ -61,8 +59,8 @@ const CloudSyncCard = ({ inline = false }: CloudSyncCardProps) => {
     }, []);
 
     const handleOpen = useCallback(() => {
-        openDashboard(user ? "Subscription" : "Auth");
-    }, [openDashboard, user]);
+        openDashboard("Subscription", { direct: true });
+    }, [openDashboard]);
 
     if (isDismissed) return null;
 

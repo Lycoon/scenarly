@@ -207,9 +207,10 @@ export async function getForAuthor(submissionId: string, authorId: string) {
 }
 
 /**
- * Withdraw. Never claimed: REMOVED and refunded in full. Claimed at least
- * once: RETIRED, no refund; claims in flight finish and still pay. Either way
- * the Showcase entry, if any, goes offline.
+ * Withdraw. No active or submitted claims: REMOVED and refunded in full
+ * (released or expired claims do not strip the author's refund, matching
+ * `SubmissionDetail`). Otherwise: RETIRED, no refund; claims in flight finish
+ * and still pay. Either way the Showcase entry, if any, goes offline.
  */
 export async function withdraw(submissionId: string, authorId: string, now = new Date()) {
     const submission = await submissions.findById(submissionId);
@@ -217,7 +218,13 @@ export async function withdraw(submissionId: string, authorId: string, now = new
     if (submission.status === CommunitySubmissionStatus.REMOVED) throw new ConflictError("Already withdrawn");
 
     await prisma.$transaction(async (tx) => {
-        const neverClaimed = submission.claimCount === 0;
+        const blockingClaims = await tx.communityClaim.count({
+            where: {
+                submissionId,
+                status: { in: [CommunityClaimStatus.ACTIVE, CommunityClaimStatus.SUBMITTED] },
+            },
+        });
+        const neverClaimed = blockingClaims === 0;
         const pooled = submission.status === CommunitySubmissionStatus.POOLED;
 
         if (neverClaimed || !pooled) {

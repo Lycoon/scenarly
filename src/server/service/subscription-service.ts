@@ -47,7 +47,8 @@ import {
     sendWithdrawalConfirmationEmail,
 } from "@src/lib/mail/mail";
 import { withdrawalDeadline, withdrawalRefund } from "@src/lib/withdrawal";
-import type { AppleTransaction } from "@src/lib/apple-jws";
+import { getAppleSubscriptionStatus, type AppleTransaction } from "@src/lib/apple-jws";
+import { evaluateAppleStatus, isAppleTransactionGrantable } from "@src/lib/apple-subscription";
 import { acknowledgeGooglePurchase, cancelGooglePurchase, getGooglePurchase } from "@src/lib/google-play";
 import { GooglePurchase, isGoogleEntitled } from "@src/lib/google-play-purchase";
 
@@ -440,6 +441,15 @@ export type StoreLinkResult = { ok: true } | { ok: false; ownerEmail: string };
  * left to strand.
  */
 export async function linkApple(userId: string, plan: Plan, tx: AppleTransaction): Promise<StoreLinkResult> {
+    if (!isAppleTransactionGrantable(tx)) {
+        logger.warn("[Subscription] Ignored expired or revoked Apple transaction on link", {
+            userId,
+            plan,
+            originalTransactionId: tx.originalTransactionId,
+        });
+        return { ok: true };
+    }
+
     const holder = await repository.fetchByProviderId("APPLE", tx.originalTransactionId);
     if (holder && holder.userId !== userId) {
         if (isSubscriptionActive(holder)) return { ok: false, ownerEmail: maskEmail(holder.user.email) };
@@ -453,7 +463,7 @@ export async function linkApple(userId: string, plan: Plan, tx: AppleTransaction
         });
     }
 
-    await grantApple({ userId, plan }, tx);
+    await grantApple({ userId, plan }, tx, false, undefined, { fromTrustedApi: true });
     return { ok: true };
 }
 
@@ -477,16 +487,94 @@ export async function getAppleSubscriber(tx: AppleTransaction): Promise<Subscrib
  * Grant a plan from an App Store transaction and make Apple the store that
  * bills it. A live Stripe subscription for the same plan is set to stop at
  * period end (see the module comment) — the plan carries on uninterrupted.
+ *
+ * Refuses revoked or already-expired transactions. When called without live
+ * App Store Server API confirmation (`fromTrustedApi` false), also refuses to
+ * overwrite a live non-Apple subscription or move an Apple expiry backward.
  */
-export async function grantApple({ userId, plan }: Subscriber, tx: AppleTransaction, autoRenewOff = false) {
+export async function grantApple(
+    { userId, plan }: Subscriber,
+    tx: AppleTransaction,
+    autoRenewOff = false,
+    expiresAtOverride?: number,
+    options?: { fromTrustedApi?: boolean },
+): Promise<boolean> {
+    const expiresAtMs = expiresAtOverride ?? tx.expiresDate;
+    if (!isAppleTransactionGrantable(tx, expiresAtMs)) {
+        logger.warn("[Subscription] Ignored revoked or expired Apple grant", {
+            userId,
+            plan,
+            originalTransactionId: tx.originalTransactionId,
+            revoked: Boolean(tx.revocationDate),
+        });
+        return false;
+    }
+
+    if (!options?.fromTrustedApi) {
+        const current = await getSubscription(userId, plan);
+        if (current && current.provider !== "APPLE" && isSubscriptionActive(current)) {
+            logger.warn("[Subscription] Ignored unconfirmed Apple grant over active non-Apple subscription", {
+                userId,
+                plan,
+                currentProvider: current.provider,
+                originalTransactionId: tx.originalTransactionId,
+            });
+            return false;
+        }
+        if (
+            current?.provider === "APPLE" &&
+            current.providerId === tx.originalTransactionId &&
+            current.expiresAt.getTime() > expiresAtMs!
+        ) {
+            logger.warn("[Subscription] Ignored stale Apple grant with earlier expiry", {
+                userId,
+                plan,
+                originalTransactionId: tx.originalTransactionId,
+            });
+            return false;
+        }
+    }
+
     await stopLiveStripe(userId, plan, "APPLE");
     await repository.upsert(userId, plan, {
         provider: "APPLE",
         providerId: tx.originalTransactionId,
-        expiresAt: new Date(tx.expiresDate ?? Date.now()),
+        expiresAt: new Date(expiresAtMs!),
         cancelled: autoRenewOff,
     });
     planExtended(userId);
+    return true;
+}
+
+/**
+ * Bring the plan in line with the App Store subscription as Apple holds it now.
+ * Mirrors `syncStripe` and `syncGoogle`: out-of-order or replayed notifications
+ * only trigger a fresh read from Apple's App Store Server API, whose verified
+ * response is treated as the source of truth.
+ */
+export async function syncApple(tx: AppleTransaction): Promise<Subscriber | null> {
+    const status = await getAppleSubscriptionStatus(tx.originalTransactionId, tx.environment);
+    if (!status) {
+        logger.warn("[Subscription] Apple Server API returned no matching subscription", {
+            originalTransactionId: tx.originalTransactionId,
+            environment: tx.environment,
+        });
+        return null;
+    }
+
+    const subscriber = await getAppleSubscriber(status.transaction);
+    if (!subscriber) return null;
+
+    const verdict = evaluateAppleStatus(status.status, status.transaction, status.renewal);
+    if (verdict.action === "grant") {
+        await grantApple(subscriber, status.transaction, verdict.autoRenewOff, verdict.expiresAt, {
+            fromTrustedApi: true,
+        });
+    } else if (verdict.action === "end") {
+        await endApple(status.transaction);
+    }
+
+    return subscriber;
 }
 
 /** DID_CHANGE_RENEWAL_STATUS — the user toggled auto-renew in their App Store settings. */

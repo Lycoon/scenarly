@@ -174,3 +174,30 @@ describe("WriterSolo text reconstruction (content + .c)", () => {
         expect(nodes[1].content?.[0].text).toBe("Big Fish");
     });
 });
+
+describe("WriterSolo prototype pollution defenses", () => {
+    it("ignores __proto__, constructor, and prototype path segments and update keys", () => {
+        const maliciousJson = JSON.stringify({
+            b: {
+                "-": {
+                    h: {
+                        op0: { a: "s", l: "", v: '{"__proto__":{"pollutedFromSnap":true},"data":{}}' },
+                        op1: { a: "u", l: "__proto__", v: '{"pollutedFromUpdate":true}' },
+                        op2: { l: "constructor/prototype/pollutedFromLeaf", v: "true" },
+                        op3: { a: "u", l: "data", v: '{"__proto__":{"pollutedNested":true},"a0":{"type":"toString"}}' },
+                    },
+                },
+            },
+        });
+        const zip = fflate.zipSync({ "script.json": fflate.strToU8(maliciousJson) });
+        const buffer = zip.buffer.slice(zip.byteOffset, zip.byteOffset + zip.byteLength) as ArrayBuffer;
+
+        const { screenplay } = new WriterSoloAdapter().convertFrom(buffer);
+        const probe = {} as Record<string, unknown>;
+        expect(probe.pollutedFromSnap).toBeUndefined();
+        expect(probe.pollutedFromUpdate).toBeUndefined();
+        expect(probe.pollutedFromLeaf).toBeUndefined();
+        expect(probe.pollutedNested).toBeUndefined();
+        expect((screenplay as JSONContent[])[0].type).toBe("action");
+    });
+});

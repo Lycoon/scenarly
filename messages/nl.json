@@ -420,6 +420,9 @@
             "activeBadge": "Actief",
             "upgradeBtn": "Abonneren",
             "upgradeBtnPrice": "Abonneren — {price} / {period}",
+            "pricePerPeriod": "{price} / {period}",
+            "signInToSubscribe": "Log in om te abonneren",
+            "signInRequired": "Een account is nodig om je abonnement tussen apparaten te synchroniseren.",
             "cancelConfirm": "Toegang tot {plan} blijft actief tot {date}. Toch opzeggen?",
             "cancelNo": "{plan} behouden",
             "welcome": "Je bent nu geabonneerd op Scenarly {plan}. Welkom!",
@@ -598,6 +601,11 @@
             "upgrade": "Upgraden naar Cloud",
             "signInAndUpgrade": "Inloggen en upgraden",
             "upload": "Uploaden naar cloud"
+        },
+        "signInGate": {
+            "title": "Log in om medewerkers te beheren",
+            "desc": "Dit project wordt gesynchroniseerd met de cloud. Log in om je team te bekijken en te beheren.",
+            "signIn": "Inloggen"
         }
     },
     "export": {
@@ -1320,6 +1328,14 @@
         "signedOutHelp": "Log in om een aanvraag te versturen met je accountgegevens meegestuurd, of gebruik het contactformulier op onze website.",
         "signIn": "Inloggen",
         "contactForm": "Contactformulier"
+    },
+    "about": {
+        "version": "Versie",
+        "build": "Build",
+        "platform": "Platform",
+        "website": "Website",
+        "contact": "Contact",
+        "privacyPolicy": "Privacybeleid"
     },
     "updateRequired": {
         "title": "Update vereist",

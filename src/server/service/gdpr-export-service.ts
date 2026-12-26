@@ -146,8 +146,10 @@ async function purgeExpiredExports(userId: string): Promise<void> {
     const keys = expired.map((e) => e.key).filter((key): key is string => !!key);
     if (!keys.length) return;
 
-    await S3.destroyMany(keys);
-    await repository.clearKeys(expired.map((e) => e.id));
+    const { deleted } = await S3.destroyManyDetailed(keys);
+    const deletedSet = new Set(deleted);
+    const clearedIds = expired.filter((e) => !e.key || deletedSet.has(e.key)).map((e) => e.id);
+    if (clearedIds.length > 0) await repository.clearKeys(clearedIds);
 }
 
 /**

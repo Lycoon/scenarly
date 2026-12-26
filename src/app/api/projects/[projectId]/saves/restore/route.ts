@@ -5,6 +5,7 @@ import { ForbiddenError, getCollabHttpUrl, readBody, Success, validate } from "@
 import { requireProjectCloudPlan } from "@src/lib/utils/plan-utils";
 import * as Roles from "@src/lib/utils/roles";
 import * as ProjectService from "@src/server/service/project-service";
+import { getJwtSecretKey } from "@src/lib/utils/jwt-secret";
 
 import { SignJWT } from "jose";
 import z from "zod";
@@ -20,7 +21,7 @@ async function forwardToWorker(
     path: string,
     body?: unknown,
 ): Promise<Response> {
-    const secret = new TextEncoder().encode(process.env.JWT_SECRET!);
+    const secret = getJwtSecretKey();
     const token = await new SignJWT({ type: "admin-action", projectId })
         .setProtectedHeader({ alg: "HS256" })
         .setExpirationTime("1m")

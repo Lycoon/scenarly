@@ -1,14 +1,2 @@
-New
-- Margin Ruler: Adjust left and right margins for individual screenplay elements from a floating ruler above your script, synced across collaborators in real time. Toggle it from the panel menu (desktop & tablet), with a guide in the Help Center.
-- Dialogue Tuner on Phones: Go through a character's lines one by one, with the current speech highlighted in your script. Open it from the toolbar or from a character's menu.
-
-Improvements
-- Compact Analytics on Phones: Redesigned charts with side legends and tighter spacing so statistics fit comfortably on smaller screens.
-- Panel Menu Toggles: Timeline and Ruler now show checkboxes and keep the menu open while toggling, making them easier to tell apart from view switches.
-- Snapshot Renaming: A tidier rename field with a confirm button, and the list no longer shifts while you type.
-- Mobile & About Polish: Your project title now sits at the top of the mobile menu, redundant close buttons on phone drawers and settings were removed, and the About screen uses a cleaner icon and inline links layout.
-
 Fixes
-- Context Menu Scrolling: Long context menus and submenus can now be scrolled with the mouse wheel, and scrolling outside a menu closes it cleanly on both desktop and mobile instead of leaving it detached.
-- Go to Scene: Jumping to a scene from the sidebar now works while a board, the title page, or a card or page overview is on screen.
-- Small Screens & Cards: Project settings no longer spill past the edge, screenplay font details wrap instead of being cut off, and muted metadata text on project cards inherits the proper color.
+- Security fixes and stability improvements.

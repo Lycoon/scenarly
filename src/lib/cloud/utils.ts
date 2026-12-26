@@ -8,6 +8,7 @@ import * as decoding from "lib0/decoding";
 import * as syncProtocol from "y-protocols/sync";
 import * as awarenessProtocol from "y-protocols/awareness";
 import { CURRENT_PROJECT_VERSION } from "../project/migrations/project-migrations";
+import { getJwtSecretKey } from "../utils/jwt-secret";
 
 declare const window: Window & typeof globalThis;
 
@@ -859,7 +860,7 @@ const adminAction = async (projectId: string, path: string, body?: unknown): Pro
         projectId,
     };
 
-    const secret = new TextEncoder().encode(process.env.JWT_SECRET!);
+    const secret = getJwtSecretKey();
     const token = await new SignJWT(payload).setProtectedHeader({ alg: "HS256" }).setExpirationTime("1m").sign(secret);
     return fetch(`${process.env.NEXT_PUBLIC_CLOUD_URL}/${projectId}${path}`, {
         method: "POST",
@@ -871,16 +872,25 @@ const adminAction = async (projectId: string, path: string, body?: unknown): Pro
     });
 };
 
+const assertAdminAction = async (action: string, projectId: string, path: string, body: Record<string, unknown>) => {
+    const res = await adminAction(projectId, path, { ...body, updatedAtMs: Date.now() });
+    if (!res.ok) {
+        const detail = await res.text().catch(() => "");
+        console.error(`[cloud] ${action} failed on project ${projectId} (${res.status}): ${detail}`);
+        throw new Error(`Cloud room ${action} failed (${res.status})`);
+    }
+};
+
 export const allowOnWebsocket = async (userId: string, projectId: string) => {
-    await adminAction(projectId, "/allow", { userId });
+    await assertAdminAction("allow", projectId, "/allow", { userId });
 };
 
 export const blacklistFromWebsocket = async (userId: string, projectId: string) => {
-    await adminAction(projectId, "/blacklist", { userId });
+    await assertAdminAction("blacklist", projectId, "/blacklist", { userId });
 };
 
 export const notifyRoleChange = async (userId: string, projectId: string, role: string) => {
-    await adminAction(projectId, "/role-update", { userId, role });
+    await assertAdminAction("role-update", projectId, "/role-update", { userId, role });
 };
 
 /**

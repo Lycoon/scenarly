@@ -4,6 +4,7 @@ import { isRedirectError } from "next/dist/client/components/redirect-error";
 import { UserRole } from "../../generated/client/client";
 import type { CookieUser } from "./types";
 import { httpClientRequestsTotal, httpRequestDurationSeconds, httpRequestsTotal } from "../metrics/registry";
+import { normalizeRoute } from "../metrics/normalize-route";
 import {
     ClientInfo,
     isBelowMinimum,
@@ -27,15 +28,6 @@ export type AuthApiContext = ApiContext & { user: CookieUser };
 
 export type RouteParams = Record<string, string>;
 export type SearchParams = Record<string, string>;
-
-const ID_SEGMENT = /^[0-9a-z_-]{20,}$/i;
-
-const normalizeRoute = (pathname: string): string => {
-    return pathname
-        .split("/")
-        .map((segment) => (ID_SEGMENT.test(segment) ? ":id" : segment))
-        .join("/");
-};
 
 // Read once: the environment only changes with a restart of the server.
 const { minimums: MIN_CLIENT_VERSIONS, invalid: invalidMinimums } = parseMinimumVersions(
@@ -83,7 +75,13 @@ export const apiHandler = <T extends ApiContext>(
     ) => {
         const start = performance.now();
         const method = req.method;
-        const route = normalizeRoute(req.nextUrl.pathname);
+        let routeParams: RouteParams = {};
+        try {
+            if (params) routeParams = (params instanceof Promise ? await params : params) ?? {};
+        } catch {
+            routeParams = {};
+        }
+        const route = normalizeRoute(req.nextUrl.pathname, routeParams);
         const client = readClient(req.headers);
 
         const run = async (): Promise<Response> => {
@@ -119,7 +117,6 @@ export const apiHandler = <T extends ApiContext>(
 
                 const url = new URL(req.url);
                 const searchParams = Object.fromEntries(url.searchParams);
-                const routeParams = params ? (params instanceof Promise ? await params : params) : {};
                 const context = { routeParams, searchParams, user } as T;
                 const result = await handler(req, context);
 

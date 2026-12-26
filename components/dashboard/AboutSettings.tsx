@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { Tag, GitCommit, MonitorSmartphone, Globe, Mail, Shield, ExternalLink } from "lucide-react";
 import ExternalAnchor from "@components/utils/ExternalAnchor";
 import { appVersion, buildId as readBuildId, commitUrl as readCommitUrl, platformLabel } from "@src/lib/utils/diagnostics";
@@ -10,14 +11,15 @@ import styles from "./AboutSettings.module.css";
 const SITE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
 
 const LINKS = [
-    { label: "Website", href: SITE_URL, Icon: Globe },
-    { label: "Contact", href: `${SITE_URL}/contact`, Icon: Mail },
-    { label: "Privacy policy", href: `${SITE_URL}/privacy`, Icon: Shield },
+    { key: "website", href: SITE_URL, Icon: Globe },
+    { key: "contact", href: `${SITE_URL}/contact`, Icon: Mail },
+    { key: "privacyPolicy", href: `${SITE_URL}/privacy`, Icon: Shield },
 ] as const;
 
 const emptySubscribe = () => () => {};
 
 const AboutSettings = () => {
+    const t = useTranslations("about");
     const version = appVersion();
     const buildId = readBuildId();
     const commitUrl = readCommitUrl();
@@ -45,14 +47,14 @@ const AboutSettings = () => {
                 <div className={styles.row}>
                     <div className={styles.labelGroup}>
                         <Tag size={18} className={styles.icon} />
-                        <span className={styles.label}>Version</span>
+                        <span className={styles.label}>{t("version")}</span>
                     </div>
                     <span className={styles.value}>v{version}</span>
                 </div>
                 <div className={styles.row}>
                     <div className={styles.labelGroup}>
                         <GitCommit size={18} className={styles.icon} />
-                        <span className={styles.label}>Build</span>
+                        <span className={styles.label}>{t("build")}</span>
                     </div>
                     {commitUrl ? (
                         <ExternalAnchor href={commitUrl} className={`${styles.value} ${styles.link}`}>
@@ -66,17 +68,17 @@ const AboutSettings = () => {
                 <div className={styles.row}>
                     <div className={styles.labelGroup}>
                         <MonitorSmartphone size={18} className={styles.icon} />
-                        <span className={styles.label}>Platform</span>
+                        <span className={styles.label}>{t("platform")}</span>
                     </div>
                     <span className={styles.value}>{platform ?? "—"}</span>
                 </div>
             </div>
 
             <div className={styles.linksRow}>
-                {LINKS.map(({ label, href, Icon }) => (
-                    <ExternalAnchor key={label} href={href} className={styles.inlineLink}>
+                {LINKS.map(({ key, href, Icon }) => (
+                    <ExternalAnchor key={key} href={href} className={styles.inlineLink}>
                         <Icon size={14} className={styles.inlineLinkIcon} />
-                        {label}
+                        {t(key)}
                     </ExternalAnchor>
                 ))}
             </div>

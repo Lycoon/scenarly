@@ -14,7 +14,7 @@ import {
 import { CookieUser } from "@src/lib/utils/types";
 import { ProjectRole } from "../../../src/generated/client/browser";
 import { Collaborator, ProjectInvite, ProjectMembershipPayload } from "@src/server/repository/project-repository";
-import { Cloud, CloudUpload, Info, Plus, User } from "lucide-react";
+import { Cloud, CloudUpload, Info, LogIn, Plus, User } from "lucide-react";
 import { UserContext } from "@src/context/UserContext";
 import { ProjectContext } from "@src/context/ProjectContext";
 import { uploadToCloudPopup } from "@src/lib/screenplay/popup";
@@ -31,8 +31,9 @@ const MAX_COLLABORATORS = 5;
 
 const CollaboratorsSettings = () => {
     const t = useTranslations("collaborators");
-    const { membership, isLocalOnly } = useProjectMembership();
-    const { invites, mutate: mutateInvites } = useProjectInvites(membership?.project.id);
+    const { membership, isLocalOnly, isSignedOutCloud } = useProjectMembership();
+    const isAdmin = membership ? Roles.hasRoleOrGreater(membership.role, ProjectRole.ADMIN) : false;
+    const { invites, mutate: mutateInvites } = useProjectInvites(isAdmin ? membership?.project.id : undefined);
     const { collaborators, mutate: mutateCollaborators } = useProjectCollaborators(membership?.project.id);
     const { user } = useCookieUser();
     const isPhone = useIsPhone();
@@ -64,6 +65,7 @@ const CollaboratorsSettings = () => {
     const iconRef = useRef<HTMLDivElement>(null);
     const [hintPos, setHintPos] = useState<{ top: number; left: number } | null>(null);
 
+    if (isSignedOutCloud) return <CollaborationSignInGate />;
     if (isLocalOnly) return <CollaborationCloudGate />;
     if (!membership || !user) return null;
 
@@ -164,9 +166,9 @@ const MemberSlot = ({ data, membership, mutateCollaborators, user }: MemberSlotP
     const { closeDashboard } = useContext(DashboardContext);
 
     const isOwner = data.role === ProjectRole.OWNER;
-    const isAdmin = Roles.hasRoleOrGreater(membership.role, ProjectRole.ADMIN);
     const isSelf = data.user.email === user.email;
-    const canKick = (isSelf && !isOwner) || (!isSelf && isAdmin);
+    const canManage = !isSelf && Roles.hasRoleGreaterThan(membership.role, data.role);
+    const canKick = (isSelf && !isOwner) || canManage;
 
     const handleKick = async () => {
         const res = await kickCollaborator(membership.project.id, data.user.id);
@@ -205,7 +207,7 @@ const MemberSlot = ({ data, membership, mutateCollaborators, user }: MemberSlotP
                         className={styles.roleSelect}
                         defaultValue={data.role}
                         onChange={(e) => updateRole(e.target.value as ProjectRole)}
-                        disabled={!isAdmin || isSelf}
+                        disabled={!canManage}
                     >
                         <option value="OWNER">{t("roles.owner")}</option>
                         <option value="ADMIN">{t("roles.admin")}</option>
@@ -274,7 +276,7 @@ const CollaborationCloudGate = () => {
 
     const onAction = () => {
         if (canUpload) uploadToCloudPopup(projectId, userCtx);
-        else setActiveTab(user ? "Subscription" : "Auth");
+        else setActiveTab("Subscription");
     };
 
     return (
@@ -294,7 +296,39 @@ const CollaborationCloudGate = () => {
             <p className={styles.cloudGateDesc}>{canUpload ? t("uploadDesc") : t("upgradeDesc")}</p>
             <button className={styles.cloudGateBtn} onClick={onAction}>
                 {canUpload ? <CloudUpload size={16} /> : <Cloud size={16} />}
-                {canUpload ? t("upload") : user ? t("upgrade") : t("signInAndUpgrade")}
+                {canUpload ? t("upload") : t("upgrade")}
+            </button>
+        </div>
+    );
+};
+
+/**
+ * Shown for a cached cloud project opened while signed out: the user may
+ * already have a Cloud plan, so ask them to sign in instead of pitching an
+ * upgrade.
+ */
+const CollaborationSignInGate = () => {
+    const t = useTranslations("collaborators.signInGate");
+    const { setActiveTab } = useContext(DashboardContext);
+
+    return (
+        <div className={styles.cloudGate}>
+            <div className={styles.cloudGateAvatars} aria-hidden>
+                <span className={styles.cloudGateAvatar}>
+                    <User size={16} />
+                </span>
+                <span className={styles.cloudGateAvatar}>
+                    <User size={16} />
+                </span>
+                <span className={`${styles.cloudGateAvatar} ${styles.cloudGateAvatarAdd}`}>
+                    <LogIn size={15} />
+                </span>
+            </div>
+            <p className={styles.cloudGateTitle}>{t("title")}</p>
+            <p className={styles.cloudGateDesc}>{t("desc")}</p>
+            <button className={styles.cloudGateBtn} onClick={() => setActiveTab("Auth")}>
+                <LogIn size={16} />
+                {t("signIn")}
             </button>
         </div>
     );

@@ -9,7 +9,7 @@ import NoStatsContainer from "@components/projects/stats/NoStatsContainer";
 import { Screenplay } from "@src/lib/utils/types";
 
 const StatsWindow = (projectId: string, screenplay: Screenplay | null | undefined) => {
-    if (screenplay) return <ProjectStatsContainer />;
+    if (screenplay && screenplay.length > 0) return <ProjectStatsContainer />;
     return <NoStatsContainer projectId={projectId} />;
 };
 

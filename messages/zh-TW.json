@@ -420,6 +420,9 @@
             "activeBadge": "使用中",
             "upgradeBtn": "訂閱",
             "upgradeBtnPrice": "訂閱 — {price} / {period}",
+            "pricePerPeriod": "{price} / {period}",
+            "signInToSubscribe": "登入後訂閱",
+            "signInRequired": "需要帳戶才能在裝置間同步您的訂閱。",
             "cancelConfirm": "{plan} 權限會保留至 {date}。確定仍要取消嗎？",
             "cancelNo": "保留 {plan}",
             "welcome": "您已訂閱 Scenarly {plan}，歡迎加入！",
@@ -598,6 +601,11 @@
             "upgrade": "升級至 Cloud",
             "signInAndUpgrade": "登入並升級",
             "upload": "上傳至雲端"
+        },
+        "signInGate": {
+            "title": "登入以管理協作者",
+            "desc": "此專案已與雲端同步。請登入以檢視及管理您的團隊。",
+            "signIn": "登入"
         }
     },
     "export": {
@@ -1320,6 +1328,14 @@
         "signedOutHelp": "登入後即可在請求中附加帳號資訊，或使用我們網站上的聯絡表單。",
         "signIn": "登入",
         "contactForm": "聯絡表單"
+    },
+    "about": {
+        "version": "版本",
+        "build": "建置",
+        "platform": "平台",
+        "website": "網站",
+        "contact": "聯絡我們",
+        "privacyPolicy": "隱私權政策"
     },
     "updateRequired": {
         "title": "需要更新",

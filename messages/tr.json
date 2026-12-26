@@ -420,6 +420,9 @@
             "activeBadge": "Etkin",
             "upgradeBtn": "Abone Ol",
             "upgradeBtnPrice": "Abone Ol — {price} / {period}",
+            "pricePerPeriod": "{price} / {period}",
+            "signInToSubscribe": "Abone olmak için giriş yap",
+            "signInRequired": "Aboneliğinizi cihazlar arasında senkronize etmek için bir hesap gerekir.",
             "cancelConfirm": "{plan} erişimi {date} tarihine kadar etkin kalır. Yine de iptal edilsin mi?",
             "cancelNo": "{plan} planını koru",
             "welcome": "Artık Scenarly {plan} abonesisiniz. Hoş geldiniz!",
@@ -598,6 +601,11 @@
             "upgrade": "Cloud'a Yükselt",
             "signInAndUpgrade": "Giriş yap ve yükselt",
             "upload": "Buluta yükle"
+        },
+        "signInGate": {
+            "title": "Ortak çalışanları yönetmek için giriş yap",
+            "desc": "Bu proje bulutla senkronize ediliyor. Ekibinizi görüntülemek ve yönetmek için giriş yapın.",
+            "signIn": "Giriş yap"
         }
     },
     "export": {
@@ -1320,6 +1328,14 @@
         "signedOutHelp": "Hesap bilgileriniz ekli olarak istek göndermek için giriş yapın veya web sitemizdeki iletişim formunu kullanın.",
         "signIn": "Giriş yap",
         "contactForm": "İletişim formu"
+    },
+    "about": {
+        "version": "Sürüm",
+        "build": "Yapı",
+        "platform": "Platform",
+        "website": "Web sitesi",
+        "contact": "İletişim",
+        "privacyPolicy": "Gizlilik Politikası"
     },
     "updateRequired": {
         "title": "Güncelleme gerekli",

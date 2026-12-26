@@ -421,6 +421,9 @@
             "activeBadge": "Actif",
             "upgradeBtn": "S'abonner",
             "upgradeBtnPrice": "S'abonner — {price} / {period}",
+            "pricePerPeriod": "{price} / {period}",
+            "signInToSubscribe": "Se connecter pour s’abonner",
+            "signInRequired": "Un compte est nécessaire pour synchroniser votre abonnement sur tous vos appareils.",
             "cancelConfirm": "Votre accès {plan} reste actif jusqu'au {date}. Annuler quand même ?",
             "cancelNo": "Garder {plan}",
             "welcome": "Vous êtes maintenant abonné à Scenarly {plan}. Bienvenue !",
@@ -599,6 +602,11 @@
             "upgrade": "Passer à Cloud",
             "signInAndUpgrade": "Se connecter et passer à Cloud",
             "upload": "Téléverser dans le cloud"
+        },
+        "signInGate": {
+            "title": "Connectez-vous pour gérer les collaborateurs",
+            "desc": "Ce projet est synchronisé avec le cloud. Connectez-vous pour voir et gérer votre équipe.",
+            "signIn": "Se connecter"
         }
     },
     "export": {
@@ -1321,6 +1329,14 @@
         "signedOutHelp": "Connectez-vous pour envoyer une demande accompagnée des informations de votre compte, ou utilisez le formulaire de contact de notre site.",
         "signIn": "Se connecter",
         "contactForm": "Formulaire de contact"
+    },
+    "about": {
+        "version": "Version",
+        "build": "Build",
+        "platform": "Plateforme",
+        "website": "Site web",
+        "contact": "Contact",
+        "privacyPolicy": "Politique de confidentialité"
     },
     "updateRequired": {
         "title": "Mise à jour requise",
