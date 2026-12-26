@@ -420,6 +420,9 @@
             "activeBadge": "Active",
             "upgradeBtn": "Subscribe",
             "upgradeBtnPrice": "Subscribe — {price} / {period}",
+            "pricePerPeriod": "{price} / {period}",
+            "signInToSubscribe": "Sign in to subscribe",
+            "signInRequired": "An account is needed to sync your subscription across devices.",
             "cancelConfirm": "{plan} access stays active until {date}. Cancel anyway?",
             "cancelNo": "Keep {plan}",
             "welcome": "You're now subscribed to Scenarly {plan}. Welcome!",
@@ -598,6 +601,11 @@
             "upgrade": "Upgrade to Cloud",
             "signInAndUpgrade": "Sign in and upgrade",
             "upload": "Upload to cloud"
+        },
+        "signInGate": {
+            "title": "Sign in to manage collaborators",
+            "desc": "This project is synced with the cloud. Sign in to view and manage your team.",
+            "signIn": "Sign in"
         }
     },
     "export": {
@@ -1320,6 +1328,14 @@
         "signedOutHelp": "Sign in to send a request with your account details attached, or use the contact form on our website.",
         "signIn": "Sign in",
         "contactForm": "Contact form"
+    },
+    "about": {
+        "version": "Version",
+        "build": "Build",
+        "platform": "Platform",
+        "website": "Website",
+        "contact": "Contact",
+        "privacyPolicy": "Privacy policy"
     },
     "updateRequired": {
         "title": "Update required",

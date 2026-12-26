@@ -10,7 +10,6 @@ import {
     ForbiddenError,
     InternalServerError,
     ProjectNotFoundError,
-    StorageQuotaExceededError,
     Success,
     SuccessCreated,
     validate,
@@ -87,30 +86,29 @@ async function uploadAsset(req: NextRequest, { routeParams, searchParams, user }
     const actualHash = await sha256Hex(bytes.buffer as ArrayBuffer);
     if (actualHash !== normalizedHash) throw new BodyFieldError("Asset hash mismatch");
 
-    // Dedup: identical bytes already tracked for this project — no upload, no recharge.
-    const existing = await ProjectService.getAsset(projectId, normalizedHash);
-    if (existing) return SuccessCreated({ deduped: true });
-
-    // Quota: owner-centric, summed across every project they own.
-    const used = await ProjectService.getOwnerStorageUsed(ownerId);
-    if (used + bytes.byteLength > USER_STORAGE_QUOTA_BYTES) throw new StorageQuotaExceededError();
-
-    const ok = await S3.putObject(`assets/${projectId}/${normalizedHash}`, bytes, normalizedMime);
-    if (!ok) throw new InternalServerError();
-
-    try {
-        await ProjectService.createAsset({
+    // Reserve quota + tracking row atomically under the owner's row lock
+    // before touching R2 so concurrent uploads cannot bypass the quota and
+    // transient DB errors can never strand untracked R2 objects.
+    const reservation = await ProjectService.reserveAsset(
+        ownerId,
+        {
             projectId,
             hash: normalizedHash,
             mime: normalizedMime,
             size: bytes.byteLength,
             width: w,
             height: h,
+        },
+        USER_STORAGE_QUOTA_BYTES,
+    );
+    if (reservation === "deduped") return SuccessCreated({ deduped: true });
+
+    const ok = await S3.putObject(`assets/${projectId}/${normalizedHash}`, bytes, normalizedMime);
+    if (!ok) {
+        await ProjectService.deleteAssets(projectId, [normalizedHash]).catch((err) => {
+            console.error("[assets] Failed to roll back reserved asset row:", { projectId, hash: normalizedHash, err });
         });
-    } catch {
-        // A concurrent upload of the same hash won the unique constraint — the
-        // object is in R2 (same key, same bytes) and tracked. Treat as deduped.
-        return SuccessCreated({ deduped: true });
+        throw new InternalServerError();
     }
 
     return SuccessCreated({ deduped: false });

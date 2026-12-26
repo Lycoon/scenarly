@@ -60,9 +60,17 @@ async function updateProjectMemberRole(req: NextRequest, { routeParams, user }: 
     if (!member) {
         throw new ProjectNotFoundError();
     }
+    if (!Roles.hasRoleOrGreater(member.role, ProjectRole.ADMIN)) {
+        throw new ForbiddenError("User must be admin to update member roles");
+    }
+
     const memberToUpdate = await ProjectService.getMembership(projectId, userToUpdateId);
     if (!memberToUpdate) {
         throw new ProjectNotFoundError();
+    }
+
+    if (!Roles.hasRoleGreaterThan(member.role, memberToUpdate.role)) {
+        throw new ForbiddenError("User does not have sufficient permissions");
     }
 
     if (memberToUpdate.role === newRole) {
@@ -73,10 +81,7 @@ async function updateProjectMemberRole(req: NextRequest, { routeParams, user }: 
         throw new ForbiddenError("You cannot assign the same role to another user");
     }
 
-    if (
-        !Roles.hasRoleOrGreater(member.role, newRole) ||
-        !Roles.hasRoleOrGreater(member.role, memberToUpdate.role)
-    ) {
+    if (!Roles.hasRoleGreaterThan(member.role, newRole)) {
         throw new ForbiddenError("User does not have sufficient permissions");
     }
 
@@ -124,7 +129,7 @@ async function deleteProjectMember(req: NextRequest, { routeParams, user }: Auth
         throw new NotFoundError();
     }
 
-    if (!Roles.hasRoleOrGreater(member.role, memberToDelete.role)) {
+    if (!Roles.hasRoleGreaterThan(member.role, memberToDelete.role)) {
         throw new ForbiddenError("User does not have sufficient permissions");
     }
 

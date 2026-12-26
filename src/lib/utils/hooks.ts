@@ -727,10 +727,13 @@ const useProjectMembership = () => {
         isLocalOnly === true ||
         (!isAuthenticated && !isUserLoading && isCachedLocally === true) ||
         cloudMissing;
+    const isSignedOutCloud =
+        !isAuthenticated && !isUserLoading && isCachedLocally === true && isLocalOnly === false;
 
     return {
         membership: data,
         isLocalOnly: isLocalAccessible,
+        isSignedOutCloud,
         isLoading: isUserLoading || isLocalOnly === null || isCachedLocally === null || (shouldFetch && isLoading && !error),
         mutate,
     };

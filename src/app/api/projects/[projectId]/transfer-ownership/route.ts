@@ -81,11 +81,17 @@ async function transferOwnership(req: NextRequest, { routeParams, user }: AuthAp
 
     await ProjectService.transferOwnership(projectId, user.id, newOwnerId, PREVIOUS_OWNER_ROLE);
 
-    // Push both role changes to any live WS so the server-side write gate and the
-    // client UI flip immediately, instead of after a refresh (same reason as the
-    // member role PATCH).
-    await CollabUtils.notifyRoleChange(newOwnerId, projectId, ProjectRole.OWNER);
-    await CollabUtils.notifyRoleChange(user.id, projectId, PREVIOUS_OWNER_ROLE);
+    // Push both role changes to any live WS (demoting the outgoing owner first)
+    // so the server-side write gate and client UI flip immediately, and run
+    // both even if one call fails before surfacing the failure.
+    const roleUpdates = await Promise.allSettled([
+        CollabUtils.notifyRoleChange(user.id, projectId, PREVIOUS_OWNER_ROLE),
+        CollabUtils.notifyRoleChange(newOwnerId, projectId, ProjectRole.OWNER),
+    ]);
+    const failedUpdate = roleUpdates.find((r) => r.status === "rejected");
+    if (failedUpdate) {
+        throw failedUpdate.reason;
+    }
 
     // The caller may be a lapsed owner handing the project on (no plan of
     // their own is needed for that): the new owner's Cloud reopens it.

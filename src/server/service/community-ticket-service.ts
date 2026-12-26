@@ -12,9 +12,8 @@
 import prisma from "@src/server/db";
 import * as UserService from "@src/server/service/user-service";
 import { InsufficientTicketsError, NotFoundError } from "@src/lib/utils/api-utils";
-import { getEligibility, type Eligibility } from "@src/lib/community/rules";
+import { getEligibility, resolveEntryMinAgeMs, type Eligibility } from "@src/lib/community/rules";
 import {
-    ENTRY_MIN_ACCOUNT_AGE_MS,
     REVIEW_REWARD,
     STARTER_TICKETS,
     SUBMISSION_COST,
@@ -32,12 +31,7 @@ const isUniqueViolation = (e: unknown) =>
  * overrides the default (7) so staging and local setups can open the gate
  * without touching the rule shipped to production.
  */
-const entryMinAgeMs = (): number => {
-    const days = Number(process.env.COMMUNITY_ENTRY_MIN_AGE_DAYS);
-    return Number.isFinite(days) && process.env.COMMUNITY_ENTRY_MIN_AGE_DAYS !== undefined
-        ? days * 24 * 60 * 60 * 1000
-        : ENTRY_MIN_ACCOUNT_AGE_MS;
-};
+const entryMinAgeMs = (): number => resolveEntryMinAgeMs(process.env.COMMUNITY_ENTRY_MIN_AGE_DAYS);
 
 /**
  * A user's standing: UNVERIFIED keeps them out of Community altogether,

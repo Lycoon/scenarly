@@ -105,12 +105,16 @@ async function reclaimFiles(now: Date): Promise<number> {
 
     const stray = await reviews.listStrayWatermarks(BATCH);
     if (stray.length > 0) {
-        await S3.destroyMany(stray.map((s) => s.watermarkKey!));
-        await prisma.communityClaim.updateMany({
-            where: { id: { in: stray.map((s) => s.id) } },
-            data: { watermarkKey: null },
-        });
-        count += stray.length;
+        const { deleted } = await S3.destroyManyDetailed(stray.map((s) => s.watermarkKey!));
+        const deletedSet = new Set(deleted);
+        const clearedIds = stray.filter((s) => deletedSet.has(s.watermarkKey!)).map((s) => s.id);
+        if (clearedIds.length > 0) {
+            await prisma.communityClaim.updateMany({
+                where: { id: { in: clearedIds } },
+                data: { watermarkKey: null },
+            });
+        }
+        count += clearedIds.length;
     }
     return count;
 }

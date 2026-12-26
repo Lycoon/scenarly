@@ -51,7 +51,15 @@ export async function deleteAccount(userId: string): Promise<boolean> {
             // purpose: their cloud token stays valid for up to an hour, and
             // the WebSocket upgrade only checks the token — without the
             // blacklist a deleted account could reconnect and keep editing.
-            await CollabUtils.blacklistFromWebsocket(userId, membership.projectId);
+            try {
+                await CollabUtils.blacklistFromWebsocket(userId, membership.projectId);
+            } catch (e) {
+                logger.error("[AccountDeletion] Failed to blacklist user from project room", {
+                    userId,
+                    projectId: membership.projectId,
+                    error: e,
+                });
+            }
         }
     }
 

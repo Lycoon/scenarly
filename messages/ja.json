@@ -420,6 +420,9 @@
             "activeBadge": "有効",
             "upgradeBtn": "購読する",
             "upgradeBtnPrice": "購読する — {price} / {period}",
+            "pricePerPeriod": "{price} / {period}",
+            "signInToSubscribe": "サインインして登録",
+            "signInRequired": "デバイス間でサブスクリプションを同期するにはアカウントが必要です。",
             "cancelConfirm": "{plan}アクセスは{date}まで有効です。それでもキャンセルしますか？",
             "cancelNo": "{plan}を維持",
             "welcome": "Scenarly {plan} にご登録いただきました。ようこそ！",
@@ -598,6 +601,11 @@
             "upgrade": "Cloud にアップグレード",
             "signInAndUpgrade": "サインインしてアップグレード",
             "upload": "クラウドにアップロード"
+        },
+        "signInGate": {
+            "title": "共同作業者を管理するにはサインイン",
+            "desc": "このプロジェクトはクラウドと同期されています。チームを表示・管理するにはサインインしてください。",
+            "signIn": "サインイン"
         }
     },
     "export": {
@@ -1320,6 +1328,14 @@
         "signedOutHelp": "ログインするとアカウント情報を添えてお問い合わせできます。または、ウェブサイトのお問い合わせフォームをご利用ください。",
         "signIn": "ログイン",
         "contactForm": "お問い合わせフォーム"
+    },
+    "about": {
+        "version": "バージョン",
+        "build": "ビルド",
+        "platform": "プラットフォーム",
+        "website": "ウェブサイト",
+        "contact": "お問い合わせ",
+        "privacyPolicy": "プライバシーポリシー"
     },
     "updateRequired": {
         "title": "アップデートが必要です",

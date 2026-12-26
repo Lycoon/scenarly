@@ -16,7 +16,15 @@
  * the chosen verifier then proves or rejects. Server-side only.
  */
 
-import { Environment, SignedDataVerifier, VerificationException, VerificationStatus } from "@apple/app-store-server-library";
+import {
+    APIError,
+    APIException,
+    AppStoreServerAPIClient,
+    Environment,
+    SignedDataVerifier,
+    VerificationException,
+    VerificationStatus,
+} from "@apple/app-store-server-library";
 import { AppError } from "@src/lib/utils/api-utils";
 
 /** The App Store app this server serves: `com.scenarly`, or `com.scenarly.staging` on the staging server. */
@@ -73,6 +81,37 @@ export interface AppleNotification {
 }
 
 const verifiers: Partial<Record<Environment, SignedDataVerifier>> = {};
+const apiClients: Partial<Record<Environment, AppStoreServerAPIClient>> = {};
+
+export interface AppleSubscriptionStatus {
+    status: number | undefined;
+    transaction: AppleTransaction;
+    renewal: AppleRenewalInfo | null;
+}
+
+/** Whether App Store Server API credentials are configured for live status lookups. */
+export const hasAppleApiCredentials = (): boolean =>
+    Boolean(process.env.APPLE_IAP_KEY_ID && process.env.APPLE_IAP_ISSUER_ID && process.env.APPLE_IAP_PRIVATE_KEY);
+
+function getApiClient(environment: Environment): AppStoreServerAPIClient {
+    const keyId = process.env.APPLE_IAP_KEY_ID;
+    const issuerId = process.env.APPLE_IAP_ISSUER_ID;
+    const privateKey = process.env.APPLE_IAP_PRIVATE_KEY;
+    if (!keyId || !issuerId || !privateKey) {
+        throw new AppleVerificationError(
+            "APPLE_IAP_KEY_ID, APPLE_IAP_ISSUER_ID and APPLE_IAP_PRIVATE_KEY are not all configured",
+            true,
+        );
+    }
+    // Env files store PEM newlines escaped as `\n`.
+    return (apiClients[environment] ??= new AppStoreServerAPIClient(
+        privateKey.replace(/\\n/g, "\n"),
+        keyId,
+        issuerId,
+        BUNDLE_ID,
+        environment,
+    ));
+}
 
 function getVerifier(environment: Environment): SignedDataVerifier {
     if (environment === Environment.PRODUCTION && APP_APPLE_ID === undefined) {
@@ -162,4 +201,63 @@ export async function verifyAppleNotification(signedPayload: string): Promise<Ap
             renewal: signedRenewalInfo ? await verifier.verifyAndDecodeRenewalInfo(signedRenewalInfo) : null,
         };
     });
+}
+
+/**
+ * Fetch the authoritative current status of an auto-renewable subscription from
+ * Apple's App Store Server API (`getAllSubscriptionStatuses`), then verify its
+ * signed transaction and renewal info with our pinned Apple root verifier.
+ *
+ * Returns `null` when Apple reports no entry matching `originalTransactionId`.
+ * Throws a non-retryable `AppleVerificationError` (403) when Apple says the
+ * transaction ID does not exist, and a retryable one (503) on transient errors.
+ */
+export async function getAppleSubscriptionStatus(
+    originalTransactionId: string,
+    environmentName: string,
+): Promise<AppleSubscriptionStatus | null> {
+    const environment = environmentName === Environment.SANDBOX ? Environment.SANDBOX : Environment.PRODUCTION;
+    const client = getApiClient(environment);
+
+    let response;
+    try {
+        response = await client.getAllSubscriptionStatuses(originalTransactionId);
+    } catch (e) {
+        if (e instanceof APIException) {
+            const notFound =
+                e.apiError === APIError.ORIGINAL_TRANSACTION_ID_NOT_FOUND ||
+                e.apiError === APIError.TRANSACTION_ID_NOT_FOUND ||
+                (e.httpStatusCode === 404 && e.apiError !== APIError.ORIGINAL_TRANSACTION_ID_NOT_FOUND_RETRYABLE);
+            if (notFound) {
+                throw new AppleVerificationError(`unknown originalTransactionId (${e.httpStatusCode})`);
+            }
+            throw new AppleVerificationError(
+                `App Store Server API answered ${e.httpStatusCode} (${e.apiError ?? "unknown"})`,
+                true,
+            );
+        }
+        throw new AppleVerificationError("App Store Server API is unreachable", true);
+    }
+
+    const items = (response.data ?? []).flatMap((group) => group.lastTransactions ?? []);
+    const matched = items.find((item) => item.originalTransactionId === originalTransactionId);
+    if (!matched?.signedTransactionInfo) return null;
+
+    const verifier = getVerifier(environment);
+    try {
+        const transaction = requireTransaction(await verifier.verifyAndDecodeTransaction(matched.signedTransactionInfo));
+        const renewal = matched.signedRenewalInfo
+            ? await verifier.verifyAndDecodeRenewalInfo(matched.signedRenewalInfo)
+            : null;
+        return { status: matched.status, transaction, renewal };
+    } catch (e) {
+        if (e instanceof AppleVerificationError) throw e;
+        if (e instanceof VerificationException) {
+            throw new AppleVerificationError(
+                VerificationStatus[e.status],
+                e.status === VerificationStatus.RETRYABLE_VERIFICATION_FAILURE,
+            );
+        }
+        throw new AppleVerificationError("malformed App Store Server API payload");
+    }
 }

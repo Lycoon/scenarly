@@ -20,6 +20,9 @@ export const STARTER_TICKETS = 3;
 export const OFFER_SIZE = 5;
 /** One free reshuffle of the offer set per day. */
 export const RESHUFFLE_COOLDOWN_MS = 24 * 60 * 60 * 1000;
+/** Rolling caps on released claims to stop rapid claim → PDF → release enumeration. */
+export const MAX_RELEASES_PER_DAY = 2;
+export const MAX_RELEASES_PER_WEEK = 5;
 
 /** A review cannot be submitted before this long after the claim. */
 export const CLAIM_FLOOR_MS = 7 * 24 * 60 * 60 * 1000;

@@ -420,6 +420,9 @@
             "activeBadge": "Aktywny",
             "upgradeBtn": "Subskrybuj",
             "upgradeBtnPrice": "Subskrybuj — {price} / {period}",
+            "pricePerPeriod": "{price} / {period}",
+            "signInToSubscribe": "Zaloguj się, aby subskrybować",
+            "signInRequired": "Aby synchronizować subskrypcję między urządzeniami, potrzebujesz konta.",
             "cancelConfirm": "Dostęp {plan} pozostaje aktywny do {date}. Anulować mimo to?",
             "cancelNo": "Zachowaj {plan}",
             "welcome": "Subskrybujesz teraz Scenarly {plan}. Witamy!",
@@ -598,6 +601,11 @@
             "upgrade": "Przejdź na Cloud",
             "signInAndUpgrade": "Zaloguj się i przejdź na Cloud",
             "upload": "Wyślij do chmury"
+        },
+        "signInGate": {
+            "title": "Zaloguj się, aby zarządzać współpracownikami",
+            "desc": "Ten projekt jest zsynchronizowany z chmurą. Zaloguj się, aby wyświetlić i zarządzać zespołem.",
+            "signIn": "Zaloguj się"
         }
     },
     "export": {
@@ -1320,6 +1328,14 @@
         "signedOutHelp": "Zaloguj się, aby wysłać zgłoszenie z danymi konta, lub skorzystaj z formularza kontaktowego na naszej stronie.",
         "signIn": "Zaloguj się",
         "contactForm": "Formularz kontaktowy"
+    },
+    "about": {
+        "version": "Wersja",
+        "build": "Kompilacja",
+        "platform": "Platforma",
+        "website": "Strona internetowa",
+        "contact": "Kontakt",
+        "privacyPolicy": "Polityka prywatności"
     },
     "updateRequired": {
         "title": "Wymagana aktualizacja",

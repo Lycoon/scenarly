@@ -24,7 +24,8 @@ import type { MenuSection } from "./DashboardSidebar";
  * The dashboard's navigation structure, shared between the desktop sidebar
  * ([DashboardModal]) and the phone burger menu ([ProjectNavbar]) so the two
  * never drift. Sections are gated the same way the modal renders their content:
- * project tabs only in a project, account tabs only when signed in.
+ * project tabs only in a project, Profile only when signed in. Subscription
+ * stays visible so signed-out users can preview plans and pricing.
  */
 export const useDashboardMenu = () => {
     const t = useTranslations("modal");
@@ -65,29 +66,32 @@ export const useDashboardMenu = () => {
         [t, isPhone],
     );
 
+    const isSignedIn = !!user;
+
     const accountMenu = useMemo<MenuSection>(
         () => ({
             group: t("groups.account"),
             items: [
-                { id: "Profile", label: t("tabs.Profile"), icon: createElement(User, { size: 18 }) },
+                ...(isSignedIn
+                    ? [{ id: "Profile" as const, label: t("tabs.Profile"), icon: createElement(User, { size: 18 }) }]
+                    : []),
                 { id: "Subscription", label: t("tabs.Subscription"), icon: createElement(CreditCard, { size: 18 }) },
             ],
         }),
-        [t],
+        [t, isSignedIn],
     );
 
     // We're in a project if either API membership exists (cloud) or Yjs is ready
     // (local project on desktop without auth).
     const isInProject = project !== null || isYjsReady;
-    const isSignedIn = !!user;
 
     const structure = useMemo<MenuSection[]>(() => {
         const sections: MenuSection[] = [];
         if (isInProject) sections.push(projectMenu);
         sections.push(preferencesMenu);
-        if (isSignedIn) sections.push(accountMenu);
+        sections.push(accountMenu);
         return sections;
-    }, [isInProject, isSignedIn, projectMenu, preferencesMenu, accountMenu]);
+    }, [isInProject, projectMenu, preferencesMenu, accountMenu]);
 
     return { structure, projectMenu, preferencesMenu, accountMenu, isInProject, isSignedIn, isUserLoading };
 };

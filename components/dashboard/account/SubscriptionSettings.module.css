@@ -11,12 +11,20 @@
 .header {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 10px;
 }
 
 .planName {
     font-size: 1rem;
     font-weight: 700;
+    color: var(--primary-text);
+}
+
+.planPrice {
+    margin-left: auto;
+    font-size: 0.9rem;
+    font-weight: 600;
     color: var(--primary-text);
 }
 

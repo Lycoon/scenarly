@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
+import useSWR from "swr";
 import { useTranslations } from "next-intl";
 import { ArrowRight, BadgePercent, Check, ExternalLink, Lock, Sparkles } from "lucide-react";
 import {
@@ -29,7 +30,8 @@ import {
     restoreGooglePlans,
 } from "@src/lib/google-iap";
 import { getSubscription, isSubscriptionActive, Period, PERIODS, Plan, PLANS, PLANS_ON_SALE } from "@src/lib/plans";
-import { useUser } from "@src/lib/utils/hooks";
+import { useCookieUser } from "@src/lib/utils/hooks";
+import { DashboardContext } from "@src/context/DashboardContext";
 import { useLocale } from "@src/context/LocaleContext";
 import { openExternal } from "@src/lib/utils/open-external";
 
@@ -63,7 +65,11 @@ type LinkStatus = "linked" | "owned" | "error";
  * Apple runs withdrawals for App Store purchases itself.
  */
 const SubscriptionSettings = () => {
-    const { user, mutate } = useUser();
+    const { user: cookieUser, isLoading: isCookieUserLoading } = useCookieUser();
+    const isSignedIn = !!cookieUser;
+    const { data: user, isLoading: isUserLoading, mutate } = useSWR(isSignedIn ? "/api/users" : null);
+    const authResolved = !isCookieUserLoading && (!isSignedIn || !isUserLoading);
+    const { setActiveTab } = useContext(DashboardContext);
     const t = useTranslations("profile.subscription");
     const { locale } = useLocale();
 
@@ -443,11 +449,22 @@ const SubscriptionSettings = () => {
         );
 
         if (isAppStoreBuild) {
+            const actionButton = !authResolved ? null : !isSignedIn ? (
+                <button className={styles.upgradeBtn} onClick={() => setActiveTab("Auth")}>
+                    <span className={styles.upgradeBtnLabel}>{t("signInToSubscribe")}</span>
+                    <ArrowRight size={16} className={styles.upgradeBtnArrow} />
+                </button>
+            ) : (
+                purchaseButton(() => handleStorePurchase(plan), t("purchasing"))
+            );
             return (
                 <>
+                    {authResolved && !isSignedIn && (
+                        <p className={styles.infoText}>{t("signInRequired")}</p>
+                    )}
                     <div className={styles.purchaseRow}>
                         {periodToggle}
-                        {purchaseButton(() => handleStorePurchase(plan), t("purchasing"))}
+                        {actionButton}
                     </div>
                     <p className={styles.legalText}>
                         {t(isAppleBuild ? "appleTerms" : "googleTerms")}{" "}
@@ -459,10 +476,25 @@ const SubscriptionSettings = () => {
             );
         }
 
+        if (authResolved && !isSignedIn) {
+            return (
+                <>
+                    <p className={styles.infoText}>{t("signInRequired")}</p>
+                    <div className={styles.purchaseRow}>
+                        {periodToggle}
+                        <button className={styles.upgradeBtn} onClick={() => setActiveTab("Auth")}>
+                            <span className={styles.upgradeBtnLabel}>{t("signInToSubscribe")}</span>
+                            <ArrowRight size={16} className={styles.upgradeBtnArrow} />
+                        </button>
+                    </div>
+                </>
+            );
+        }
+
         return (
             <div className={styles.purchaseRow}>
                 {periodToggle}
-                {purchaseButton(() => handleCheckout(plan), t("redirecting"))}
+                {authResolved && purchaseButton(() => handleCheckout(plan), t("redirecting"))}
             </div>
         );
     };
@@ -470,11 +502,21 @@ const SubscriptionSettings = () => {
     const renderCard = (plan: Plan) => {
         const subscription = getSubscription(user, plan);
         const active = isSubscriptionActive(subscription);
+        const period = periodOf(plan);
+        const previewPrice = !active && authResolved && !isSignedIn ? prices[plan]?.[period] : undefined;
         return (
             <div key={plan} className={styles.card} data-active={String(active)}>
                 <div className={styles.header}>
                     <span className={styles.planName}>{t(`plans.${plan}.title` as Parameters<typeof t>[0])}</span>
                     {active && <span className={styles.activeBadge}>{t("activeBadge")}</span>}
+                    {previewPrice && (
+                        <span className={styles.planPrice}>
+                            {t("pricePerPeriod", {
+                                price: previewPrice,
+                                period: t(period === "MONTHLY" ? "perMonth" : "perYear"),
+                            })}
+                        </span>
+                    )}
                 </div>
 
                 {active && subscription && (
@@ -514,7 +556,7 @@ const SubscriptionSettings = () => {
         <div className={styles.list}>
             {visiblePlans.map(renderCard)}
 
-            {isAppStoreBuild && (
+            {isSignedIn && isAppStoreBuild && (
                 <button className={styles.secondaryBtn} onClick={handleRestore} disabled={busy !== null}>
                     {busy === "restore" ? t("restoring") : t("restorePurchases")}
                 </button>

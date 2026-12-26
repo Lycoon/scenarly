@@ -22,6 +22,8 @@ import { watermarkPdf } from "@src/lib/community/pdf";
 import { reputation, selectOffers } from "@src/lib/community/selection";
 import { claimClock, isReviewLongEnough, reviewWordCount } from "@src/lib/community/rules";
 import {
+    MAX_RELEASES_PER_DAY,
+    MAX_RELEASES_PER_WEEK,
     MIN_REVIEW_WORDS,
     OFFER_SIZE,
     PRESIGN_TTL_S,
@@ -45,6 +47,7 @@ import {
     CommunityReportReason,
     CommunityReviewStatus,
     CommunitySubmissionStatus,
+    Prisma,
 } from "@src/generated/client/client";
 import { CommunityProfileRepository } from "../repository/community-profile-repository";
 import { CommunityReviewRepository } from "../repository/community-review-repository";
@@ -92,7 +95,11 @@ export async function getOffers(reviewerId: string, now = new Date()) {
 
     const latest = await reviews.findLatestOfferSet(reviewerId);
     const set = latest && !latest.consumedAt ? latest : await makeOfferSet(reviewerId, now);
-    return toOfferView(set, profile.lastReshuffleAt, now);
+    const claimedIds = await reviews.findClaimedSubmissionIds(
+        reviewerId,
+        set.items.map((i) => i.submissionId),
+    );
+    return toOfferView(set, profile.lastReshuffleAt, now, claimedIds);
 }
 
 /** A fresh set, once per 24 h. */
@@ -111,22 +118,34 @@ export async function reshuffle(reviewerId: string, now = new Date()) {
 
     await profiles.setLastReshuffle(reviewerId, now);
     const set = await makeOfferSet(reviewerId, now);
-    return toOfferView(set, now, now);
+    const claimedIds = await reviews.findClaimedSubmissionIds(
+        reviewerId,
+        set.items.map((i) => i.submissionId),
+    );
+    return toOfferView(set, now, now, claimedIds);
 }
 
 type OfferSet = NonNullable<Awaited<ReturnType<CommunityReviewRepository["findLatestOfferSet"]>>>;
 
-const toOfferView = (set: OfferSet, lastReshuffleAt: Date | null, now: Date) => ({
+const toOfferView = (
+    set: OfferSet,
+    lastReshuffleAt: Date | null,
+    now: Date,
+    claimedIds: Set<string> = new Set(),
+) => ({
     id: set.id,
     createdAt: set.createdAt,
     canReshuffleAt: lastReshuffleAt ? new Date(lastReshuffleAt.getTime() + RESHUFFLE_COOLDOWN_MS) : now,
     items: set.items.map((item) => ({
         ...item.submission,
-        available: item.submission.status === CommunitySubmissionStatus.POOLED,
+        available:
+            item.submission.status === CommunitySubmissionStatus.POOLED && !claimedIds.has(item.submissionId),
     })),
 });
 
 // ── Claims ────────────────────────────────────────────────────────────────────
+
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 export async function claim(reviewerId: string, submissionId: string, now = new Date()) {
     await TicketService.requireProfile(reviewerId);
@@ -140,14 +159,36 @@ export async function claim(reviewerId: string, submissionId: string, now = new 
     }
 
     const { floorAt, deadlineAt } = claimClock(now);
-    const created = await prisma.$transaction(async (tx) => {
-        const row = await reviews.createClaim(reviewerId, submissionId, floorAt, deadlineAt, tx);
-        const taken = await profiles.setActiveClaim(reviewerId, row.id, tx);
-        if (taken === 0) throw new ClaimStateError("Finish your current review first", "HAS_ACTIVE_CLAIM");
-        await submissions.incrementCounters(submissionId, { claimCount: 1 }, tx);
-        await reviews.consumeOfferSet(set.id, now, tx);
-        return row;
-    });
+    let created;
+    try {
+        created = await prisma.$transaction(async (tx) => {
+            await profiles.lock(reviewerId, tx);
+
+            const [dayReleases, weekReleases] = await Promise.all([
+                reviews.countReleasesSince(reviewerId, new Date(now.getTime() - DAY_MS), tx),
+                reviews.countReleasesSince(reviewerId, new Date(now.getTime() - 7 * DAY_MS), tx),
+            ]);
+            if (dayReleases >= MAX_RELEASES_PER_DAY || weekReleases >= MAX_RELEASES_PER_WEEK) {
+                const err = new TooManyRequestsError(
+                    "You released several scripts recently. Please try again later.",
+                );
+                err.code = "RELEASE_COOLDOWN";
+                throw err;
+            }
+
+            const row = await reviews.createClaim(reviewerId, submissionId, floorAt, deadlineAt, tx);
+            const taken = await profiles.setActiveClaim(reviewerId, row.id, tx);
+            if (taken === 0) throw new ClaimStateError("Finish your current review first", "HAS_ACTIVE_CLAIM");
+            await submissions.incrementCounters(submissionId, { claimCount: 1 }, tx);
+            await reviews.consumeOfferSet(set.id, now, tx);
+            return row;
+        });
+    } catch (e) {
+        if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") {
+            throw new ClaimStateError("This script has already been claimed", "NOT_OFFERED");
+        }
+        throw e;
+    }
 
     logger.info("[Community] Claim created", { claimId: created.id, reviewerId, submissionId });
     return { id: created.id, floorAt, deadlineAt };
@@ -314,7 +355,15 @@ export async function endClaim(claimId: string, status: "RELEASED" | "EXPIRED", 
         const row = await reviews.findClaim(claimId, tx);
         if (!row || row.status !== CommunityClaimStatus.ACTIVE) return null;
         await reviews.endClaim(claimId, CommunityClaimStatus[status], now, tx);
-        if (row.reviewerId) await profiles.clearActiveClaim(row.reviewerId, claimId, tx);
+        if (row.reviewerId) {
+            await profiles.clearActiveClaim(row.reviewerId, claimId, tx);
+            if (status === "RELEASED") {
+                // Keep the remaining scripts in the existing offer set and start
+                // the reshuffle cooldown so releasing cannot churn fresh offers.
+                await reviews.restoreOfferSetContaining(row.reviewerId, row.submissionId, tx);
+                await profiles.setLastReshuffle(row.reviewerId, now, tx);
+            }
+        }
         return row.watermarkKey;
     });
     if (ended === null) return false;

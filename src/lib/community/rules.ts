@@ -21,6 +21,18 @@ export interface Eligibility {
 }
 
 /**
+ * Parse `COMMUNITY_ENTRY_MIN_AGE_DAYS`. Only a non-empty, finite, non-negative
+ * number overrides `ENTRY_MIN_ACCOUNT_AGE_MS`; blank values (such as
+ * `COMMUNITY_ENTRY_MIN_AGE_DAYS=` from `.env.template`) fall back to 7 days.
+ */
+export const resolveEntryMinAgeMs = (raw: string | undefined): number => {
+    const trimmed = raw?.trim();
+    if (!trimmed) return ENTRY_MIN_ACCOUNT_AGE_MS;
+    const days = Number(trimmed);
+    return Number.isFinite(days) && days >= 0 ? days * 24 * 60 * 60 * 1000 : ENTRY_MIN_ACCOUNT_AGE_MS;
+};
+
+/**
  * A verified email, at least `minAgeMs` (default a week) old. The email alone
  * opens Community; the age only gates submitting to Coverage.
  */

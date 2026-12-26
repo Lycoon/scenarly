@@ -130,6 +130,14 @@ export async function createAsset(asset: {
     return repository.createAsset(asset);
 }
 
+export async function reserveAsset(
+    ownerId: string,
+    asset: { projectId: string; hash: string; mime: string; size: number; width: number; height: number },
+    quotaBytes: number,
+) {
+    return repository.reserveAsset(ownerId, asset, quotaBytes);
+}
+
 export async function listAssetHashes(projectId: string) {
     return repository.listAssetHashes(projectId);
 }

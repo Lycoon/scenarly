@@ -68,6 +68,16 @@ const MARK_OPENERS: Record<number, MarkType> = { 1: "bold", 3: "italic", 5: "und
 const MARK_CLOSERS: Record<number, MarkType> = { 2: "bold", 4: "italic", 6: "underline" };
 const MARK_ORDER: MarkType[] = ["bold", "italic", "underline"];
 
+const DANGEROUS_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+
+function isSafeKey(key: string): boolean {
+    return !DANGEROUS_KEYS.has(key);
+}
+
+function createNullDict(): Record<string, unknown> {
+    return Object.create(null) as Record<string, unknown>;
+}
+
 function isObject(value: unknown): value is Record<string, unknown> {
     return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -75,14 +85,15 @@ function isObject(value: unknown): value is Record<string, unknown> {
 // ── Operation-log replay ─────────────────────────────────────────────────────────
 
 /** Return (creating if needed) the nested object at `segs` under `root`. */
-function getPath(root: Record<string, unknown>, segs: string[]): Record<string, unknown> {
+function getPath(root: Record<string, unknown>, segs: string[]): Record<string, unknown> | null {
     let cur = root;
     for (const seg of segs) {
-        const child = cur[seg];
+        if (!isSafeKey(seg)) return null;
+        const child = Object.hasOwn(cur, seg) ? cur[seg] : undefined;
         if (isObject(child)) {
             cur = child;
         } else {
-            const fresh: Record<string, unknown> = {};
+            const fresh = createNullDict();
             cur[seg] = fresh;
             cur = fresh;
         }
@@ -92,15 +103,17 @@ function getPath(root: Record<string, unknown>, segs: string[]): Record<string, 
 
 /** Set (or delete, when `value` is null) the leaf at `segs` under `root`. */
 function setPath(root: Record<string, unknown>, segs: string[], value: unknown): void {
-    const parent = getPath(root, segs.slice(0, -1));
     const last = segs[segs.length - 1];
+    if (!last || !isSafeKey(last)) return;
+    const parent = getPath(root, segs.slice(0, -1));
+    if (!parent) return;
     if (value === null) delete parent[last];
     else parent[last] = value;
 }
 
 /** Replay a branch's operation log into its resolved state object. */
 function replayBranch(branch: unknown): Record<string, unknown> {
-    const state: Record<string, unknown> = {};
+    const state = createNullDict();
     if (!isObject(branch) || !isObject(branch.h)) return state;
 
     for (const key of Object.keys(branch.h)) {
@@ -121,7 +134,11 @@ function replayBranch(branch: unknown): Record<string, unknown> {
             // Snapshot: replace the subtree (the root, for the initial snapshot).
             if (segs.length === 0) {
                 for (const k of Object.keys(state)) delete state[k];
-                if (isObject(value)) Object.assign(state, value);
+                if (isObject(value)) {
+                    for (const k of Object.keys(value)) {
+                        if (isSafeKey(k)) state[k] = value[k];
+                    }
+                }
             } else {
                 setPath(state, segs, value);
             }
@@ -129,8 +146,9 @@ function replayBranch(branch: unknown): Record<string, unknown> {
             // Update: shallow-merge each child of `value` into the path (Firebase
             // `update()` semantics — replace listed children, keep the rest).
             const target = getPath(state, segs);
-            if (isObject(value)) {
+            if (target && isObject(value)) {
                 for (const childKey of Object.keys(value)) {
+                    if (!isSafeKey(childKey)) continue;
                     const childVal = value[childKey];
                     if (childVal === null) delete target[childKey];
                     else target[childKey] = childVal;
@@ -203,10 +221,10 @@ function parseRuns(text: string): JSONContent[] {
 
     for (const ch of text) {
         const code = ch.codePointAt(0) ?? 0;
-        if (code in MARK_OPENERS) {
+        if (Object.hasOwn(MARK_OPENERS, code)) {
             flush();
             active[MARK_OPENERS[code]] = true;
-        } else if (code in MARK_CLOSERS) {
+        } else if (Object.hasOwn(MARK_CLOSERS, code)) {
             flush();
             active[MARK_CLOSERS[code]] = false;
         } else {
@@ -220,7 +238,7 @@ function parseRuns(text: string): JSONContent[] {
 /** A screenplay block node for the main document. */
 function screenplayLineToNode(line: Record<string, unknown>): JSONContent {
     const rawType = typeof line.type === "string" ? line.type : "";
-    const type = LINE_TYPE_TABLE[rawType] ?? "action";
+    const type = Object.hasOwn(LINE_TYPE_TABLE, rawType) ? LINE_TYPE_TABLE[rawType] : "action";
 
     const attrs: Record<string, unknown> = { class: type };
     if (line.pb) attrs.pageBreak = true;
@@ -252,7 +270,9 @@ function branchToNodes(branch: unknown, toNode: (line: Record<string, unknown>) 
 
 /** Pick the screenplay branch: the conventional `-`, else the first live, non-title one. */
 function selectScreenplayBranch(branches: Record<string, unknown>): unknown {
-    if (branches[MAIN_BRANCH] !== undefined) return branches[MAIN_BRANCH];
+    if (Object.hasOwn(branches, MAIN_BRANCH) && branches[MAIN_BRANCH] !== undefined) {
+        return branches[MAIN_BRANCH];
+    }
 
     for (const [key, branch] of Object.entries(branches)) {
         if (key === TITLE_BRANCH || !isObject(branch)) continue;
@@ -297,7 +317,10 @@ export class WriterSoloAdapter extends ProjectAdapter<BaseExportOptions> {
         }
 
         const screenplay = branchToNodes(selectScreenplayBranch(branches), screenplayLineToNode);
-        const titlepage = branchToNodes(branches[TITLE_BRANCH], titlePageLineToNode);
+        const titlepage = branchToNodes(
+            Object.hasOwn(branches, TITLE_BRANCH) ? branches[TITLE_BRANCH] : undefined,
+            titlePageLineToNode,
+        );
 
         return { screenplay, titlepage };
     }

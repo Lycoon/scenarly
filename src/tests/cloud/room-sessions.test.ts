@@ -61,6 +61,8 @@ afterAll(() => {
 
 let sockets: Socket[];
 let saved: ArrayBuffer | null;
+let blacklistRows: Set<string>;
+let authStateRows: Map<string, { min_token_iat_ms: number; role: string | null }>;
 
 /** Build the room over the same sockets and storage: a first start, or a wake from hibernation. */
 const wake = async (): Promise<ProjectRoom> => {
@@ -68,8 +70,32 @@ const wake = async (): Promise<ProjectRoom> => {
     const ctx = {
         storage: {
             sql: {
-                exec: (query: string) => {
-                    const rows = query.startsWith("SELECT data FROM project") && saved ? [{ data: saved }] : [];
+                exec: (query: string, ...args: unknown[]) => {
+                    let rows: Record<string, unknown>[] = [];
+                    if (query.startsWith("SELECT data FROM project") && saved) {
+                        rows = [{ data: saved }];
+                    } else if (query.startsWith("SELECT user_id FROM blacklist")) {
+                        rows = Array.from(blacklistRows, (user_id) => ({ user_id }));
+                    } else if (query.startsWith("INSERT OR IGNORE INTO blacklist")) {
+                        blacklistRows.add(args[0] as string);
+                    } else if (query.startsWith("DELETE FROM blacklist")) {
+                        blacklistRows.delete(args[0] as string);
+                    } else if (query.startsWith("SELECT user_id, min_token_iat_ms, role FROM user_auth_state")) {
+                        rows = Array.from(authStateRows.entries(), ([user_id, v]) => ({ user_id, ...v }));
+                    } else if (query.startsWith("INSERT INTO user_auth_state")) {
+                        const [userId, effectiveAtMs, role] = args as [string, number, string | null];
+                        const existing = authStateRows.get(userId);
+                        if (!existing) {
+                            authStateRows.set(userId, { min_token_iat_ms: effectiveAtMs, role });
+                        } else {
+                            const nextRole =
+                                role !== null && effectiveAtMs >= existing.min_token_iat_ms ? role : existing.role;
+                            authStateRows.set(userId, {
+                                min_token_iat_ms: Math.max(existing.min_token_iat_ms, effectiveAtMs),
+                                role: nextRole,
+                            });
+                        }
+                    }
                     return Object.assign(rows, { toArray: () => rows });
                 },
             },
@@ -89,13 +115,33 @@ const wake = async (): Promise<ProjectRoom> => {
 const request = (url: string, headers: Record<string, string>) =>
     ({ url, method: "GET", headers: { get: (k: string) => headers[k] ?? null } }) as unknown as Request;
 
-const join = async (room: ProjectRoom, user: string, clientId: number, { resume = false, role = "EDITOR", version = 9999 } = {}) => {
+const postJson = (path: string, body: Record<string, unknown>) =>
+    ({
+        url: `https://room${path}`,
+        method: "POST",
+        headers: { get: () => null },
+        json: async () => body,
+    }) as unknown as Request;
+
+const join = async (
+    room: ProjectRoom,
+    user: string,
+    clientId: number,
+    { resume = false, role = "EDITOR", version = 9999, issuedAtMs }: {
+        resume?: boolean;
+        role?: string;
+        version?: number;
+        issuedAtMs?: number;
+    } = {},
+) => {
+    const headers: Record<string, string> = {
+        Upgrade: "websocket",
+        "X-User-Id": user,
+        "X-User-Role": role,
+    };
+    if (issuedAtMs !== undefined) headers["X-User-Issued-At-Ms"] = String(issuedAtMs);
     const response = await room.fetch(
-        request(`https://room/?clientId=${clientId}&clientVersion=${version}${resume ? "&resume=1" : ""}`, {
-            Upgrade: "websocket",
-            "X-User-Id": user,
-            "X-User-Role": role,
-        }),
+        request(`https://room/?clientId=${clientId}&clientVersion=${version}${resume ? "&resume=1" : ""}`, headers),
     );
     return { status: response.status, ws: lastServerSocket };
 };
@@ -128,6 +174,8 @@ const text = (room: ProjectRoom) => room.doc.getText("probe").toString();
 beforeEach(() => {
     sockets = [];
     saved = null;
+    blacklistRows = new Set();
+    authStateRows = new Map();
 });
 
 describe("after hibernation", () => {
@@ -276,5 +324,69 @@ describe("one connection per user", () => {
         await join(room, "bob", 2);
         expect(ada.ws.closed).toBeNull();
         expect(room.sessions.size).toBe(2);
+    });
+});
+
+describe("permission revocation and token cutoffs", () => {
+    it("persists role-update cutoff across hibernation and rejects pre-downgrade JWTs", async () => {
+        const before = await wake();
+        const ada = await join(before, "ada", 1, { role: "EDITOR", issuedAtMs: 1000 });
+        expect(ada.status).toBe(101);
+
+        const res = await before.fetch(postJson("/role-update", { userId: "ada", role: "VIEWER", updatedAtMs: 2000 }));
+        expect(res.status).toBe(200);
+        expect(before.sessions.get(ada.ws as never)?.role).toBe("VIEWER");
+
+        // Hibernated room keeps the cutoff from SQLite.
+        const room = await wake();
+        const stale = await join(room, "ada", 2, { role: "EDITOR", issuedAtMs: 1500 });
+        expect(stale.status).toBe(401);
+
+        // Missing or equal timestamp fails closed.
+        expect((await join(room, "ada", 3, { role: "EDITOR" })).status).toBe(401);
+        expect((await join(room, "ada", 4, { role: "EDITOR", issuedAtMs: 2000 })).status).toBe(401);
+
+        // Fresh token issued after the downgrade connects with the updated role.
+        const fresh = await join(room, "ada", 5, { role: "VIEWER", issuedAtMs: 2001 });
+        expect(fresh.status).toBe(101);
+        expect(room.sessions.get(fresh.ws as never)?.role).toBe("VIEWER");
+    });
+
+    it("prevents a pre-kick EDITOR token from reconnecting after re-invite (/allow)", async () => {
+        const room = await wake();
+        const ada = await join(room, "ada", 1, { role: "EDITOR", issuedAtMs: 1000 });
+        expect(ada.status).toBe(101);
+
+        await room.fetch(postJson("/blacklist", { userId: "ada", updatedAtMs: 2000 }));
+        expect(ada.ws.closed).toBe(4003);
+        expect((await join(room, "ada", 2, { role: "EDITOR", issuedAtMs: 2500 })).status).toBe(403);
+
+        await room.fetch(postJson("/allow", { userId: "ada", updatedAtMs: 3000 }));
+        expect((await join(room, "ada", 3, { role: "EDITOR", issuedAtMs: 2500 })).status).toBe(401);
+
+        const fresh = await join(room, "ada", 4, { role: "VIEWER", issuedAtMs: 3001 });
+        expect(fresh.status).toBe(101);
+        expect(room.sessions.get(fresh.ws as never)?.role).toBe("VIEWER");
+    });
+
+    it("ignores out-of-order stale role updates and rejects invalid roles", async () => {
+        const room = await wake();
+        const ada = await join(room, "ada", 1, { role: "EDITOR", issuedAtMs: 1000 });
+        expect((await room.fetch(postJson("/role-update", { userId: "ada", role: "SUPERADMIN", updatedAtMs: 2000 }))).status).toBe(400);
+
+        await room.fetch(postJson("/role-update", { userId: "ada", role: "VIEWER", updatedAtMs: 3000 }));
+        await room.fetch(postJson("/role-update", { userId: "ada", role: "ADMIN", updatedAtMs: 2500 }));
+        expect(room.sessions.get(ada.ws as never)?.role).toBe("VIEWER");
+        expect(authStateRows.get("ada")).toEqual({ min_token_iat_ms: 3000, role: "VIEWER" });
+    });
+
+    it("does not restore blacklisted sockets on hibernation wake", async () => {
+        const before = await wake();
+        const ada = await join(before, "ada", 1, { role: "EDITOR", issuedAtMs: 1000 });
+        blacklistRows.add("ada");
+        ada.ws.readyState = 1;
+
+        const room = await wake();
+        expect(room.sessions.size).toBe(0);
     });
 });
