@@ -413,14 +413,15 @@
             "withdrawDone": "Dein Widerruf ist bestätigt und dein Abonnement ist beendet. {refund} wird innerhalb von 14 Tagen auf deine Zahlungsmethode erstattet. Eine Bestätigung wurde an {email} gesendet.",
             "withdrawError": "Der Widerruf ist fehlgeschlagen. Versuche es erneut oder schreibe an contact@scenarly.com.",
             "alreadySubscribed": "Dieses Konto hat bereits ein aktives Abonnement.",
-            "appleTerms": "Verlängert sich automatisch zum angezeigten Preis, bis es in den Einstellungen deiner Apple ID gekündigt wird – mindestens 24 Stunden vor Ablauf des laufenden Zeitraums.",
-            "googleTerms": "Verlängert sich automatisch zum angezeigten Preis, bis es in deinen Google Play-Abonnements gekündigt wird.",
+            "appleTerms": "Automatische Verlängerung bis zur Kündigung in den Apple ID-Einstellungen (mind. 24 Std. vorher).",
+            "googleTerms": "Automatische Verlängerung bis zur Kündigung in Google Play.",
             "termsLink": "Nutzungsbedingungen",
             "privacyLink": "Datenschutzerklärung",
             "purchasing": "Kauf wird durchgeführt...",
             "activeBadge": "Aktiv",
             "upgradeBtn": "Abonnieren",
-            "upgradeBtnPrice": "Abonnieren — {price} / {period}",
+            "pricePerPeriod": "{price} / {period}",
+            "signInToSubscribe": "Zum Abonnieren anmelden",
             "cancelConfirm": "Dein {plan}-Zugang bleibt bis {date} aktiv. Trotzdem kündigen?",
             "cancelNo": "{plan} behalten",
             "welcome": "Du hast jetzt Scenarly {plan} abonniert. Willkommen!",
@@ -599,6 +600,11 @@
             "upgrade": "Auf Cloud upgraden",
             "signInAndUpgrade": "Anmelden und upgraden",
             "upload": "In die Cloud hochladen"
+        },
+        "signInGate": {
+            "title": "Zum Verwalten von Mitarbeitenden anmelden",
+            "desc": "Dieses Projekt ist mit der Cloud synchronisiert. Melde dich an, um dein Team anzusehen und zu verwalten.",
+            "signIn": "Anmelden"
         }
     },
     "export": {
@@ -969,7 +975,18 @@
         "continueWithApple": "Mit Apple fortfahren",
         "waiting": "Warten auf Browser…",
         "timeout": "Zeitüberschreitung bei der Anmeldung. Bitte erneut versuchen.",
-        "error": "Anmeldung fehlgeschlagen. Bitte erneut versuchen."
+        "error": "Anmeldung fehlgeschlagen. Bitte erneut versuchen.",
+        "bridgeTitle": "Anmelden",
+        "bridgeChecking": "Anmeldeanfrage wird geprüft…",
+        "bridgeLegacy": "Für die Anmeldung mit Google und Apple ist eine neuere Version von Scenarly erforderlich. Nutze vorerst deinen E-Mail-Code und aktualisiere die App, sobald sie im Store verfügbar ist.",
+        "bridgeInvalid": "Dieser Anmeldelink ist abgelaufen oder ungültig. Bitte starte erneut über die Scenarly-App.",
+        "bridgeRedirecting": "Weiterleitung zu {provider}…",
+        "bridgeConfirmCode": "Bestätige vor dem Fortfahren, dass dieser Code mit dem in der Scenarly-App angezeigten Code übereinstimmt.",
+        "bridgeContinueWith": "Mit {provider} fortfahren",
+        "bridgeFinishing": "Anmeldung wird abgeschlossen…",
+        "bridgeDone": "Du bist angemeldet. Du kannst zur Scenarly-App zurückkehren.",
+        "bridgeCompleteError": "Die Anmeldung konnte nicht abgeschlossen werden. Bitte starte erneut über die Scenarly-App.",
+        "bridgeLegacyTitle": "Wichtiger Hinweis"
     },
     "dates": {
         "justNow": "Gerade eben",
@@ -1310,6 +1327,14 @@
         "signedOutHelp": "Melden Sie sich an, um eine Anfrage mit Ihren Kontodaten zu senden, oder nutzen Sie das Kontaktformular auf unserer Website.",
         "signIn": "Anmelden",
         "contactForm": "Kontaktformular"
+    },
+    "about": {
+        "version": "Version",
+        "build": "Build",
+        "platform": "Plattform",
+        "website": "Website",
+        "contact": "Kontakt",
+        "privacyPolicy": "Datenschutzerklärung"
     },
     "updateRequired": {
         "title": "Aktualisierung erforderlich",

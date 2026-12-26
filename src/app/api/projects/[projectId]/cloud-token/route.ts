@@ -4,6 +4,7 @@ import { ForbiddenError, Success, validate } from "@src/lib/utils/api-utils";
 import * as ProjectService from "@src/server/service/project-service";
 import * as CloudLapseService from "@src/server/service/cloud-lapse-service";
 import { CLOUD_TOKEN_TTL_MS } from "@src/lib/cloud/types";
+import { getJwtSecretKey } from "@src/lib/utils/jwt-secret";
 
 import { SignJWT } from "jose";
 import z from "zod";
@@ -24,19 +25,25 @@ async function projectCloudTokenRoute(req: NextRequest, { routeParams, user }: A
     // connects to it (see syncProjectLock).
     await CloudLapseService.syncProjectLock(projectId);
 
+    const nowMs = Date.now();
+    const nowSec = Math.floor(nowMs / 1000);
     const payload = {
         userId: user.id,
         projectId: projectId,
         role: member.role,
+        // Millisecond timestamp from the same server clock used by `/role-update`,
+        // `/blacklist`, and `/allow` so same-second revocations cannot race.
+        issuedAtMs: nowMs,
     };
 
     // Shared with the room's purge tombstone, which has to outlive every token
     // still in circulation when a project is deleted — keep the two derived
     // from one constant so they can never drift apart.
-    const secret = new TextEncoder().encode(process.env.JWT_SECRET!);
+    const secret = getJwtSecretKey();
     const token = await new SignJWT(payload)
         .setProtectedHeader({ alg: "HS256" })
-        .setExpirationTime(Math.floor((Date.now() + CLOUD_TOKEN_TTL_MS) / 1000))
+        .setIssuedAt(nowSec)
+        .setExpirationTime(nowSec + Math.floor(CLOUD_TOKEN_TTL_MS / 1000))
         .sign(secret);
 
     return Success(token);

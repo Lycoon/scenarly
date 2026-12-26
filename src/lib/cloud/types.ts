@@ -17,11 +17,13 @@ export const AWARENESS_CLEANUP_INTERVAL_MS = 30000; // Check every 30 seconds
 /**
  * Lifetime of a project cloud token, issued by `/api/projects/[projectId]/cloud-token`.
  *
- * The WebSocket gate only verifies the JWT — it never re-reads the database —
- * so a token keeps opening connections for this long after the project row is
- * deleted. That window is what a purged room has to defend against.
+ * Kept short (10 minutes) because the WebSocket gate validates the JWT without
+ * querying the database; permission changes and kicks are also persisted in
+ * Durable Object SQLite (`user_auth_state` / `blacklist`) so tokens issued
+ * before a downgrade or re-invite are rejected immediately. A purged room still
+ * keeps its tombstone for at least this long plus slack.
  */
-export const CLOUD_TOKEN_TTL_MS = 60 * 60 * 1000; // 1 hour
+export const CLOUD_TOKEN_TTL_MS = 10 * 60 * 1000; // 10 minutes
 
 /**
  * How long a purged room keeps its tombstone before self-destructing.

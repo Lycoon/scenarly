@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, ReactNode, useCallback, useContext, useMemo, useState } from "react";
+import { createContext, ReactNode, useCallback, useContext, useMemo, useSyncExternalStore } from "react";
 import { UserLanguage } from "@src/lib/utils/types";
 
 import enMessages from "../../messages/en.json";
@@ -37,6 +37,29 @@ const MESSAGES: Record<UserLanguage, typeof enMessages> = {
     hi: hiMessages,
 };
 
+const listeners = new Set<() => void>();
+
+function readStoredLocale(): UserLanguage {
+    try {
+        const stored = window.localStorage.getItem(LOCALE_KEY) as UserLanguage | null;
+        return stored && stored in MESSAGES ? stored : DEFAULT_LOCALE;
+    } catch {
+        return DEFAULT_LOCALE;
+    }
+}
+
+function subscribeLocale(onStoreChange: () => void) {
+    listeners.add(onStoreChange);
+    const onStorage = (e: StorageEvent) => {
+        if (e.key === LOCALE_KEY || e.key === null) onStoreChange();
+    };
+    window.addEventListener("storage", onStorage);
+    return () => {
+        listeners.delete(onStoreChange);
+        window.removeEventListener("storage", onStorage);
+    };
+}
+
 interface LocaleContextValue {
     locale: UserLanguage;
     messages: typeof enMessages;
@@ -50,20 +73,19 @@ const LocaleContext = createContext<LocaleContextValue>({
 });
 
 export function LocaleContextProvider({ children }: { children: ReactNode }) {
-    const [locale, setLocale] = useState<UserLanguage>(() => {
-        if (typeof window === "undefined") return DEFAULT_LOCALE;
-        const stored = window.localStorage.getItem(LOCALE_KEY) as UserLanguage | null;
-        return stored && stored in MESSAGES ? stored : DEFAULT_LOCALE;
-    });
+    // Always hydrate with DEFAULT_LOCALE to match SSR output, then immediately
+    // switch to the stored localStorage locale without triggering a mismatch.
+    const locale = useSyncExternalStore(subscribeLocale, readStoredLocale, () => DEFAULT_LOCALE);
 
-    const setLanguage = useCallback(
-        (lang: UserLanguage) => {
-            if (lang === locale) return;
-            setLocale(lang);
+    const setLanguage = useCallback((lang: UserLanguage) => {
+        if (lang === readStoredLocale()) return;
+        try {
             window.localStorage.setItem(LOCALE_KEY, lang);
-        },
-        [locale],
-    );
+        } catch {
+            return;
+        }
+        listeners.forEach((listener) => listener());
+    }, []);
 
     const value = useMemo(
         () => ({ locale, messages: MESSAGES[locale], setLanguage }),

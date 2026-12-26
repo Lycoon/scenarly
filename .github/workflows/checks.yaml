@@ -178,14 +178,56 @@ jobs:
               if: steps.pw-cache.outputs.cache-hit == 'true'
               run: npx playwright install-deps ${{ matrix.browser }}
 
-            - name: Run benchmarks
-              run: npx vitest bench --project ${{ matrix.browser }}
+            - name: Run current benchmarks
+              run: |
+                  mkdir -p bench-out
+                  BENCH_SHA="${{ github.sha }}" BENCH_REF="${{ github.ref_name }}" npx vitest bench --project ${{ matrix.browser }}
+                  cp bench-results.json bench-out/current.json
+
+            - name: Run baseline benchmarks (same runner)
+              env:
+                  BASE_SHA: ${{ github.event.before }}
+              run: |
+                  ZERO_SHA="0000000000000000000000000000000000000000"
+                  if [ -z "$BASE_SHA" ] || [ "$BASE_SHA" = "$ZERO_SHA" ]; then
+                    echo "::notice title=Benchmark baseline::No previous commit SHA available; skipping baseline comparison."
+                    exit 0
+                  fi
+
+                  if ! git fetch --no-tags --depth=1 origin "$BASE_SHA"; then
+                    echo "::notice title=Benchmark baseline::Previous commit $BASE_SHA is unreachable (e.g. force-push); skipping baseline comparison."
+                    exit 0
+                  fi
+
+                  BASELINE_DIR="$RUNNER_TEMP/bench-baseline"
+                  rm -rf "$BASELINE_DIR"
+                  git worktree add --detach "$BASELINE_DIR" "$BASE_SHA"
+                  cleanup() {
+                    git worktree remove --force "$BASELINE_DIR" 2>/dev/null || rm -rf "$BASELINE_DIR"
+                  }
+                  trap cleanup EXIT
+
+                  if git diff --quiet "$BASE_SHA" HEAD -- package-lock.json; then
+                    ln -s "$GITHUB_WORKSPACE/node_modules" "$BASELINE_DIR/node_modules"
+                  else
+                    echo "::notice title=Benchmark baseline::package-lock.json changed; installing baseline dependencies."
+                    if ! (cd "$BASELINE_DIR" && npm ci); then
+                      echo "::warning title=Benchmark baseline::Failed to install baseline dependencies; skipping baseline comparison."
+                      exit 0
+                    fi
+                  fi
+
+                  if (cd "$BASELINE_DIR" && BENCH_SHA="$BASE_SHA" BENCH_REF="${{ github.ref_name }}" npx vitest bench --project ${{ matrix.browser }}) && [ -f "$BASELINE_DIR/bench-results.json" ]; then
+                    cp "$BASELINE_DIR/bench-results.json" bench-out/baseline.json
+                  else
+                    echo "::warning title=Benchmark baseline::Baseline benchmark run failed; skipping baseline comparison."
+                  fi
 
             - name: Upload benchmark results
               uses: actions/upload-artifact@v4
               with:
                   name: bench-results-${{ matrix.browser }}
-                  path: bench-results.json
+                  path: bench-out
                   retention-days: 90
                   overwrite: true
 
@@ -199,7 +241,6 @@ jobs:
               uses: actions/setup-node@v6
               with:
                   node-version: "25.2.1"
-                  cache: "npm"
 
             - name: Download chromium results
               uses: actions/download-artifact@v4
@@ -213,29 +254,30 @@ jobs:
                   name: bench-results-webkit
                   path: bench-current-webkit
 
-            - name: Merge current results
-              run: node scripts/merge-bench.mjs bench-current-chromium/bench-results.json bench-current-webkit/bench-results.json > bench-results.json
-
-            - name: Download previous benchmark baseline
-              uses: dawidd6/action-download-artifact@v9
-              continue-on-error: true
-              with:
-                  name: bench-results
-                  path: bench-baseline
-                  workflow: checks.yaml
-                  branch: ${{ github.ref_name }}
-                  if_no_artifact_found: warn
+            - name: Merge current and baseline results
+              run: |
+                  node scripts/merge-bench.mjs bench-current-chromium/current.json bench-current-webkit/current.json > bench-results.json
+                  baseline_files=()
+                  [ -f bench-current-chromium/baseline.json ] && baseline_files+=(bench-current-chromium/baseline.json)
+                  [ -f bench-current-webkit/baseline.json ] && baseline_files+=(bench-current-webkit/baseline.json)
+                  if [ "${#baseline_files[@]}" -gt 0 ]; then
+                    node scripts/merge-bench.mjs "${baseline_files[@]}" > bench-baseline.json
+                  fi
 
             - name: Compare and report
               run: |
-                  if [ -f bench-baseline/bench-results.json ]; then
-                    node scripts/compare-bench.mjs bench-baseline/bench-results.json bench-results.json >> $GITHUB_STEP_SUMMARY
+                  if [ -f bench-baseline.json ]; then
+                    node scripts/compare-bench.mjs --warn-only --same-runner bench-baseline.json bench-results.json >> "$GITHUB_STEP_SUMMARY"
                   else
-                    echo "<h2>Benchmark Results</h2><p>No baseline found — results uploaded as the new baseline.</p>" >> $GITHUB_STEP_SUMMARY
+                    {
+                      echo "## Benchmark Results"
+                      echo ""
+                      echo "> [!NOTE]"
+                      echo "> No same-runner baseline was available for this push — current results were uploaded as \`bench-results\`."
+                    } >> "$GITHUB_STEP_SUMMARY"
                   fi
-              continue-on-error: true
 
-            - name: Upload merged benchmark results as new baseline
+            - name: Upload merged benchmark results
               uses: actions/upload-artifact@v4
               with:
                   name: bench-results

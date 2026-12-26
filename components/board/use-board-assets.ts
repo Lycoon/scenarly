@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { ProjectContext } from "@src/context/ProjectContext";
 import { BoardCardData } from "@src/lib/project/project-state";
 import { importAudioFile, importImageFile, syncAssetToCloud } from "@src/lib/assets/asset-store";
+import { isAllowedAudioMime, isAllowedImageMime } from "@src/lib/assets/asset-mime";
 import { CloudPlanRequiredError, CloudQuotaError } from "@src/lib/assets/cloud-asset-sync";
 import { createAudioCard, createImageCard } from "./board-cards";
 import { useAudioRecorder } from "./use-audio-recorder";
@@ -128,7 +129,7 @@ export function useBoardAssets(
             if (isReadOnly || !projectId) return;
 
             const files = Array.from(e.dataTransfer.files).filter(
-                (f) => f.type.startsWith("image/") || f.type.startsWith("audio/"),
+                (f) => isAllowedImageMime(f.type) || isAllowedAudioMime(f.type),
             );
             if (files.length === 0) return;
 
@@ -139,7 +140,7 @@ export function useBoardAssets(
                 const x = drop.x + created.length * DROP_STAGGER;
                 const y = drop.y + created.length * DROP_STAGGER;
                 try {
-                    if (file.type.startsWith("audio/")) {
+                    if (isAllowedAudioMime(file.type)) {
                         const { hash } = await importAudioFile(projectId, file);
                         created.push(createAudioCard(hash, x, y));
                     } else {

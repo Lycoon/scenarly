@@ -412,14 +412,15 @@
             "withdrawDone": "Tu desistimiento está confirmado y tu suscripción ha terminado. Se reembolsarán {refund} a tu método de pago en un plazo de 14 días. Se ha enviado una confirmación a {email}.",
             "withdrawError": "El desistimiento ha fallado. Inténtalo de nuevo o escribe a contact@scenarly.com.",
             "alreadySubscribed": "Esta cuenta ya tiene una suscripción activa.",
-            "appleTerms": "Se renueva automáticamente al precio indicado hasta que se cancele en los ajustes de tu ID de Apple, al menos 24 horas antes del final del periodo en curso.",
-            "googleTerms": "Se renueva automáticamente al precio indicado hasta que se cancele desde tus suscripciones de Google Play.",
+            "appleTerms": "Se renueva automáticamente hasta cancelarse en los ajustes del ID de Apple, al menos 24 h antes de la renovación.",
+            "googleTerms": "Se renueva automáticamente hasta cancelarse en Google Play.",
             "termsLink": "Condiciones de uso",
             "privacyLink": "Política de privacidad",
             "purchasing": "Comprando...",
             "activeBadge": "Activo",
             "upgradeBtn": "Suscribirse",
-            "upgradeBtnPrice": "Suscribirse — {price} / {period}",
+            "pricePerPeriod": "{price} / {period}",
+            "signInToSubscribe": "Inicia sesión para suscribirte",
             "cancelConfirm": "Tu acceso a {plan} permanece activo hasta {date}. ¿Cancelar de todos modos?",
             "cancelNo": "Mantener {plan}",
             "welcome": "Ya estás suscrito a Scenarly {plan}. ¡Bienvenido!",
@@ -598,6 +599,11 @@
             "upgrade": "Actualizar a Cloud",
             "signInAndUpgrade": "Iniciar sesión y actualizar",
             "upload": "Subir a la nube"
+        },
+        "signInGate": {
+            "title": "Inicia sesión para gestionar colaboradores",
+            "desc": "Este proyecto está sincronizado con la nube. Inicia sesión para ver y gestionar tu equipo.",
+            "signIn": "Iniciar sesión"
         }
     },
     "export": {
@@ -968,7 +974,18 @@
         "continueWithApple": "Continuar con Apple",
         "waiting": "Esperando al navegador…",
         "timeout": "Tiempo de espera agotado. Por favor, inténtalo de nuevo.",
-        "error": "Error al iniciar sesión. Por favor, inténtalo de nuevo."
+        "error": "Error al iniciar sesión. Por favor, inténtalo de nuevo.",
+        "bridgeTitle": "Iniciar sesión",
+        "bridgeChecking": "Comprobando solicitud de inicio de sesión…",
+        "bridgeLegacy": "El inicio de sesión con Google y Apple requiere una versión más reciente de Scenarly. Usa tu código de correo por ahora y actualiza cuando esté disponible en tu tienda.",
+        "bridgeInvalid": "Este enlace de inicio de sesión ha caducado o no es válido. Vuelve a empezar desde la app de Scenarly.",
+        "bridgeRedirecting": "Redirigiendo a {provider}…",
+        "bridgeConfirmCode": "Confirma que este código coincide con el que aparece en la app de Scenarly antes de continuar.",
+        "bridgeContinueWith": "Continuar con {provider}",
+        "bridgeFinishing": "Finalizando inicio de sesión…",
+        "bridgeDone": "Has iniciado sesión. Ya puedes volver a la app de Scenarly.",
+        "bridgeCompleteError": "No se pudo completar el inicio de sesión. Vuelve a empezar desde la app de Scenarly.",
+        "bridgeLegacyTitle": "Aviso importante"
     },
     "dates": {
         "justNow": "Recién",
@@ -1309,6 +1326,14 @@
         "signedOutHelp": "Inicia sesión para enviar una solicitud con los datos de tu cuenta, o usa el formulario de contacto de nuestra web.",
         "signIn": "Iniciar sesión",
         "contactForm": "Formulario de contacto"
+    },
+    "about": {
+        "version": "Versión",
+        "build": "Compilación",
+        "platform": "Plataforma",
+        "website": "Sitio web",
+        "contact": "Contacto",
+        "privacyPolicy": "Política de privacidad"
     },
     "updateRequired": {
         "title": "Actualización necesaria",

@@ -11,6 +11,7 @@
 import type { ProjectState } from "../project/project-state";
 import { getStorageProvider } from "../persistence/storage-provider/storage-provider";
 import { sha256Hex } from "./asset-hash";
+import { isAllowedAudioMime, isAllowedImageMime, normalizeAssetMime } from "./asset-mime";
 import { collectReferencedHashes } from "./asset-refs";
 import type { ProjectAssetInfo } from "./cloud-asset-sync";
 
@@ -111,9 +112,13 @@ async function decodeImageSize(file: Blob): Promise<{ width: number; height: num
  * {@link syncAssetToCloud}) so the card can appear immediately and render offline.
  */
 export async function importImageFile(projectId: string, file: File): Promise<AssetMeta> {
+    const mime = normalizeAssetMime(file.type || "image/png");
+    if (!mime || !isAllowedImageMime(mime)) {
+        throw new Error(`Unsupported image type: ${file.type || "unknown"}`);
+    }
+
     const buffer = await file.arrayBuffer();
     const hash = await sha256Hex(buffer);
-    const mime = file.type || "image/png";
 
     const provider = await getStorageProvider();
 
@@ -138,11 +143,6 @@ export async function importImageFile(projectId: string, file: File): Promise<As
     return { hash, mime, width, height };
 }
 
-/** The base mime type without any `;codecs=...` parameters. */
-function baseMime(mime: string): string {
-    return mime.split(";")[0].trim();
-}
-
 /**
  * Store an audio file (a recording or a dropped file) for a project and return
  * its metadata. Like {@link importImageFile} but audio has no intrinsic pixel
@@ -156,9 +156,13 @@ export async function importAudioFile(
     file: Blob,
     mime?: string,
 ): Promise<AssetMeta> {
+    const resolvedMime = normalizeAssetMime(mime || file.type || "audio/mp4");
+    if (!resolvedMime || !isAllowedAudioMime(resolvedMime)) {
+        throw new Error(`Unsupported audio type: ${mime || file.type || "unknown"}`);
+    }
+
     const buffer = await file.arrayBuffer();
     const hash = await sha256Hex(buffer);
-    const resolvedMime = baseMime(mime || file.type || "audio/mp4");
 
     const provider = await getStorageProvider();
 
@@ -263,5 +267,7 @@ export async function loadAssetObjectUrl(projectId: string, hash: string): Promi
     }
 
     if (!asset) return null;
-    return URL.createObjectURL(new Blob([asset.data], { type: asset.mime }));
+    const safeMime = normalizeAssetMime(asset.mime);
+    if (!safeMime) return null;
+    return URL.createObjectURL(new Blob([asset.data], { type: safeMime }));
 }

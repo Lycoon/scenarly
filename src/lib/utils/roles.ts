@@ -11,13 +11,19 @@ const ROLES: Record<ProjectRole, number> = {
     OWNER: 100,
 };
 
-export function hasRoleOrGreater(userRole: ProjectRole, requiredRole: ProjectRole) {
-    const userLevel = ROLES[userRole] || 0;
-    const requiredLevel = ROLES[requiredRole] || 0;
-    return userLevel >= requiredLevel;
+export function roleLevel(role: ProjectRole): number {
+    return ROLES[role] ?? 0;
+}
+
+export function hasRoleOrGreater(userRole: ProjectRole, requiredRole: ProjectRole): boolean {
+    return roleLevel(userRole) >= roleLevel(requiredRole);
+}
+
+export function hasRoleGreaterThan(userRole: ProjectRole, otherRole: ProjectRole): boolean {
+    return roleLevel(userRole) > roleLevel(otherRole);
 }
 
 export function isValid(role: unknown): boolean {
-    if (typeof role === "string") return Object.keys(ROLES).includes(role);
+    if (typeof role === "string") return Object.hasOwn(ROLES, role);
     return false;
 }

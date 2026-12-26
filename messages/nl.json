@@ -412,14 +412,15 @@
             "withdrawDone": "Je herroeping is bevestigd en je abonnement is beëindigd. {refund} wordt binnen 14 dagen teruggestort op je betaalmethode. Er is een bevestiging gestuurd naar {email}.",
             "withdrawError": "De herroeping is mislukt. Probeer het opnieuw of mail naar contact@scenarly.com.",
             "alreadySubscribed": "Dit account heeft al een actief abonnement.",
-            "appleTerms": "Wordt automatisch verlengd tegen de getoonde prijs totdat het ten minste 24 uur voor het einde van de huidige periode wordt opgezegd in je Apple ID-instellingen.",
-            "googleTerms": "Wordt automatisch verlengd tegen de getoonde prijs totdat het wordt opgezegd in je Google Play-abonnementen.",
+            "appleTerms": "Wordt automatisch verlengd tot opzegging in je Apple ID-instellingen, minstens 24 uur voor verlenging.",
+            "googleTerms": "Wordt automatisch verlengd tot opzegging in Google Play.",
             "termsLink": "Gebruiksvoorwaarden",
             "privacyLink": "Privacybeleid",
             "purchasing": "Aankoop verwerken...",
             "activeBadge": "Actief",
             "upgradeBtn": "Abonneren",
-            "upgradeBtnPrice": "Abonneren — {price} / {period}",
+            "pricePerPeriod": "{price} / {period}",
+            "signInToSubscribe": "Log in om te abonneren",
             "cancelConfirm": "Toegang tot {plan} blijft actief tot {date}. Toch opzeggen?",
             "cancelNo": "{plan} behouden",
             "welcome": "Je bent nu geabonneerd op Scenarly {plan}. Welkom!",
@@ -598,6 +599,11 @@
             "upgrade": "Upgraden naar Cloud",
             "signInAndUpgrade": "Inloggen en upgraden",
             "upload": "Uploaden naar cloud"
+        },
+        "signInGate": {
+            "title": "Log in om medewerkers te beheren",
+            "desc": "Dit project wordt gesynchroniseerd met de cloud. Log in om je team te bekijken en te beheren.",
+            "signIn": "Inloggen"
         }
     },
     "export": {
@@ -968,7 +974,18 @@
         "continueWithApple": "Doorgaan met Apple",
         "waiting": "Wachten op browser…",
         "timeout": "Inloggen verlopen. Probeer het opnieuw.",
-        "error": "Inloggen mislukt. Probeer het opnieuw."
+        "error": "Inloggen mislukt. Probeer het opnieuw.",
+        "bridgeTitle": "Inloggen",
+        "bridgeChecking": "Inlogverzoek controleren…",
+        "bridgeLegacy": "Inloggen met Google en Apple vereist een nieuwere versie van Scenarly. Gebruik voorlopig je e-mailcode en werk de app bij zodra deze beschikbaar is in je store.",
+        "bridgeInvalid": "Deze inloglink is verlopen of ongeldig. Begin opnieuw vanuit de Scenarly-app.",
+        "bridgeRedirecting": "Doorsturen naar {provider}…",
+        "bridgeConfirmCode": "Controleer voordat je doorgaat of deze code overeenkomt met de code in de Scenarly-app.",
+        "bridgeContinueWith": "Doorgaan met {provider}",
+        "bridgeFinishing": "Inloggen voltooien…",
+        "bridgeDone": "Je bent ingelogd. Je kunt terugkeren naar de Scenarly-app.",
+        "bridgeCompleteError": "Het inloggen kon niet worden voltooid. Begin opnieuw vanuit de Scenarly-app.",
+        "bridgeLegacyTitle": "Belangrijke melding"
     },
     "dates": {
         "justNow": "Zojuist",
@@ -1309,6 +1326,14 @@
         "signedOutHelp": "Log in om een aanvraag te versturen met je accountgegevens meegestuurd, of gebruik het contactformulier op onze website.",
         "signIn": "Inloggen",
         "contactForm": "Contactformulier"
+    },
+    "about": {
+        "version": "Versie",
+        "build": "Build",
+        "platform": "Platform",
+        "website": "Website",
+        "contact": "Contact",
+        "privacyPolicy": "Privacybeleid"
     },
     "updateRequired": {
         "title": "Update vereist",

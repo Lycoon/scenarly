@@ -2,7 +2,7 @@ import { ProjectCreation, ProjectUpdate } from "../../lib/utils/types";
 import { Prisma, ProjectRole } from "../../generated/client/client";
 import prisma from "../db";
 
-import { ConflictError } from "@src/lib/utils/api-utils";
+import { ConflictError, StorageQuotaExceededError } from "@src/lib/utils/api-utils";
 import type { CloudLock } from "@src/lib/cloud-lapse";
 
 const projectMembershipSelect = {
@@ -374,6 +374,44 @@ export class ProjectRepository {
 
     createAsset(asset: { projectId: string; hash: string; mime: string; size: number; width: number; height: number }) {
         return prisma.projectAsset.create({ data: asset });
+    }
+
+    /**
+     * Atomically check quota and reserve the asset tracking row under the
+     * owner's row lock so concurrent uploads across all projects owned by
+     * `ownerId` cannot race past `quotaBytes`.
+     */
+    async reserveAsset(
+        ownerId: string,
+        asset: { projectId: string; hash: string; mime: string; size: number; width: number; height: number },
+        quotaBytes: number,
+    ): Promise<"deduped" | "reserved"> {
+        try {
+            return await prisma.$transaction(async (tx) => {
+                await tx.$queryRaw`SELECT id FROM "User" WHERE id = ${ownerId} FOR UPDATE`;
+                const existing = await tx.projectAsset.findUnique({
+                    where: { projectId_hash: { projectId: asset.projectId, hash: asset.hash } },
+                    select: { hash: true },
+                });
+                if (existing) return "deduped";
+
+                const agg = await tx.projectAsset.aggregate({
+                    _sum: { size: true },
+                    where: { project: { members: { some: { userId: ownerId, role: ProjectRole.OWNER } } } },
+                });
+                if ((agg._sum.size ?? 0) + asset.size > quotaBytes) {
+                    throw new StorageQuotaExceededError();
+                }
+
+                await tx.projectAsset.create({ data: asset });
+                return "reserved";
+            });
+        } catch (e) {
+            if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") {
+                return "deduped";
+            }
+            throw e;
+        }
     }
 
     listAssetHashes(projectId: string) {

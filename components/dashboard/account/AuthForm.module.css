@@ -227,3 +227,20 @@
     justify-content: center;
     gap: 10px;
 }
+
+.bridgeCodeBox {
+    margin-top: 10px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: var(--secondary);
+    border: 1px solid var(--separator);
+    text-align: center;
+}
+
+.bridgeCodeValue {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--primary-text);
+}

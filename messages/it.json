@@ -412,14 +412,15 @@
             "withdrawDone": "Il tuo recesso è confermato e il tuo abbonamento è terminato. {refund} verranno rimborsati sul tuo metodo di pagamento entro 14 giorni. È stata inviata una conferma a {email}.",
             "withdrawError": "Recesso non riuscito. Riprova o scrivi a contact@scenarly.com.",
             "alreadySubscribed": "Questo account ha già un abbonamento attivo.",
-            "appleTerms": "Si rinnova automaticamente al prezzo mostrato finché non viene annullato nelle impostazioni del tuo ID Apple, almeno 24 ore prima della fine del periodo corrente.",
-            "googleTerms": "Si rinnova automaticamente al prezzo mostrato finché non viene annullato nei tuoi abbonamenti Google Play.",
+            "appleTerms": "Si rinnova automaticamente fino all'annullamento nelle impostazioni dell'ID Apple, almeno 24 ore prima del rinnovo.",
+            "googleTerms": "Si rinnova automaticamente fino all'annullamento su Google Play.",
             "termsLink": "Termini di utilizzo",
             "privacyLink": "Informativa sulla privacy",
             "purchasing": "Acquisto in corso...",
             "activeBadge": "Attivo",
             "upgradeBtn": "Abbonati",
-            "upgradeBtnPrice": "Abbonati — {price} / {period}",
+            "pricePerPeriod": "{price} / {period}",
+            "signInToSubscribe": "Accedi per abbonarti",
             "cancelConfirm": "L'accesso a {plan} resta attivo fino al {date}. Annullare comunque?",
             "cancelNo": "Mantieni {plan}",
             "welcome": "Ora sei abbonato a Scenarly {plan}. Benvenuto!",
@@ -598,6 +599,11 @@
             "upgrade": "Passa a Cloud",
             "signInAndUpgrade": "Accedi e aggiorna",
             "upload": "Carica sul cloud"
+        },
+        "signInGate": {
+            "title": "Accedi per gestire i collaboratori",
+            "desc": "Questo progetto è sincronizzato con il cloud. Accedi per vedere e gestire il tuo team.",
+            "signIn": "Accedi"
         }
     },
     "export": {
@@ -968,7 +974,18 @@
         "continueWithApple": "Continua con Apple",
         "waiting": "In attesa del browser…",
         "timeout": "Accesso scaduto. Riprova.",
-        "error": "Accesso non riuscito. Riprova."
+        "error": "Accesso non riuscito. Riprova.",
+        "bridgeTitle": "Accedi",
+        "bridgeChecking": "Verifica della richiesta di accesso…",
+        "bridgeLegacy": "L’accesso con Google e Apple richiede una versione più recente di Scenarly. Usa il codice e-mail per ora e aggiorna l’app appena disponibile nello store.",
+        "bridgeInvalid": "Questo link di accesso è scaduto o non è valido. Ricomincia dall’app Scenarly.",
+        "bridgeRedirecting": "Reindirizzamento a {provider}…",
+        "bridgeConfirmCode": "Conferma che questo codice corrisponda a quello mostrato nell’app Scenarly prima di continuare.",
+        "bridgeContinueWith": "Continua con {provider}",
+        "bridgeFinishing": "Completamento dell’accesso…",
+        "bridgeDone": "Accesso effettuato. Puoi tornare all’app Scenarly.",
+        "bridgeCompleteError": "Impossibile completare l’accesso. Ricomincia dall’app Scenarly.",
+        "bridgeLegacyTitle": "Avviso importante"
     },
     "dates": {
         "justNow": "Proprio ora",
@@ -1309,6 +1326,14 @@
         "signedOutHelp": "Accedi per inviare una richiesta con i dettagli del tuo account allegati oppure usa il modulo di contatto sul nostro sito web.",
         "signIn": "Accedi",
         "contactForm": "Modulo di contatto"
+    },
+    "about": {
+        "version": "Versione",
+        "build": "Build",
+        "platform": "Piattaforma",
+        "website": "Sito web",
+        "contact": "Contatti",
+        "privacyPolicy": "Informativa sulla privacy"
     },
     "updateRequired": {
         "title": "Aggiornamento richiesto",

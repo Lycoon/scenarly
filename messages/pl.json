@@ -412,14 +412,15 @@
             "withdrawDone": "Twoje odstąpienie zostało potwierdzone, a subskrypcja zakończona. {refund} zostanie zwrócone na Twoją metodę płatności w ciągu 14 dni. Potwierdzenie wysłano na {email}.",
             "withdrawError": "Odstąpienie nie powiodło się. Spróbuj ponownie lub napisz na contact@scenarly.com.",
             "alreadySubscribed": "To konto ma już aktywną subskrypcję.",
-            "appleTerms": "Odnawia się automatycznie w podanej cenie, dopóki nie zostanie anulowana w ustawieniach Apple ID co najmniej 24 godziny przed końcem bieżącego okresu.",
-            "googleTerms": "Odnawia się automatycznie w podanej cenie, dopóki nie zostanie anulowana w subskrypcjach Google Play.",
+            "appleTerms": "Odnawia się automatycznie do anulowania w ustawieniach Apple ID co najmniej 24 godz. przed odnowieniem.",
+            "googleTerms": "Odnawia się automatycznie do anulowania w Google Play.",
             "termsLink": "Warunki użytkowania",
             "privacyLink": "Polityka prywatności",
             "purchasing": "Zakup w toku...",
             "activeBadge": "Aktywny",
             "upgradeBtn": "Subskrybuj",
-            "upgradeBtnPrice": "Subskrybuj — {price} / {period}",
+            "pricePerPeriod": "{price} / {period}",
+            "signInToSubscribe": "Zaloguj się, aby subskrybować",
             "cancelConfirm": "Dostęp {plan} pozostaje aktywny do {date}. Anulować mimo to?",
             "cancelNo": "Zachowaj {plan}",
             "welcome": "Subskrybujesz teraz Scenarly {plan}. Witamy!",
@@ -598,6 +599,11 @@
             "upgrade": "Przejdź na Cloud",
             "signInAndUpgrade": "Zaloguj się i przejdź na Cloud",
             "upload": "Wyślij do chmury"
+        },
+        "signInGate": {
+            "title": "Zaloguj się, aby zarządzać współpracownikami",
+            "desc": "Ten projekt jest zsynchronizowany z chmurą. Zaloguj się, aby wyświetlić i zarządzać zespołem.",
+            "signIn": "Zaloguj się"
         }
     },
     "export": {
@@ -968,7 +974,18 @@
         "continueWithApple": "Kontynuuj z Apple",
         "waiting": "Oczekiwanie na przeglądarkę…",
         "timeout": "Czas logowania upłynął. Spróbuj ponownie.",
-        "error": "Logowanie nie powiodło się. Spróbuj ponownie."
+        "error": "Logowanie nie powiodło się. Spróbuj ponownie.",
+        "bridgeTitle": "Logowanie",
+        "bridgeChecking": "Sprawdzanie żądania logowania…",
+        "bridgeLegacy": "Logowanie przez Google i Apple wymaga nowszej wersji Scenarly. Na razie użyj kodu e-mail i zaktualizuj aplikację, gdy będzie dostępna w sklepie.",
+        "bridgeInvalid": "Ten link logowania wygasł lub jest nieprawidłowy. Zacznij ponownie z aplikacji Scenarly.",
+        "bridgeRedirecting": "Przekierowywanie do {provider}…",
+        "bridgeConfirmCode": "Przed kontynuowaniem upewnij się, że ten kod zgadza się z kodem wyświetlanym w aplikacji Scenarly.",
+        "bridgeContinueWith": "Kontynuuj z {provider}",
+        "bridgeFinishing": "Kończenie logowania…",
+        "bridgeDone": "Zalogowano pomyślnie. Możesz wrócić do aplikacji Scenarly.",
+        "bridgeCompleteError": "Nie udało się dokończyć logowania. Zacznij ponownie z aplikacji Scenarly.",
+        "bridgeLegacyTitle": "Ważna informacja"
     },
     "dates": {
         "justNow": "Przed chwilą",
@@ -1309,6 +1326,14 @@
         "signedOutHelp": "Zaloguj się, aby wysłać zgłoszenie z danymi konta, lub skorzystaj z formularza kontaktowego na naszej stronie.",
         "signIn": "Zaloguj się",
         "contactForm": "Formularz kontaktowy"
+    },
+    "about": {
+        "version": "Wersja",
+        "build": "Kompilacja",
+        "platform": "Platforma",
+        "website": "Strona internetowa",
+        "contact": "Kontakt",
+        "privacyPolicy": "Polityka prywatności"
     },
     "updateRequired": {
         "title": "Wymagana aktualizacja",

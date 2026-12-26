@@ -412,14 +412,15 @@
             "withdrawDone": "철회가 확인되어 구독이 종료되었습니다. {refund}은(는) 14일 이내에 결제 수단으로 환불됩니다. 확인 메일을 {email}(으)로 보냈습니다.",
             "withdrawError": "철회에 실패했습니다. 다시 시도하거나 contact@scenarly.com으로 문의해 주세요.",
             "alreadySubscribed": "이 계정에는 이미 활성 구독이 있습니다.",
-            "appleTerms": "표시된 가격으로 자동 갱신되며, 현재 기간 종료 24시간 전까지 Apple ID 설정에서 취소할 수 있습니다.",
-            "googleTerms": "표시된 가격으로 자동 갱신되며, Google Play 정기 결제에서 취소할 수 있습니다.",
+            "appleTerms": "갱신 24시간 전까지 Apple ID 설정에서 취소하지 않으면 자동 갱신됩니다.",
+            "googleTerms": "Google Play에서 취소하지 않으면 자동 갱신됩니다.",
             "termsLink": "이용 약관",
             "privacyLink": "개인정보 처리방침",
             "purchasing": "구매 중...",
             "activeBadge": "활성",
             "upgradeBtn": "구독하기",
-            "upgradeBtnPrice": "구독하기 — {price} / {period}",
+            "pricePerPeriod": "{price} / {period}",
+            "signInToSubscribe": "구독하려면 로그인하세요",
             "cancelConfirm": "{plan} 이용은 {date}까지 유지됩니다. 그래도 취소하시겠습니까?",
             "cancelNo": "{plan} 유지",
             "welcome": "Scenarly {plan}를 구독하셨습니다. 환영합니다!",
@@ -598,6 +599,11 @@
             "upgrade": "Cloud로 업그레이드",
             "signInAndUpgrade": "로그인하고 업그레이드",
             "upload": "클라우드에 업로드"
+        },
+        "signInGate": {
+            "title": "공동 작업자를 관리하려면 로그인하세요",
+            "desc": "이 프로젝트는 클라우드와 동기화되어 있습니다. 팀을 확인하고 관리하려면 로그인하세요.",
+            "signIn": "로그인"
         }
     },
     "export": {
@@ -968,7 +974,18 @@
         "continueWithApple": "Apple로 계속",
         "waiting": "브라우저를 기다리는 중…",
         "timeout": "로그인 시간이 초과되었습니다. 다시 시도해 주세요.",
-        "error": "로그인에 실패했습니다. 다시 시도해 주세요."
+        "error": "로그인에 실패했습니다. 다시 시도해 주세요.",
+        "bridgeTitle": "로그인",
+        "bridgeChecking": "로그인 요청을 확인하는 중…",
+        "bridgeLegacy": "Google 및 Apple 로그인은 최신 버전의 Scenarly가 필요합니다. 당분간 이메일 코드를 이용해 주시고, 스토어에 출시되면 업데이트해 주세요.",
+        "bridgeInvalid": "이 로그인 링크는 만료되었거나 유효하지 않습니다. Scenarly 앱에서 다시 시작해 주세요.",
+        "bridgeRedirecting": "{provider}(으)로 이동하는 중…",
+        "bridgeConfirmCode": "계속하기 전에 이 코드가 Scenarly 앱에 표시된 코드와 일치하는지 확인해 주세요.",
+        "bridgeContinueWith": "{provider}(으)로 계속",
+        "bridgeFinishing": "로그인을 완료하는 중…",
+        "bridgeDone": "로그인되었습니다. Scenarly 앱으로 돌아가셔도 됩니다.",
+        "bridgeCompleteError": "로그인을 완료할 수 없습니다. Scenarly 앱에서 다시 시작해 주세요.",
+        "bridgeLegacyTitle": "중요 안내"
     },
     "dates": {
         "justNow": "방금 전",
@@ -1309,6 +1326,14 @@
         "signedOutHelp": "로그인하면 계정 정보를 첨부해 문의를 보낼 수 있습니다. 또는 웹사이트의 문의 양식을 이용해 주세요.",
         "signIn": "로그인",
         "contactForm": "문의 양식"
+    },
+    "about": {
+        "version": "버전",
+        "build": "빌드",
+        "platform": "플랫폼",
+        "website": "웹사이트",
+        "contact": "문의",
+        "privacyPolicy": "개인정보 처리방침"
     },
     "updateRequired": {
         "title": "업데이트 필요",

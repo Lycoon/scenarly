@@ -13,15 +13,16 @@ const QuerySchema = z.object({
 /**
  * GET `/projects/[projectId]/members`
  *
- * Returns project memberships associated projectId
+ * Returns project memberships associated with projectId. Any project member may read.
  */
-async function getProjectMemberships(req: NextRequest, { routeParams }: AuthApiContext) {
+async function getProjectMemberships(req: NextRequest, { routeParams, user }: AuthApiContext) {
     const { projectId } = validate(QuerySchema, routeParams);
-    const collaborators = await ProjectService.getCollaborators(projectId);
-    if (!collaborators) {
+    const membership = await ProjectService.getMembership(projectId, user.id);
+    if (!membership) {
         throw new ProjectNotFoundError();
     }
 
+    const collaborators = await ProjectService.getCollaborators(projectId);
     return Success(collaborators);
 }
 

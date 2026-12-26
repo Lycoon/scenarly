@@ -11,12 +11,20 @@
 .header {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 10px;
 }
 
 .planName {
     font-size: 1rem;
     font-weight: 700;
+    color: var(--primary-text);
+}
+
+.planPrice {
+    margin-left: auto;
+    font-size: 0.9rem;
+    font-weight: 600;
     color: var(--primary-text);
 }
 
@@ -180,13 +188,17 @@
     margin: 0;
 }
 
-/* Auto-renewal terms shown under the App Store purchase button. */
+/* Auto-renewal terms (below the card) and Stripe withdrawal hint. */
 .legalText {
     font-size: 0.72rem;
     color: var(--secondary-text);
     line-height: 1.5;
     margin: -6px 0 0 0;
     opacity: 0.85;
+}
+
+.list > .legalText {
+    margin: 0;
 }
 
 .legalText a {
@@ -287,9 +299,9 @@
     min-width: 0;
 }
 
-/* The purchase button's labels — one per period plus the busy text — all sit
-   in this single grid cell, the current one visible and the rest hidden but
-   still laid out. The cell is as wide and tall as the widest of them, so the
+/* The purchase button's labels — the subscribe label and the busy text — sit
+   in this single grid cell, the current one visible and the other hidden but
+   still laid out. The cell is as wide and tall as the wider of them, so the
    button holds one size whichever is shown, and the arrow after it never
    moves. The `minmax(0, 1fr)` column lets the cell shrink below its labels'
    width on narrow phones, where each label then clips with its own ellipsis. */
@@ -415,8 +427,7 @@
 /* Yearly is the toggle's right-hand column, so the hint is centred under
    the 75% mark of the toggle's width. It is out of flow so picking a period
    never moves anything — it hangs over the card's bottom edge, by design.
-   The z-index keeps it above what it hangs across: the legal text below the
-   row has an opacity, which would otherwise paint it over the hint.
+   The z-index keeps it above anything adjacent below the card.
    The arrow (below) reaches 5px above the box, with 3px clear of the toggle. */
 .periodHint {
     position: absolute;

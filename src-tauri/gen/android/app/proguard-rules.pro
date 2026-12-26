@@ -20,7 +20,8 @@
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
 
-# Called from Rust via JNI (src-tauri/src/store_review.rs)
+# Called from Rust via JNI (src-tauri/src/store_review.rs, android_oauth.rs)
 -keepclassmembers class app.scriptio.staging.MainActivity {
     public static void requestInAppReview();
+    public static java.lang.String takeOAuthCallback();
 }

@@ -3,7 +3,7 @@
 import { RefObject, useContext, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { DashboardContext } from "@src/context/DashboardContext";
-import { useCookieUser, useDismissOnOutsidePress, useFormatTimestamp } from "@src/lib/utils/hooks";
+import { useDismissOnOutsidePress, useFormatTimestamp } from "@src/lib/utils/hooks";
 import {
     X,
     Save,
@@ -44,13 +44,11 @@ type SavesMode = "loading" | "cloud" | "local";
 const SavesPanel = ({ projectId, isOpen, onClose, hasCloudPlan, triggerRef }: SavesPanelProps) => {
     const t = useTranslations("saves");
     const { openDashboard } = useContext(DashboardContext);
-    const { user } = useCookieUser();
-    const isSignedIn = !!user;
     const formatDate = useFormatTimestamp();
 
     const handleUpgrade = () => {
         onClose();
-        openDashboard(isSignedIn ? "Subscription" : "Auth", { fromMenu: true });
+        openDashboard("Subscription", { fromMenu: true });
     };
 
     const [mode, setMode] = useState<SavesMode>("loading");
@@ -209,7 +207,7 @@ const SavesPanel = ({ projectId, isOpen, onClose, hasCloudPlan, triggerRef }: Sa
                     <p className={styles.cloud_gate_title}>{t("cloudRequired")}</p>
                     <p className={styles.cloud_gate_desc}>{t("cloudRequiredDesc")}</p>
                     <button className={styles.cloud_gate_btn} onClick={handleUpgrade}>
-                        {isSignedIn ? t("upgradeBtn") : t("signInAndUpgrade")}
+                        {t("upgradeBtn")}
                     </button>
                 </div>
             </div>

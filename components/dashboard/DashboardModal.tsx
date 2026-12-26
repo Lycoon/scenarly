@@ -26,7 +26,7 @@ import AboutSettings from "./AboutSettings";
 import HelpSettings from "./HelpSettings";
 
 const DashboardModal = () => {
-    const { isOpen, closeDashboard, activeTab, setActiveTab, openedFromMenu, swapDrawerScreen } =
+    const { isOpen, closeDashboard, activeTab, setActiveTab, openedFromMenu, openedDirect, swapDrawerScreen } =
         useContext(DashboardContext);
     const t = useTranslations("modal");
     const tSidebar = useTranslations("sidebar");
@@ -36,9 +36,12 @@ const DashboardModal = () => {
     // Phone: the drawer shows one screen at a time — the sections list (nav
     // sidebar) or a section's content. When opened from the editor burger menu,
     // that menu *is* the sections list, so we skip straight to content and the
-    // back arrow reopens the menu. When opened from the home Settings button
-    // (no burger menu behind it), the dashboard shows its own sections list first
-    // so preferences/account tabs are reachable, and the back arrow returns to it.
+    // back arrow reopens the menu. When opened straight to a section (e.g. the
+    // sync card CTA), we also skip straight to content, and the back arrow
+    // returns to this dashboard's own sections list. When opened from the home
+    // Settings button (no burger menu behind it), the dashboard shows its own
+    // sections list first so preferences/account tabs are reachable, and the
+    // back arrow returns to it.
     const [mobileShowSections, setMobileShowSections] = useState(false);
 
     // Either way this is the same gesture — step back to the list of sections —
@@ -56,7 +59,6 @@ const DashboardModal = () => {
         structure: menuStructure,
         projectMenu: PROJECT_MENU,
         preferencesMenu: PREFERENCES_MENU,
-        accountMenu: ACCOUNT_MENU,
         isInProject,
         isSignedIn,
         isUserLoading,
@@ -66,7 +68,7 @@ const DashboardModal = () => {
 
     // Auto-switch active tab when the surrounding context changes:
     //  - leave a project tab when there's no longer a project to talk about
-    //  - leave an account tab when the user signs out
+    //  - leave Profile when the user signs out (Subscription stays visible)
     //  - leave Keybinds when the viewport narrows to phone, where the menu no
     //    longer offers it (see [useDashboardMenu])
     //  - on a real signed-out → signed-in *transition* while on the Auth form,
@@ -80,10 +82,9 @@ const DashboardModal = () => {
     useEffect(() => {
         if (isUserLoading) return;
         const projectTabIds = PROJECT_MENU.items.map((item) => item.id);
-        const accountTabIds = ACCOUNT_MENU.items.map((item) => item.id);
         if (
             (!isInProject && projectTabIds.includes(activeTab)) ||
-            (!isSignedIn && accountTabIds.includes(activeTab)) ||
+            (!isSignedIn && activeTab === "Profile") ||
             (isPhone && activeTab === "Keybinds")
         ) {
             setActiveTab(PREFERENCES_MENU.items[0].id);
@@ -93,7 +94,7 @@ const DashboardModal = () => {
             setActiveTab("Profile");
         }
         prevSignedInRef.current = isSignedIn;
-    }, [isInProject, isSignedIn, isUserLoading, isPhone, activeTab, setActiveTab, ACCOUNT_MENU, PREFERENCES_MENU, PROJECT_MENU]);
+    }, [isInProject, isSignedIn, isUserLoading, isPhone, activeTab, setActiveTab, PREFERENCES_MENU, PROJECT_MENU]);
 
     const [prevActiveTab, setPrevActiveTab] = useState(activeTab);
     const [isScrolled, setIsScrolled] = useState(false);
@@ -104,11 +105,12 @@ const DashboardModal = () => {
     }
 
     // On each open, pick the starting phone screen: content when launched from a
-    // menu (which already served as the list), otherwise the in-dashboard list.
+    // menu (which already served as the list) or straight to a specific tab,
+    // otherwise the in-dashboard list.
     const [prevIsOpen, setPrevIsOpen] = useState(isOpen);
     if (prevIsOpen !== isOpen) {
         setPrevIsOpen(isOpen);
-        if (isOpen) setMobileShowSections(!openedFromMenu);
+        if (isOpen) setMobileShowSections(!openedFromMenu && !openedDirect);
     }
 
     // Picking a section from the phone list swaps to its content; desktop shows
@@ -192,9 +194,9 @@ const DashboardModal = () => {
                         {!isPhone && activeTab === "Keybinds" && <KeybindsSettings />}
                         {activeTab === "Appearance" && <AppearanceSettings />}
                         {activeTab === "Language" && <LanguageSettings />}
-                        {/* Account tabs - only when signed in */}
+                        {/* Account tabs */}
                         {isSignedIn && activeTab === "Profile" && <ProfileSettings dangerOpen={dangerOpen} onDangerToggle={() => setDangerOpen((v) => !v)} />}
-                        {isSignedIn && activeTab === "Subscription" && <SubscriptionSettings />}
+                        {activeTab === "Subscription" && <SubscriptionSettings />}
                         {/* Auth tab - only when signed out */}
                         {!isSignedIn && activeTab === "Auth" && <Suspense><DashboardAuth /></Suspense>}
                         {/* Footer tabs */}

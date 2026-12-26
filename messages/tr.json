@@ -412,14 +412,15 @@
             "withdrawDone": "Cayma talebiniz onaylandı ve aboneliğiniz sona erdi. {refund} tutarı 14 gün içinde ödeme yönteminize iade edilecektir. {email} adresine bir onay gönderildi.",
             "withdrawError": "Cayma işlemi başarısız oldu. Lütfen tekrar deneyin veya contact@scenarly.com adresine yazın.",
             "alreadySubscribed": "Bu hesapta zaten etkin bir abonelik var.",
-            "appleTerms": "Geçerli dönemin bitiminden en az 24 saat önce Apple Kimliği ayarlarınızdan iptal edilmediği sürece gösterilen fiyattan otomatik olarak yenilenir.",
-            "googleTerms": "Google Play aboneliklerinizden iptal edilmediği sürece gösterilen fiyattan otomatik olarak yenilenir.",
+            "appleTerms": "Yenilemeden en az 24 saat önce Apple Kimliği ayarlarından iptal edilene kadar otomatik yenilenir.",
+            "googleTerms": "Google Play'de iptal edilene kadar otomatik yenilenir.",
             "termsLink": "Kullanım Koşulları",
             "privacyLink": "Gizlilik Politikası",
             "purchasing": "Satın alınıyor...",
             "activeBadge": "Etkin",
             "upgradeBtn": "Abone Ol",
-            "upgradeBtnPrice": "Abone Ol — {price} / {period}",
+            "pricePerPeriod": "{price} / {period}",
+            "signInToSubscribe": "Abone olmak için giriş yap",
             "cancelConfirm": "{plan} erişimi {date} tarihine kadar etkin kalır. Yine de iptal edilsin mi?",
             "cancelNo": "{plan} planını koru",
             "welcome": "Artık Scenarly {plan} abonesisiniz. Hoş geldiniz!",
@@ -598,6 +599,11 @@
             "upgrade": "Cloud'a Yükselt",
             "signInAndUpgrade": "Giriş yap ve yükselt",
             "upload": "Buluta yükle"
+        },
+        "signInGate": {
+            "title": "Ortak çalışanları yönetmek için giriş yap",
+            "desc": "Bu proje bulutla senkronize ediliyor. Ekibinizi görüntülemek ve yönetmek için giriş yapın.",
+            "signIn": "Giriş yap"
         }
     },
     "export": {
@@ -968,7 +974,18 @@
         "continueWithApple": "Apple ile devam et",
         "waiting": "Tarayıcı bekleniyor…",
         "timeout": "Giriş zaman aşımına uğradı. Lütfen tekrar deneyin.",
-        "error": "Giriş başarısız oldu. Lütfen tekrar deneyin."
+        "error": "Giriş başarısız oldu. Lütfen tekrar deneyin.",
+        "bridgeTitle": "Giriş yap",
+        "bridgeChecking": "Giriş isteği kontrol ediliyor…",
+        "bridgeLegacy": "Google ve Apple ile giriş yapmak için Scenarly’nin daha yeni bir sürümü gerekiyor. Şimdilik e-posta kodunuzu kullanın ve mağazada yayınlandığında güncelleyin.",
+        "bridgeInvalid": "Bu giriş bağlantısının süresi dolmuş veya geçersiz. Lütfen Scenarly uygulamasından yeniden başlayın.",
+        "bridgeRedirecting": "{provider} sayfasına yönlendiriliyorsunuz…",
+        "bridgeConfirmCode": "Devam etmeden önce bu kodun Scenarly uygulamasında gösterilen kodla eşleştiğini doğrulayın.",
+        "bridgeContinueWith": "{provider} ile devam et",
+        "bridgeFinishing": "Giriş tamamlanıyor…",
+        "bridgeDone": "Giriş yaptınız. Scenarly uygulamasına dönebilirsiniz.",
+        "bridgeCompleteError": "Giriş tamamlanamadı. Lütfen Scenarly uygulamasından yeniden başlayın.",
+        "bridgeLegacyTitle": "Önemli duyuru"
     },
     "dates": {
         "justNow": "Az önce",
@@ -1309,6 +1326,14 @@
         "signedOutHelp": "Hesap bilgileriniz ekli olarak istek göndermek için giriş yapın veya web sitemizdeki iletişim formunu kullanın.",
         "signIn": "Giriş yap",
         "contactForm": "İletişim formu"
+    },
+    "about": {
+        "version": "Sürüm",
+        "build": "Yapı",
+        "platform": "Platform",
+        "website": "Web sitesi",
+        "contact": "İletişim",
+        "privacyPolicy": "Gizlilik Politikası"
     },
     "updateRequired": {
         "title": "Güncelleme gerekli",

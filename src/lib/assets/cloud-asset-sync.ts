@@ -10,6 +10,8 @@
 import { apiFetch } from "@src/lib/api-client";
 import type { ApiResponse } from "@src/lib/utils/api-utils";
 import type { StoredAsset } from "../persistence/storage-provider/storage-provider";
+import { sha256Hex } from "./asset-hash";
+import { ASSET_HASH_PATTERN, normalizeAssetMime } from "./asset-mime";
 
 /** Thrown when an upload would push the owner over their storage quota (HTTP 507). */
 export class CloudQuotaError extends Error {
@@ -73,16 +75,22 @@ export async function uploadAssetToCloud(projectId: string, asset: StoredAsset):
  * drop), so the cached copy carries 0.
  */
 export async function fetchAssetFromCloud(projectId: string, hash: string): Promise<StoredAsset | null> {
-    const res = await apiFetch(`/api/projects/${projectId}/assets/${hash}`, { method: "GET" });
+    if (!ASSET_HASH_PATTERN.test(hash)) return null;
+    const normalizedHash = hash.toLowerCase();
+
+    const res = await apiFetch(`/api/projects/${projectId}/assets/${normalizedHash}`, { method: "GET" });
     if (!res.ok) return null;
 
+    const mime = normalizeAssetMime(res.headers.get("Content-Type"));
+    if (!mime) return null;
+
     const data = await res.arrayBuffer();
-    const mime = res.headers.get("Content-Type") || "application/octet-stream";
+    if ((await sha256Hex(data)) !== normalizedHash) return null;
 
     return {
-        key: `${projectId}/${hash}`,
+        key: `${projectId}/${normalizedHash}`,
         projectId,
-        hash,
+        hash: normalizedHash,
         mime,
         size: data.byteLength,
         width: 0,

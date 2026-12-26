@@ -42,6 +42,9 @@ declare global {
             // Apple in-app purchase
             APPLE_BUNDLE_ID: string;
             APPLE_APP_ID: string;
+            APPLE_IAP_KEY_ID?: string;
+            APPLE_IAP_ISSUER_ID?: string;
+            APPLE_IAP_PRIVATE_KEY?: string;
         }
     }
 }

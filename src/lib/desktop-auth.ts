@@ -73,15 +73,68 @@ export async function getCachedDesktopUser(): Promise<CachedDesktopUser | null> 
 
 const toHex = (bytes: Uint8Array) => Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 
+const toBase64Url = (bytes: Uint8Array): string => {
+    let binary = "";
+    for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+    return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+};
+
 const randomNonce = () => toHex(crypto.getRandomValues(new Uint8Array(24)));
 
+export type DesktopBridgeSession = {
+    bridgeId: string;
+    userCode: string;
+    codeVerifier: string;
+};
+
+export type DesktopPkceParams = {
+    codeVerifier: string;
+    codeChallenge: string;
+    state: string;
+};
+
+/** Generate PKCE S256 verifier/challenge + random state (kept in client memory). */
+export async function generatePkceParams(): Promise<DesktopPkceParams> {
+    const codeVerifier = toBase64Url(crypto.getRandomValues(new Uint8Array(32)));
+    const challengeBytes = new Uint8Array(
+        await crypto.subtle.digest("SHA-256", new TextEncoder().encode(codeVerifier)),
+    );
+    const codeChallenge = toBase64Url(challengeBytes);
+    const state = randomNonce();
+    return { codeVerifier, codeChallenge, state };
+}
+
 /**
- * Generate a cryptographically random nonce for the OAuth bridge handshake.
- * The nonce identifies a single sign-in attempt across the desktop client and the
- * temporary in-memory bridge on the server.
+ * Initialize a PKCE-bound desktop OAuth bridge session on the server.
+ *
+ * `codeVerifier` stays strictly in this app's memory (never placed in a browser
+ * URL) and is presented only in the POST body when polling for the approved
+ * session token. `userCode` is shown both here and in the browser so the user
+ * can verify they are approving their own sign-in.
  */
-export function generateBridgeNonce(): string {
-    return randomNonce();
+export async function initDesktopBridge(): Promise<DesktopBridgeSession> {
+    const { codeVerifier, codeChallenge } = await generatePkceParams();
+
+    const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
+    const res = await fetch(`${apiBase}/api/desktop/token/init`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            ...clientHeaders(),
+        },
+        body: JSON.stringify({ codeChallenge }),
+    });
+    noteUpdateRequired(res);
+    if (!res.ok) {
+        throw new Error(`Failed to initialize sign-in session (${res.status})`);
+    }
+    const json = (await res.json()) as { data?: { bridgeId?: string; userCode?: string } };
+    const bridgeId = json.data?.bridgeId;
+    const userCode = json.data?.userCode;
+    if (!bridgeId || !userCode) {
+        throw new Error("Server returned an incomplete sign-in session");
+    }
+    return { bridgeId, userCode, codeVerifier };
 }
 
 /** What the sign-in sheets of the Apple apps reject with when the user closes them (src-tauri/src/apple_auth.rs). */
@@ -121,25 +174,151 @@ export async function requestAppleCredential(): Promise<AppleNativeSignInBody | 
 
 /**
  * Open a page of the website in the app's own web sign-in sheet
- * (ASWebAuthenticationSession, macOS and iOS apps). Resolves true once the page
- * navigated to the callback URL, false when the user closed the sheet.
+ * (ASWebAuthenticationSession, macOS and iOS apps). Resolves with the full
+ * callback URL (`scenarly://oauth-complete?...`) once intercepted, or null
+ * when the user closed the sheet.
  */
-export async function openWebAuthSession(url: string): Promise<boolean> {
+export async function openWebAuthSession(url: string): Promise<string | null> {
     try {
-        await invoke("start_web_auth_session", { url, callbackScheme: NATIVE_OAUTH_CALLBACK_SCHEME });
-        return true;
+        return await invoke<string>("start_web_auth_session", {
+            url,
+            callbackScheme: NATIVE_OAUTH_CALLBACK_SCHEME,
+        });
     } catch (err) {
-        if (err === SHEET_CANCELED) return false;
+        if (err === SHEET_CANCELED) return null;
         throw err;
     }
 }
 
 /**
- * Poll `/api/desktop/token/poll` until the bridge serves up the token issued by
- * the in-browser OAuth flow, or the timeout elapses. Returns null on timeout.
+ * Start a temporary `127.0.0.1:0` loopback HTTP listener (Windows & Linux) and
+ * return its assigned port.
+ */
+export async function startLoopbackOAuth(): Promise<number> {
+    return invoke<number>("start_loopback_oauth");
+}
+
+/**
+ * Wait for the loopback listener to receive the OAuth callback query string
+ * (`code=...&state=...`). Resolves null if canceled, or rejects on timeout.
+ */
+export async function waitLoopbackOAuth(): Promise<string | null> {
+    try {
+        return await invoke<string>("wait_loopback_oauth");
+    } catch (err) {
+        if (err === SHEET_CANCELED) return null;
+        throw err;
+    }
+}
+
+export async function cancelLoopbackOAuth(): Promise<void> {
+    await invoke("cancel_loopback_oauth").catch(() => {});
+}
+
+/**
+ * Drain the single-use `scenarly://oauth-complete?...` deep-link URL captured
+ * by Android's `MainActivity`, or null if none is waiting.
+ */
+export async function takeAndroidOAuthCallback(): Promise<string | null> {
+    return invoke<string | null>("take_android_oauth_callback");
+}
+
+/**
+ * Wait for Android's `MainActivity` to receive a `scenarly://oauth-complete?...`
+ * deep-link callback. Checks immediately whenever the app regains focus or
+ * visibility, with a light fallback interval while waiting.
+ *
+ * Returns null on abort or timeout.
+ */
+export function waitForAndroidOAuthCallback(
+    options: { intervalMs?: number; timeoutMs?: number; signal?: AbortSignal } = {},
+): Promise<string | null> {
+    const intervalMs = options.intervalMs ?? 500;
+    const timeoutMs = options.timeoutMs ?? 5 * 60 * 1000;
+    const { signal } = options;
+
+    if (signal?.aborted) return Promise.resolve(null);
+
+    return new Promise<string | null>((resolve) => {
+        const deadline = Date.now() + timeoutMs;
+        let settled = false;
+        let checking = false;
+
+        const finish = (value: string | null) => {
+            if (settled) return;
+            settled = true;
+            clearInterval(timer);
+            document.removeEventListener("visibilitychange", onWake);
+            window.removeEventListener("focus", onWake);
+            signal?.removeEventListener("abort", onAbort);
+            resolve(value);
+        };
+
+        const check = async () => {
+            if (settled || checking) return;
+            if (signal?.aborted || Date.now() >= deadline) {
+                finish(null);
+                return;
+            }
+            checking = true;
+            try {
+                const url = await takeAndroidOAuthCallback();
+                if (url) finish(url);
+            } catch {
+                // Transient bridge hiccup — keep waiting until deadline or abort.
+            } finally {
+                checking = false;
+            }
+        };
+
+        const onWake = () => {
+            if (document.visibilityState === "visible") void check();
+        };
+        const onAbort = () => finish(null);
+
+        const timer = setInterval(() => void check(), intervalMs);
+        document.addEventListener("visibilitychange", onWake);
+        window.addEventListener("focus", onWake);
+        signal?.addEventListener("abort", onAbort, { once: true });
+        void check();
+    });
+}
+
+/**
+ * Exchange a single-use authorization code returned via native callback
+ * (`scenarly://oauth-complete` or `http://127.0.0.1:<port>/callback`) for the
+ * desktop bearer JWE using the in-memory PKCE `codeVerifier`.
+ */
+export async function exchangeDesktopAuthCode(code: string, codeVerifier: string): Promise<string> {
+    const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
+    const res = await fetch(`${apiBase}/api/desktop/token/exchange`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            ...clientHeaders(),
+        },
+        body: JSON.stringify({ code, codeVerifier }),
+    });
+    noteUpdateRequired(res);
+    if (!res.ok) {
+        throw new Error(`Authorization code exchange failed (${res.status})`);
+    }
+    const json = (await res.json()) as { data?: { token?: string } };
+    const token = json.data?.token;
+    if (!token) {
+        throw new Error("Server returned no session token");
+    }
+    return token;
+}
+
+/**
+ * Poll `POST /api/desktop/token/poll` with `{ bridgeId, codeVerifier }` until
+ * the user explicitly approves sign-in in the browser, or the timeout elapses.
+ * Returns null on timeout, abort, or an expired/invalid session.
  */
 export async function pollBridgeToken(
-    nonce: string,
+    bridgeId: string,
+    codeVerifier: string,
     options: { intervalMs?: number; timeoutMs?: number; signal?: AbortSignal } = {},
 ): Promise<string | null> {
     const intervalMs = options.intervalMs ?? 2000;
@@ -147,15 +326,25 @@ export async function pollBridgeToken(
     const { signal } = options;
 
     const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
-    const url = `${apiBase}/api/desktop/token/poll?nonce=${encodeURIComponent(nonce)}`;
+    const url = `${apiBase}/api/desktop/token/poll`;
     const deadline = Date.now() + timeoutMs;
 
     while (Date.now() < deadline) {
         if (signal?.aborted) return null;
         try {
-            const res = await fetch(url, { headers: clientHeaders(), signal });
+            const res = await fetch(url, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    ...clientHeaders(),
+                },
+                body: JSON.stringify({ bridgeId, codeVerifier }),
+                signal,
+            });
             noteUpdateRequired(res);
-            if (res.status === UPDATE_REQUIRED_STATUS) return null;
+            if (res.status === UPDATE_REQUIRED_STATUS || res.status === 403 || res.status === 404) {
+                return null;
+            }
             if (res.ok) {
                 const json = (await res.json()) as { data?: { token?: string | null } };
                 const token = json.data?.token;

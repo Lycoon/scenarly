@@ -6,6 +6,7 @@ import * as Roles from "@src/lib/utils/roles";
 import { apiHandler, AuthApiContext } from "@src/lib/utils/api-handler";
 import { ForbiddenError, getCollabHttpUrl, ProjectNotFoundError, Success, validate } from "@src/lib/utils/api-utils";
 import { reconcileProjectAssets } from "@src/server/service/asset-gc-service";
+import { getJwtSecretKey } from "@src/lib/utils/jwt-secret";
 
 import { SignJWT } from "jose";
 import z from "zod";
@@ -17,7 +18,7 @@ const QuerySchema = z.object({
 /** Ask the collaboration Worker for the asset hashes referenced by the live doc
  *  and every retained snapshot (served from its index — cheap). */
 async function fetchReferencedHashes(projectId: string): Promise<{ hashes: string[]; complete: boolean }> {
-    const secret = new TextEncoder().encode(process.env.JWT_SECRET!);
+    const secret = getJwtSecretKey();
     const token = await new SignJWT({ type: "admin-action", projectId })
         .setProtectedHeader({ alg: "HS256" })
         .setExpirationTime("1m")

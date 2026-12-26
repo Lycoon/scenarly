@@ -135,6 +135,8 @@ async function getYProtocols() {
 //   PROSEMIRROR HELPERS (browser)  //
 // -------------------------------- //
 
+// ProseMirror's Fragment.empty.toJSON() returns null rather than [].
+
 /**
  * Convert the screenplay Y.XmlFragment to ProseMirror JSONContent[].
  * Browser-only: uses tiptap's ScreenplaySchema and y-prosemirror.
@@ -142,7 +144,7 @@ async function getYProtocols() {
 export const screenplayOf = (ydoc: ProjectState): Screenplay => {
     const fragment = ydoc.screenplayFragment();
     const proseMirrorNode = yXmlFragmentToProseMirrorRootNode(fragment, ScreenplaySchema);
-    return proseMirrorNode.content.toJSON() as Screenplay;
+    return (proseMirrorNode.content.toJSON() ?? []) as Screenplay;
 };
 
 /**
@@ -152,7 +154,7 @@ export const screenplayOf = (ydoc: ProjectState): Screenplay => {
 export const titlepageOf = (ydoc: ProjectState): JSONContent[] => {
     const fragment = ydoc.titlepageFragment();
     const proseMirrorNode = yXmlFragmentToProseMirrorRootNode(fragment, TitlePageSchema);
-    return proseMirrorNode.content.toJSON() as JSONContent[];
+    return (proseMirrorNode.content.toJSON() ?? []) as JSONContent[];
 };
 
 // -------------------------------- //
@@ -161,7 +163,7 @@ export const titlepageOf = (ydoc: ProjectState): JSONContent[] => {
 
 /** Convert a screenplay-schema Y.XmlFragment (editor docs, shelf versions) to JSON. */
 const fragmentContentOf = (fragment: Y.XmlFragment): JSONContent[] =>
-    yXmlFragmentToProseMirrorRootNode(fragment, ScreenplaySchema).content.toJSON() as JSONContent[];
+    (yXmlFragmentToProseMirrorRootNode(fragment, ScreenplaySchema).content.toJSON() ?? []) as JSONContent[];
 
 /** Content of every `editor` document node's fragment, keyed by node id. */
 const documentContentOf = (ydoc: ProjectState): Record<string, JSONContent[]> => {

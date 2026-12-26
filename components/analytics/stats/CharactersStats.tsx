@@ -77,6 +77,7 @@ type ScreenplayNode = {
 
 function countDialoguePerCharacter(screenplay: ScreenplayNode[]): Record<string, number> {
     const counts: Record<string, number> = {};
+    if (!screenplay) return counts;
     let currentChar: string | null = null;
 
     for (const node of screenplay) {

@@ -1,6 +1,13 @@
 import { describe, it, expect } from "vitest";
 
-import { claimClock, countWords, getEligibility, isReviewLongEnough, reviewWordCount } from "@src/lib/community/rules";
+import {
+    claimClock,
+    countWords,
+    getEligibility,
+    isReviewLongEnough,
+    resolveEntryMinAgeMs,
+    reviewWordCount,
+} from "@src/lib/community/rules";
 import {
     CLAIM_DEADLINE_MS,
     CLAIM_FLOOR_MS,
@@ -53,5 +60,20 @@ describe("claimClock", () => {
         const { floorAt, deadlineAt } = claimClock(claimedAt);
         expect(floorAt.getTime() - claimedAt.getTime()).toBe(CLAIM_FLOOR_MS);
         expect(deadlineAt.getTime() - claimedAt.getTime()).toBe(CLAIM_DEADLINE_MS);
+    });
+});
+
+describe("resolveEntryMinAgeMs", () => {
+    it("falls back to the default 7-day gate when unset, blank, or invalid", () => {
+        expect(resolveEntryMinAgeMs(undefined)).toBe(ENTRY_MIN_ACCOUNT_AGE_MS);
+        expect(resolveEntryMinAgeMs("")).toBe(ENTRY_MIN_ACCOUNT_AGE_MS);
+        expect(resolveEntryMinAgeMs("   ")).toBe(ENTRY_MIN_ACCOUNT_AGE_MS);
+        expect(resolveEntryMinAgeMs("-1")).toBe(ENTRY_MIN_ACCOUNT_AGE_MS);
+        expect(resolveEntryMinAgeMs("abc")).toBe(ENTRY_MIN_ACCOUNT_AGE_MS);
+    });
+
+    it("accepts explicit non-negative day overrides", () => {
+        expect(resolveEntryMinAgeMs("0")).toBe(0);
+        expect(resolveEntryMinAgeMs(" 3 ")).toBe(3 * 24 * 60 * 60 * 1000);
     });
 });

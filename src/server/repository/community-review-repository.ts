@@ -52,6 +52,47 @@ export class CommunityReviewRepository {
         return db.communityOfferSet.update({ where: { id }, data: { consumedAt: at } });
     }
 
+    /**
+     * Re-open the reviewer's latest offer set when it contains `submissionId`
+     * so releasing a claim retains the remaining offers instead of generating
+     * a brand-new set of scripts.
+     */
+    async restoreOfferSetContaining(reviewerId: string, submissionId: string, db: Db = prisma): Promise<void> {
+        const latest = await db.communityOfferSet.findFirst({
+            where: { reviewerId },
+            orderBy: { createdAt: "desc" },
+            select: { id: true, consumedAt: true, items: { select: { submissionId: true } } },
+        });
+        if (!latest || !latest.consumedAt) return;
+        if (!latest.items.some((i) => i.submissionId === submissionId)) return;
+        await db.communityOfferSet.update({ where: { id: latest.id }, data: { consumedAt: null } });
+    }
+
+    /** Submission IDs in `submissionIds` that `reviewerId` has already claimed (in any status). */
+    async findClaimedSubmissionIds(
+        reviewerId: string,
+        submissionIds: string[],
+        db: Db = prisma,
+    ): Promise<Set<string>> {
+        if (submissionIds.length === 0) return new Set();
+        const rows = await db.communityClaim.findMany({
+            where: { reviewerId, submissionId: { in: submissionIds } },
+            select: { submissionId: true },
+        });
+        return new Set(rows.map((r) => r.submissionId));
+    }
+
+    /** Count claims released by `reviewerId` at or after `since`. */
+    countReleasesSince(reviewerId: string, since: Date, db: Db = prisma): Promise<number> {
+        return db.communityClaim.count({
+            where: {
+                reviewerId,
+                status: CommunityClaimStatus.RELEASED,
+                endedAt: { gte: since },
+            },
+        });
+    }
+
     // ── Claims ──────────────────────────────────────────────────────────────
 
     createClaim(reviewerId: string, submissionId: string, floorAt: Date, deadlineAt: Date, db: Db = prisma) {

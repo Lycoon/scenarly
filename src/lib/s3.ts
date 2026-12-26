@@ -133,12 +133,16 @@ export const destroyPrefix = async (prefix: string): Promise<boolean> => {
             // ListObjectsV2 pages at 1000 keys, the same cap DeleteObjects takes.
             const keys = listed.Contents?.flatMap((o) => (o.Key ? [{ Key: o.Key }] : [])) ?? [];
             if (keys.length > 0) {
-                await client.send(
+                const res = await client.send(
                     new DeleteObjectsCommand({
                         Bucket: env.S3_BUCKET,
                         Delete: { Objects: keys },
                     }),
                 );
+                if (res.Errors?.length) {
+                    console.error("S3 DeleteObjects reported errors while destroying prefix: ", res.Errors);
+                    return false;
+                }
             }
 
             continuationToken = listed.IsTruncated ? listed.NextContinuationToken : undefined;
@@ -151,20 +155,54 @@ export const destroyPrefix = async (prefix: string): Promise<boolean> => {
     }
 };
 
-/** Delete many objects at once (best-effort). No-op on an empty list. */
-export const destroyMany = async (keys: string[]): Promise<boolean> => {
-    if (keys.length === 0) return true;
+/** S3 / R2 hard cap on keys per `DeleteObjects` request. */
+export const S3_DELETE_BATCH_SIZE = 1000;
 
-    const params = {
-        Bucket: env.S3_BUCKET,
-        Delete: { Objects: keys.map((Key) => ({ Key })) },
-    };
+/**
+ * Delete many objects in chunks of at most 1,000 keys (the S3/R2 limit) and
+ * report both overall success and the exact keys confirmed deleted (excluding
+ * any per-key errors or failed chunks).
+ */
+export const destroyManyDetailed = async (keys: string[]): Promise<{ deleted: string[]; ok: boolean }> => {
+    const unique = Array.from(new Set(keys));
+    if (unique.length === 0) return { deleted: [], ok: true };
 
-    try {
-        await client.send(new DeleteObjectsCommand(params));
-        return true;
-    } catch (e) {
-        console.error("An error occurred while destroying objects from S3: ", e);
-        return false;
+    const deleted: string[] = [];
+    let ok = true;
+
+    for (let i = 0; i < unique.length; i += S3_DELETE_BATCH_SIZE) {
+        const chunk = unique.slice(i, i + S3_DELETE_BATCH_SIZE);
+        try {
+            const res = await client.send(
+                new DeleteObjectsCommand({
+                    Bucket: env.S3_BUCKET,
+                    Delete: { Objects: chunk.map((Key) => ({ Key })) },
+                }),
+            );
+            const errors = res.Errors ?? [];
+            if (errors.length > 0) {
+                ok = false;
+                console.error("S3 DeleteObjects reported errors: ", errors);
+                // If an error lacks a key, we cannot safely attribute which keys succeeded.
+                if (errors.some((err) => !err.Key)) continue;
+                const failed = new Set(errors.map((err) => err.Key!));
+                for (const key of chunk) {
+                    if (!failed.has(key)) deleted.push(key);
+                }
+            } else {
+                deleted.push(...chunk);
+            }
+        } catch (e) {
+            ok = false;
+            console.error("An error occurred while destroying objects from S3: ", e);
+        }
     }
+
+    return { deleted, ok };
+};
+
+/** Delete many objects at once (chunked to S3/R2 limits). Returns true only if every key succeeded. */
+export const destroyMany = async (keys: string[]): Promise<boolean> => {
+    const { ok } = await destroyManyDetailed(keys);
+    return ok;
 };

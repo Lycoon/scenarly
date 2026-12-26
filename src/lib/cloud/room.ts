@@ -21,6 +21,13 @@ import { collectReferencedHashes } from "../assets/asset-refs";
 import { migrateProjectDocCore, readProjectDocVersion } from "../project/migrations/project-migration-runner";
 import { CURRENT_PROJECT_VERSION } from "../project/migrations/project-migrations";
 
+const VALID_PROJECT_ROLES = new Set(["OWNER", "ADMIN", "EDITOR", "VIEWER"]);
+
+interface UserAuthState {
+    minTokenIatMs: number;
+    role?: string;
+}
+
 export class ProjectRoom extends DurableObject {
     doc: ProjectState;
     saveTimeout: ReturnType<typeof setTimeout> | null = null;
@@ -28,6 +35,7 @@ export class ProjectRoom extends DurableObject {
     sessions: Map<WebSocket, SessionInfo>;
     userConnections: Map<string, WebSocket>;
     blacklist: Set<string>;
+    userAuthState: Map<string, UserAuthState>;
 
     private isDirty: boolean = false;
     private alarmScheduled: boolean = false;
@@ -116,6 +124,7 @@ export class ProjectRoom extends DurableObject {
         this.sessions = new Map();
         this.userConnections = new Map();
         this.blacklist = new Set();
+        this.userAuthState = new Map();
 
         // Track client IDs when awareness updates come from a WebSocket
         this.awareness.on("update", this.handleAwarenessUpdate);
@@ -157,6 +166,18 @@ export class ProjectRoom extends DurableObject {
             this.blacklist.add(row.user_id as string);
         }
 
+        // Restore per-user token cutoffs / last known role so tokens minted
+        // before a downgrade, kick, or re-invite stay rejected after hibernation.
+        const authRows = this.ctx.storage.sql
+            .exec("SELECT user_id, min_token_iat_ms, role FROM user_auth_state;")
+            .toArray();
+        for (const row of authRows) {
+            this.userAuthState.set(row.user_id as string, {
+                minTokenIatMs: Number(row.min_token_iat_ms) || 0,
+                role: typeof row.role === "string" && VALID_PROJECT_ROLES.has(row.role) ? row.role : undefined,
+            });
+        }
+
         // Restore projectId
         const configRows = this.ctx.storage.sql.exec("SELECT value FROM config WHERE key = 'projectId';").toArray();
         if (configRows.length > 0) {
@@ -186,7 +207,7 @@ export class ProjectRoom extends DurableObject {
             const attachment = ws.deserializeAttachment() as
                 | { userId: string; connectionId?: string; role?: string; clientIds: number[] }
                 | null;
-            if (!attachment) continue;
+            if (!attachment || this.blacklist.has(attachment.userId)) continue;
             this.sessions.set(ws, {
                 clientIds: new Set(attachment.clientIds),
                 userId: attachment.userId,
@@ -252,7 +273,45 @@ export class ProjectRoom extends DurableObject {
                 hash TEXT
             );
             CREATE INDEX IF NOT EXISTS idx_snapshot_assets_key ON snapshot_assets(snapshot_key);
+            CREATE TABLE IF NOT EXISTS user_auth_state (
+                user_id TEXT PRIMARY KEY,
+                min_token_iat_ms INTEGER NOT NULL,
+                role TEXT
+            );
         `);
+    }
+
+    private resolveEffectiveAtMs(updatedAtMs?: number): number {
+        return typeof updatedAtMs === "number" && Number.isFinite(updatedAtMs) && updatedAtMs > 0
+            ? Math.floor(updatedAtMs)
+            : Date.now();
+    }
+
+    private recordUserAuthState(userId: string, effectiveAtMs: number, role: string | null): void {
+        const existing = this.userAuthState.get(userId);
+        const minTokenIatMs = existing ? Math.max(existing.minTokenIatMs, effectiveAtMs) : effectiveAtMs;
+        const nextRole =
+            role !== null && (!existing || effectiveAtMs >= existing.minTokenIatMs)
+                ? role
+                : existing?.role;
+
+        this.userAuthState.set(userId, { minTokenIatMs, role: nextRole });
+        // Pass `effectiveAtMs` (not `minTokenIatMs`) so an out-of-order older
+        // update leaves both the cutoff and the stored role untouched in SQL too.
+        this.ctx.storage.sql.exec(
+            `INSERT INTO user_auth_state (user_id, min_token_iat_ms, role)
+             VALUES (?, ?, ?)
+             ON CONFLICT(user_id) DO UPDATE SET
+                 min_token_iat_ms = MAX(user_auth_state.min_token_iat_ms, excluded.min_token_iat_ms),
+                 role = CASE
+                     WHEN excluded.role IS NOT NULL AND excluded.min_token_iat_ms >= user_auth_state.min_token_iat_ms
+                         THEN excluded.role
+                     ELSE user_auth_state.role
+                 END;`,
+            userId,
+            effectiveAtMs,
+            role,
+        );
     }
 
     /**
@@ -614,12 +673,14 @@ export class ProjectRoom extends DurableObject {
 
         // Blacklist endpoint - kick user from project
         if (request.method === "POST" && url.pathname === "/blacklist") {
-            const { userId } = (await request.json()) as { userId?: string };
+            const { userId, updatedAtMs } = (await request.json()) as { userId?: string; updatedAtMs?: number };
             if (!userId) {
                 return new Response("Missing userId", { status: 400 });
             }
 
+            const effectiveAtMs = this.resolveEffectiveAtMs(updatedAtMs);
             this.blacklist.add(userId);
+            this.recordUserAuthState(userId, effectiveAtMs, "VIEWER");
 
             // Close existing connection for this user
             const socket = this.userConnections.get(userId);
@@ -636,10 +697,16 @@ export class ProjectRoom extends DurableObject {
 
         // Allow endpoint - remove user from blacklist
         if (request.method === "POST" && url.pathname === "/allow") {
-            const { userId } = (await request.json()) as { userId?: string };
+            const { userId, updatedAtMs } = (await request.json()) as { userId?: string; updatedAtMs?: number };
             if (!userId) {
                 return new Response("Missing userId", { status: 400 });
             }
+
+            const effectiveAtMs = this.resolveEffectiveAtMs(updatedAtMs);
+            // Advance the cutoff so any pre-kick elevated JWT stays rejected
+            // once the blacklist entry is cleared — the user must mint a fresh
+            // token carrying their current DB role.
+            this.recordUserAuthState(userId, effectiveAtMs, null);
 
             const wasBlacklisted = this.blacklist.delete(userId);
             if (wasBlacklisted) {
@@ -650,16 +717,30 @@ export class ProjectRoom extends DurableObject {
             return new Response(`User ${userId} allowed.`, { status: 200 });
         }
 
-        // Role-update endpoint — push a role change to a connected user.
-        // Updates the in-memory SessionInfo so the protocol's write gate uses
-        // the new role on the next message, and notifies the client so its
-        // local `project.role` updates without a manual refresh. We don't
-        // close the socket: the existing JWT carries the OLD role, but the
-        // server-side gate is the source of truth and is now correct.
+        // Role-update endpoint — push a role change to a connected user and
+        // persist a token cutoff so pre-change JWTs cannot be reused on reconnect
+        // or after DO hibernation.
         if (request.method === "POST" && url.pathname === "/role-update") {
-            const { userId, role } = (await request.json()) as { userId?: string; role?: string };
+            const { userId, role, updatedAtMs } = (await request.json()) as {
+                userId?: string;
+                role?: string;
+                updatedAtMs?: number;
+            };
             if (!userId || !role) {
                 return new Response("Missing userId or role", { status: 400 });
+            }
+            if (!VALID_PROJECT_ROLES.has(role)) {
+                return new Response("Invalid role", { status: 400 });
+            }
+
+            const effectiveAtMs = this.resolveEffectiveAtMs(updatedAtMs);
+            const existingAuth = this.userAuthState.get(userId);
+            const isStaleUpdate = existingAuth !== undefined && effectiveAtMs < existingAuth.minTokenIatMs;
+            this.recordUserAuthState(userId, effectiveAtMs, role);
+
+            if (isStaleUpdate) {
+                console.log(JSON.stringify({ event: "role_update_ignored_stale", userId, role, effectiveAtMs }));
+                return new Response(`User ${userId} role update ignored (stale).`, { status: 200 });
             }
 
             const socket = this.userConnections.get(userId);
@@ -708,10 +789,23 @@ export class ProjectRoom extends DurableObject {
             if (!userId) {
                 return new Response("Missing User Identity", { status: 400 });
             }
-            const role = request.headers.get("X-User-Role") || "VIEWER";
+            const rawRole = request.headers.get("X-User-Role");
+            const role = rawRole && VALID_PROJECT_ROLES.has(rawRole) ? rawRole : "VIEWER";
 
             if (this.blacklist.has(userId)) {
                 return new Response("Unauthorized: You have been kicked.", { status: 403 });
+            }
+
+            // Refuse tokens minted before the user's last role change, kick, or
+            // re-invite; the client refreshes its JWT on 401/connection-error.
+            const authState = this.userAuthState.get(userId);
+            if (authState) {
+                const rawIssuedAt = request.headers.get("X-User-Issued-At-Ms");
+                const tokenIssuedAtMs = rawIssuedAt !== null ? Number(rawIssuedAt) : NaN;
+                if (!Number.isFinite(tokenIssuedAtMs) || tokenIssuedAtMs <= authState.minTokenIatMs) {
+                    console.log(JSON.stringify({ event: "token_rejected_stale", userId }));
+                    return new Response("Unauthorized: Token predates permission change", { status: 401 });
+                }
             }
 
             // Server-side migration gatekeeper. Refuse the upgrade if
@@ -928,7 +1022,7 @@ export class ProjectRoom extends DurableObject {
      */
     private async triggerAssetGc(): Promise<void> {
         const env = this.env as Env;
-        if (!this.projectId || !env.API_URL) return;
+        if (!this.projectId || !env.API_URL || !env.JWT_SECRET || !env.JWT_SECRET.trim()) return;
         try {
             const { hashes, complete } = this.computeReferencedHashes();
             const token = await new SignJWT({ type: "asset-gc", projectId: this.projectId })
@@ -1210,6 +1304,7 @@ export class ProjectRoom extends DurableObject {
         await this.ctx.storage.deleteAll();
         this.alarmScheduled = false;
         this.blacklist.clear();
+        this.userAuthState.clear();
         this.projectId = null;
 
         const purgedAt = Date.now();

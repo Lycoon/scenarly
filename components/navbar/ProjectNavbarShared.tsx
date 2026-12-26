@@ -21,7 +21,7 @@ import type { Editor } from "@tiptap/react";
 
 import { DashboardContext } from "@src/context/DashboardContext";
 import { ProjectContext } from "@src/context/ProjectContext";
-import { useCookieUser, useHasCloudPlan, useIsTouch, useProjectIdFromUrl } from "@src/lib/utils/hooks";
+import { useHasCloudPlan, useIsTouch, useProjectIdFromUrl } from "@src/lib/utils/hooks";
 import { useFileActions, useFileBindingStatus } from "@src/lib/persistence/use-file-binding";
 import {
     fileNameOf,
@@ -231,7 +231,6 @@ const SaveTargetsBody = ({
     const { openDashboard } = useContext(DashboardContext);
     const { keepLocalCopy, isCopying } = useKeepLocalCopy();
     const isLocked = hasCloud && !!cloudLock;
-    const { user } = useCookieUser();
     const { hasCloudPlan } = useHasCloudPlan();
     const { status, isSupported, saveAs, locate, reveal, stopSaving, compact, reclaimable } = useFileActions(
         projectId,
@@ -240,7 +239,6 @@ const SaveTargetsBody = ({
     const path = status.state === "unbound" ? null : status.path;
     const isProblem = status.state === "missing" || status.state === "error";
     const tone = fileTone(status);
-    const isSignedIn = !!user;
 
     const CLOUD_STATUS: Record<ConnectionStatus, string> = {
         connected: t("synced"),
@@ -275,7 +273,7 @@ const SaveTargetsBody = ({
 
     // Same destination the version-history gate uses, so there is one upgrade
     // route through the app rather than two that could drift apart.
-    const upgrade = run(() => openDashboard(isSignedIn ? "Subscription" : "Auth", { fromMenu: true }));
+    const upgrade = run(() => openDashboard("Subscription", { fromMenu: true }));
 
     return (
         <>
@@ -393,7 +391,7 @@ const SaveTargetsBody = ({
                         />
                     ) : (
                         <TargetAction
-                            label={isSignedIn ? t("cloudUpgrade") : t("cloudSignInUpgrade")}
+                            label={t("cloudUpgrade")}
                             onClick={upgrade}
                         />
                     )}

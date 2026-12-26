@@ -1,18 +1,24 @@
 import { NextRequest, NextResponse } from "next/server";
-import { AppleVerificationError, verifyAppleNotification } from "@src/lib/apple-jws";
+import { AppleVerificationError, hasAppleApiCredentials, verifyAppleNotification } from "@src/lib/apple-jws";
 import { logger } from "@src/lib/utils/logger";
 import * as SubscriptionService from "@src/server/service/subscription-service";
+
+let warnedMissingApiCredentials = false;
 
 /**
  * App Store Server Notifications V2.
  * https://developer.apple.com/documentation/appstoreservernotifications/notificationtype
  *
- * Every notification carries the latest signed transaction, so the handling
- * reduces to: does the subscription still run, until when, and will it renew.
- * Anything we do not care about (price consent, consumption requests, the
- * TEST ping from App Store Connect) is acknowledged untouched — Apple retries
- * anything that is not answered 200, which is also why a verification that
- * could not run (rather than one that failed) answers 503.
+ * When App Store Server API credentials (`APPLE_IAP_KEY_ID`,
+ * `APPLE_IAP_ISSUER_ID`, `APPLE_IAP_PRIVATE_KEY`) are configured, every
+ * notification only triggers a fresh read from Apple via `syncApple()` — the
+ * same authoritative model `webhooks/stripe` and `webhooks/google` use, so
+ * replayed or out-of-order notifications can never resurrect a refunded plan
+ * or cancel an active Stripe subscription.
+ *
+ * Until those credentials are set, falls back to guarded payload handling
+ * (ignoring revoked/expired transactions and refusing to overwrite an active
+ * non-Apple subscription or move an Apple expiry backward).
  */
 export async function POST(req: NextRequest) {
     const body = (await req.json().catch(() => ({}))) as { signedPayload?: string };
@@ -29,6 +35,34 @@ export async function POST(req: NextRequest) {
 
     if (!tx) return NextResponse.json({ received: true });
 
+    if (hasAppleApiCredentials()) {
+        try {
+            const subscriber = await SubscriptionService.syncApple(tx);
+            if (subscriber) {
+                logger.info("[Apple webhook] Synced", { type, subtype, ...subscriber, environment: tx.environment });
+            } else {
+                logger.warn("[Apple webhook] No account for transaction", {
+                    type,
+                    originalTransactionId: tx.originalTransactionId,
+                });
+            }
+        } catch (e) {
+            const status = e instanceof AppleVerificationError ? e.statusCode : 503;
+            logger.error("[Apple webhook] Failed to sync with App Store Server API", { status, type, error: e });
+            // An unknown originalTransactionId will not improve on retry.
+            if (status === 403) return NextResponse.json({ received: true });
+            return NextResponse.json({ error: "Could not handle notification" }, { status: 503 });
+        }
+        return NextResponse.json({ received: true });
+    }
+
+    if (!warnedMissingApiCredentials) {
+        warnedMissingApiCredentials = true;
+        logger.warn(
+            "[Apple webhook] APPLE_IAP_KEY_ID / APPLE_IAP_ISSUER_ID / APPLE_IAP_PRIVATE_KEY are not all configured; falling back to guarded notification payloads.",
+        );
+    }
+
     const subscriber = await SubscriptionService.getAppleSubscriber(tx);
     if (!subscriber) {
         logger.warn("[Apple webhook] No account for transaction", { type, originalTransactionId: tx.originalTransactionId });
@@ -36,12 +70,6 @@ export async function POST(req: NextRequest) {
     }
 
     switch (type) {
-        // A paid period started or was extended: (re)subscribe, renew, an
-        // offer, a goodwill extension, or a refund Apple took back. A switch
-        // between monthly and yearly lands here too: an upgrade starts a new
-        // period at once with its own expiry, while a downgrade or crossgrade
-        // waits for the renewal and leaves the current transaction as it is.
-        // Autorenew status rides along when Apple included the renewal info.
         case "SUBSCRIBED":
         case "DID_RENEW":
         case "OFFER_REDEEMED":
@@ -56,11 +84,8 @@ export async function POST(req: NextRequest) {
             await SubscriptionService.setAppleAutoRenew(tx, renewal?.autoRenewStatus !== 0);
             break;
 
-        // A failed renewal inside the billing grace period keeps access
-        // until the grace period ends; outside it the plan simply runs out at
-        // the expiry date already recorded.
         case "DID_FAIL_TO_RENEW":
-            if (renewal?.gracePeriodExpiresDate) {
+            if (!tx.revocationDate && renewal?.gracePeriodExpiresDate && renewal.gracePeriodExpiresDate > Date.now()) {
                 await SubscriptionService.extendApple(tx, new Date(renewal.gracePeriodExpiresDate));
             }
             break;

@@ -28,10 +28,16 @@ export async function reconcileProjectAssets(
     const stored = await ProjectService.listAssetHashes(projectId);
     const orphans = computeAssetOrphans(stored, new Set(referenced), Date.now(), CLOUD_ASSET_GC_GRACE_MS);
 
-    if (orphans.length > 0) {
-        await S3.destroyMany(orphans.map((hash) => `assets/${projectId}/${hash}`));
-        await ProjectService.deleteAssets(projectId, orphans);
+    if (orphans.length === 0) return 0;
+
+    // Only drop DB tracking rows for objects confirmed deleted in R2 so failed
+    // batches never reset a project's quota while leaving orphaned blobs behind.
+    const prefix = `assets/${projectId}/`;
+    const { deleted } = await S3.destroyManyDetailed(orphans.map((hash) => `${prefix}${hash}`));
+    const deletedHashes = deleted.map((key) => key.slice(prefix.length));
+    if (deletedHashes.length > 0) {
+        await ProjectService.deleteAssets(projectId, deletedHashes);
     }
 
-    return orphans.length;
+    return deletedHashes.length;
 }

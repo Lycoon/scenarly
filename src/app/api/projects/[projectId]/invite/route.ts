@@ -31,10 +31,18 @@ const QuerySchema = z.object({
 /**
  * GET `/projects/[projectId]/invite`
  *
- * Returns the list of pending invites for this project
+ * Returns the list of pending invites for this project. Requires ADMIN+ role.
  */
-async function getInvites(req: NextRequest, { routeParams }: AuthApiContext) {
+async function getInvites(req: NextRequest, { routeParams, user }: AuthApiContext) {
     const { projectId } = validate(QuerySchema, routeParams);
+    const member = await ProjectService.getMembership(projectId, user.id);
+    if (!member) {
+        throw new NotFoundError();
+    }
+    if (!Roles.hasRoleOrGreater(member.role, ProjectRole.ADMIN)) {
+        throw new ForbiddenError("Only admin members can view invites");
+    }
+
     const invites = await ProjectService.getInvites(projectId);
     return Success(invites);
 }
