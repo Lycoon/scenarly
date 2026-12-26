@@ -17,11 +17,19 @@ const PUBLIC_API_PREFIXES = [
     "/api/community/public/", // Community reads meant for everyone (proof of existence, Showcase)
 ];
 
+// Exact-match public routes (so future sibling/child routes aren't exposed by prefix).
+const PUBLIC_API_PATHS = [
+    "/api/stripe/prices", // Public display prices shown before sign-in
+];
+
 /** The caller identity the proxy hands to route handlers (read by `apiHandler`). */
 const USER_HEADERS = ["x-user-id", "x-user-email", "x-user-created-at", "x-user-role"];
 
 function isPublicApiRoute(pathname: string): boolean {
-    return PUBLIC_API_PREFIXES.some((prefix) => pathname.startsWith(prefix));
+    return (
+        PUBLIC_API_PATHS.includes(pathname) ||
+        PUBLIC_API_PREFIXES.some((prefix) => pathname.startsWith(prefix))
+    );
 }
 
 function isAdminPageRoute(pathname: string): boolean {

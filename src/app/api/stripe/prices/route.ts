@@ -14,7 +14,9 @@ const QuerySchema = z.object({
 async function getPrices(_req: NextRequest, { searchParams }: ApiContext) {
     const { plan, currency, locale } = validate(QuerySchema, searchParams);
     const prices = await SubscriptionService.stripeDisplayPrices(plan, currency, locale ?? "en");
-    return Success(prices);
+    const response = Success(prices);
+    response.headers.set("Cache-Control", "public, max-age=300");
+    return response;
 }
 
 export const GET = apiHandler(getPrices);

@@ -79,6 +79,32 @@ const ZERO_DECIMAL_CURRENCIES = new Set([
     "bif", "clp", "djf", "gnf", "jpy", "kmf", "krw", "mga", "pyg", "rwf", "ugx", "vnd", "vuv", "xaf", "xof", "xpf",
 ]);
 
+// Short TTL cache + in-flight deduplication so public /api/stripe/prices traffic
+// cannot hammer Stripe's API on every page load.
+const STRIPE_PRICE_CACHE_TTL_MS = 10 * 60 * 1000;
+const stripePriceCache = new Map<string, { price: Stripe.Price; expiresAt: number }>();
+const stripePriceInFlight = new Map<string, Promise<Stripe.Price>>();
+
+async function retrieveStripePrice(priceId: string): Promise<Stripe.Price> {
+    const cached = stripePriceCache.get(priceId);
+    if (cached && cached.expiresAt > Date.now()) return cached.price;
+
+    const existing = stripePriceInFlight.get(priceId);
+    if (existing) return existing;
+
+    const pending = getStripe()
+        .prices.retrieve(priceId, { expand: ["currency_options"] })
+        .then((price) => {
+            stripePriceCache.set(priceId, { price, expiresAt: Date.now() + STRIPE_PRICE_CACHE_TTL_MS });
+            return price;
+        })
+        .finally(() => {
+            stripePriceInFlight.delete(priceId);
+        });
+    stripePriceInFlight.set(priceId, pending);
+    return pending;
+}
+
 /**
  * Each on-sale period of `plan`, formatted in `currency` when Stripe has that
  * price configured for it (Adaptive Pricing / manual currency_options in the
@@ -95,7 +121,7 @@ export async function stripeDisplayPrices(
         const priceId = STRIPE_PRICE_IDS[plan][period];
         if (!priceId) continue;
 
-        const price = await getStripe().prices.retrieve(priceId, { expand: ["currency_options"] });
+        const price = await retrieveStripePrice(priceId);
         const useCurrency = currency && price.currency_options?.[currency] ? currency : price.currency;
         const unitAmount =
             useCurrency === price.currency ? price.unit_amount : price.currency_options?.[useCurrency]?.unit_amount;
